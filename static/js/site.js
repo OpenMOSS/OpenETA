@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
   }
 
+  // Copy BibTeX button
   document.querySelectorAll("[data-copy-target]").forEach((button) => {
     button.addEventListener("click", async () => {
       const target = document.getElementById(button.dataset.copyTarget);
@@ -28,4 +29,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  // Interactive Demo Gallery Category Filters
+  const filterButtons = document.querySelectorAll("[data-demo-filter]");
+  const demoItems = document.querySelectorAll("[data-demo-category]");
+  if (filterButtons.length && demoItems.length) {
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.dataset.demoFilter;
+        filterButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+        demoItems.forEach((item) => {
+          const cats = (item.dataset.demoCategory || "").split(" ");
+          const show = filter === "all" || cats.includes(filter);
+          item.classList.toggle("is-hidden", !show);
+        });
+      });
+    });
+  }
 });

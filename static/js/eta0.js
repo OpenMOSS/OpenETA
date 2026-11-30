@@ -51,19 +51,128 @@ document.addEventListener("DOMContentLoaded", () => {
     tooltip.style.top = `${y}px`;
   }
 
-  /* ==================== 3. DEMO FILTERS ==================== */
-  const filterBtns = document.querySelectorAll("[data-demo-filter]");
-  const demoCards = document.querySelectorAll("[data-demo-category]");
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const f = btn.dataset.demoFilter;
-      filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
-      demoCards.forEach((card) => {
-        const cats = (card.dataset.demoCategory || "").split(/\s+/);
-        card.classList.toggle("is-hidden", f !== "all" && !cats.includes(f));
-      });
+  /* ==================== 3. DEMONSTRATION REEL ==================== */
+  const REEL = [
+    {
+      k: "flower",
+      title: "Deformable flower arranging: live sunflower into a narrow vase",
+      desc: "Given one real-robot demonstration in context and no coordinate hints, the model completes a continuous 181\u00a0s rollout: grasp the flexible stem, rotate it 90\u00b0 upright, align depth across the side and front views, insert into the narrow dark-blue vase, release.",
+      meta: "Real Franka \u00b7 12\u00d7 \u00b7 16 model calls \u00b7 10 physical motions"
+    },
+    {
+      k: "math",
+      title: "Visual arithmetic and robotic handwriting",
+      desc: "Reads equations across an external view and a 180\u00b0-inverted wrist view, solves them without a calculator, and writes the answers upright \u2014 2+3=5, then 5\u00d76=30 \u2014 lifting the pen between digits.",
+      meta: "Simulation \u00b7 7\u00d7 \u00b7 39.2 s and 58.2 s \u00b7 no external solver"
+    },
+    {
+      k: "carrot",
+      title: "Cluttered pick-and-place: carrot into a woven basket",
+      desc: "Zero real-robot fine-tuning on a table full of distractors: the carrot is localised from external and wrist RGB-D views and placed in the basket in seven physical actions.",
+      meta: "Real Franka \u00b7 4\u00d7 \u00b7 9/10 \u00b7 14 model calls \u00b7 153 s"
+    },
+    {
+      k: "chips",
+      title: "Unseen everyday object: chip canister into the basket",
+      desc: "Zero-shot on a cylindrical canister that never appeared in training: the grasp pose is adjusted before lifting, then the canister is placed in the basket.",
+      meta: "Real Franka \u00b7 5\u00d7 \u00b7 3/5 on unseen objects"
+    },
+    {
+      k: "can",
+      title: "Spatial disambiguation and upright release",
+      desc: "Resolves \u201cthe narrow upright silver can next to the green medicine box\u201d, adapts the grasp orientation, and sets the can down upright on the plate.",
+      meta: "Real Franka \u00b7 8\u00d7 \u00b7 relational grounding held out"
+    },
+    {
+      k: "piper",
+      title: "Dual-arm transfer: bone and purple sweet potato",
+      desc: "The same weights and the same protocol, zero-shot on a Songling Piper dual-arm station: both arms approach together, the right arm plates the sweet potato and retracts, the left arm carries the bone over the plate.",
+      meta: "Songling Piper \u00b7 5\u00d7 \u00b7 three synchronized cameras"
+    }
+  ];
+
+  const reelVideo = document.getElementById("reel-video");
+  const reelTabs = Array.from(document.querySelectorAll(".reel-tab"));
+  const reelTitle = document.getElementById("reel-title");
+  const reelDesc = document.getElementById("reel-desc");
+  const reelMeta = document.getElementById("reel-meta");
+  const stillMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reelIndex = 0;
+  let reelVisible = false;
+
+  const src = (d) => `static/videos/eta0/reel/${d.k}.mp4`;
+  const poster = (d) => `static/images/eta0/reel/${d.k}.jpg`;
+
+  function rules() {
+    return reelTabs.map((t) => t.querySelector(".reel-rule i"));
+  }
+
+  function paintProgress(ratio) {
+    const pct = isFinite(ratio) ? `${Math.min(Math.max(ratio, 0), 1) * 100}%` : "0%";
+    rules().forEach((bar, i) => {
+      bar.style.width = i === reelIndex ? pct : "0%";
     });
-  });
+  }
+
+  function loadReel(i, autoplay) {
+    reelIndex = (i + REEL.length) % REEL.length;
+    const d = REEL[reelIndex];
+    reelTabs.forEach((t, n) => {
+      const on = n === reelIndex;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    reelTitle.textContent = d.title;
+    reelDesc.textContent = d.desc;
+    reelMeta.textContent = d.meta;
+    reelVideo.poster = poster(d);
+    reelVideo.src = src(d);
+    reelVideo.load();
+    paintProgress(0);
+    if (autoplay && reelVisible && !stillMotion) {
+      const p = reelVideo.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+  }
+
+  if (reelVideo) {
+    reelTabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => loadReel(i, true));
+    });
+
+    reelVideo.addEventListener("timeupdate", () => {
+      const d = reelVideo.duration;
+      if (d && isFinite(d)) paintProgress(reelVideo.currentTime / d);
+    });
+    reelVideo.addEventListener("ended", () => loadReel(reelIndex + 1, true));
+    reelVideo.addEventListener("click", () => {
+      if (reelVideo.paused) {
+        const p = reelVideo.play();
+        if (p && p.catch) p.catch(() => {});
+      } else {
+        reelVideo.pause();
+      }
+    });
+
+    if (!stillMotion && "IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            reelVisible = entry.isIntersecting;
+            if (entry.isIntersecting) {
+              const p = reelVideo.play();
+              if (p && p.catch) p.catch(() => {});
+            } else {
+              reelVideo.pause();
+            }
+          });
+        },
+        { threshold: 0.5 }
+      );
+      obs.observe(reelVideo);
+    }
+    loadReel(0, false);
+  }
 
   /* ==================== 4. INTERACTIVE ETA CLOSED-LOOP WORKFLOW ==================== */
   const wfSteps = [

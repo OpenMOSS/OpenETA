@@ -13,11 +13,11 @@
   <meta property="og:title" content="ETA0-preview-27B: An Open-Weight Embodied Agentic Model">
   <meta property="og:description" content="GPT-6 Astra can arrange flowers with a robot arm—ETA0 does it with an open-weight 27B embodied agentic model.">
   <meta property="og:url" content="https://openmoss.ai/OpenETA/">
-  <meta property="og:image" content="https://openmoss.ai/OpenETA/static/images/eta0/hero_flower_poster.jpg">
+  <meta property="og:image" content="https://openmoss.ai/OpenETA/static/images/eta0/reel/flower.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ETA0-preview-27B: An Open-Weight Embodied Agentic Model">
   <meta name="twitter:description" content="Beats pure RL across 1,640 same-harness tasks (+6.5 to +10.0 pp), transfers zero-shot to Franka & Piper real robots, and preserves 90.81% on SWE-bench Pro V2.">
-  <meta name="twitter:image" content="https://openmoss.ai/OpenETA/static/images/eta0/hero_flower_poster.jpg">
+  <meta name="twitter:image" content="https://openmoss.ai/OpenETA/static/images/eta0/reel/flower.jpg">
   <meta name="theme-color" content="#f5f4ed">
   <link rel="canonical" href="https://openmoss.ai/OpenETA/">
   <link rel="icon" type="image/png" href="static/images/favicon.png">
@@ -147,88 +147,30 @@
           </p>
         </div>
 
-        <div class="filter-bar" role="group" aria-label="Filter demonstrations">
-          <button class="seg-btn is-active" data-demo-filter="all">All (6)</button>
-          <button class="seg-btn" data-demo-filter="featured">Flagship (2)</button>
-          <button class="seg-btn" data-demo-filter="franka-std">Franka Tabletop</button>
-          <button class="seg-btn" data-demo-filter="franka-ood">Franka Unseen OOD</button>
-          <button class="seg-btn" data-demo-filter="piper">Piper Dual-Arm</button>
+        <div class="reel" id="reel">
+          <div class="reel-stage" id="reel-stage">
+            <video id="reel-video" muted playsinline preload="none"
+                   poster="static/images/eta0/reel/flower.jpg"
+                   aria-label="Demonstration reel"></video>
+          </div>
+
+          <div class="reel-nav">
+            <div class="reel-tabs" id="reel-tabs" role="tablist" aria-label="Demonstrations">
+              <button class="reel-tab is-active" type="button" role="tab" data-demo="flower" aria-selected="true">Flower arranging<span class="reel-rule"><i></i></span></button>
+              <button class="reel-tab" type="button" role="tab" data-demo="math" aria-selected="false">Arithmetic<span class="reel-rule"><i></i></span></button>
+              <button class="reel-tab" type="button" role="tab" data-demo="carrot" aria-selected="false">Carrot<span class="reel-rule"><i></i></span></button>
+              <button class="reel-tab" type="button" role="tab" data-demo="chips" aria-selected="false">Chip canister<span class="reel-rule"><i></i></span></button>
+              <button class="reel-tab" type="button" role="tab" data-demo="can" aria-selected="false">Upright can<span class="reel-rule"><i></i></span></button>
+              <button class="reel-tab" type="button" role="tab" data-demo="piper" aria-selected="false">Dual-arm<span class="reel-rule"><i></i></span></button>
+            </div>
+            <p class="reel-meta" id="reel-meta">Real Franka &middot; 12&times; &middot; 16 model calls &middot; 10 physical motions</p>
+          </div>
+
+          <div class="reel-body">
+            <h3 id="reel-title">Deformable flower arranging: live sunflower into a narrow vase</h3>
+            <p id="reel-desc">Given only one real-robot demonstration in context and no coordinate hints, the model completes a continuous 181&nbsp;s rollout: grasp the flexible stem, rotate it 90&deg; upright, align depth across the side and front views, insert into the narrow dark-blue vase, release.</p>
+          </div>
         </div>
-
-        <div class="demo-grid">
-          <!-- Flagship 1: Franka Flower Arranging -->
-          <article class="demo-item is-featured" data-demo-category="featured franka-std">
-            <video controls preload="metadata" playsinline poster="static/images/eta0/hero_flower_poster.jpg">
-              <source src="static/videos/eta0/ETA0_Franka_Flower_DualView_12x.mp4" type="video/mp4">
-            </video>
-            <div class="demo-body">
-              <div class="demo-kicker">Flagship 1 &middot; Real Franka &middot; 1-Shot In-Context Demo &middot; Uncut 12&times;</div>
-              <h3>Deformable Flower Arranging: Live Sunflower &rarr; Narrow Vase</h3>
-              <p>Given only 1 real-robot demonstration in context and zero coordinate hints, ETA0-preview-27B completes a continuous rollout (181s, 16 model calls, 10 physical motions): grasping the flexible stem, rotating 90&deg; upright, aligning 3D depth across side and front views, inserting into the narrow dark-blue vase, and releasing cleanly.</p>
-            </div>
-          </article>
-
-          <!-- Flagship 2: Visual Arithmetic Writing -->
-          <article class="demo-item is-featured" data-demo-category="featured">
-            <video controls preload="metadata" playsinline poster="static/images/eta0/hero_math_poster.jpg">
-              <source src="static/videos/eta0/ETA0_Sim_Arithmetic_Writing_7x.mp4" type="video/mp4">
-            </video>
-            <div class="demo-body">
-              <div class="demo-kicker">Flagship 2 &middot; Vision + Math Reasoning + Stroke Planning &middot; 7&times;</div>
-              <h3>Visual Arithmetic Solving &amp; Robotic Handwriting: 2+3=5 &rarr; 5&times;6=30</h3>
-              <p>Jointly tests visual perception, arithmetic reasoning, and continuous stroke execution: reading equations across external and 180&deg;-inverted wrist views, computing answers mentally, and writing upright <code>2+3=5</code> followed by two-digit <code>5&times;6=30</code> with autonomous pen-lift transitions.</p>
-            </div>
-          </article>
-
-          <!-- Demo 3: Franka Carrot -->
-          <article class="demo-item" data-demo-category="franka-std">
-            <video controls preload="metadata" playsinline poster="static/images/eta0/demo1_carrot_poster.jpg">
-              <source src="static/videos/eta0/demo1_carrot_4x_promo.mp4" type="video/mp4">
-            </video>
-            <div class="demo-body">
-              <div class="demo-kicker">Real Franka &middot; Standard Tabletop (9/10) &middot; 4&times;</div>
-              <h3>Cluttered Pick-and-Place: Carrot &rarr; Woven Basket</h3>
-              <p>Zero real-robot fine-tuning on a multi-distractor tabletop: localizes the carrot via external and wrist RGB-D views and places it in the basket in 7 physical actions (14 model calls, 153s).</p>
-            </div>
-          </article>
-
-          <!-- Demo 4: Franka OOD Chips -->
-          <article class="demo-item" data-demo-category="franka-ood">
-            <video controls preload="metadata" playsinline poster="static/images/eta0/demo2_chips_poster.jpg">
-              <source src="static/videos/eta0/demo2_chips_ood_5x_promo.mp4" type="video/mp4">
-            </video>
-            <div class="demo-body">
-              <div class="demo-kicker">Real Franka &middot; Unseen OOD (3/5) &middot; 5&times;</div>
-              <h3>Unseen Everyday Object: Chip Canister &rarr; Woven Basket</h3>
-              <p>Zero-shot manipulation of a cylindrical potato chip canister absent from training data—adjusts grasp pose cleanly and completes placement in 7 physical actions.</p>
-            </div>
-          </article>
-
-          <!-- Demo 5: Franka OOD Upright Can -->
-          <article class="demo-item" data-demo-category="franka-ood">
-            <video controls preload="metadata" playsinline poster="static/images/eta0/demo3_can_poster.jpg">
-              <source src="static/videos/eta0/demo3_can_upright_8x_promo.mp4" type="video/mp4">
-            </video>
-            <div class="demo-body">
-              <div class="demo-kicker">Real Franka &middot; Unseen OOD Relational Grounding &middot; 8&times;</div>
-              <h3>Spatial Disambiguation &amp; Upright Release: Energy Can &rarr; Blue Plate</h3>
-              <p>Disambiguates "the narrow upright silver can next to the green medicine box", adapts vertical grasp orientation, and sets the can upright on the plate.</p>
-            </div>
-          </article>
-
-          <!-- Demo 6: New 3-View Synchronized Piper Dual-Arm Demo -->
-          <article class="demo-item is-piper-wide" data-demo-category="piper">
-            <video controls preload="metadata" playsinline poster="static/images/eta0/piper_dualarm_poster.jpg">
-              <source src="static/videos/eta0/ETA0_Piper_DualArm_3View_5x.mp4" type="video/mp4">
-            </video>
-            <div class="demo-body">
-              <div class="demo-kicker">Songling Piper &middot; Dual-Arm Cross-Embodiment &middot; 3-View Synchronized (~5&times;)</div>
-              <h3>Dual-Arm Coordinated Grasping &amp; Transfer: Bone &times; Purple Sweet Potato</h3>
-              <p>Direct zero-shot transfer of the same weights and minimalist protocol onto a Songling Piper dual-arm station (Left Wrist + Ego View + Right Wrist): both arms approach simultaneously, close grippers and lift, the right arm places the purple sweet potato onto the plate and retracts, and the left arm transfers the bone above the plate.</p>
-            </div>
-          </article>
-        </div>
-
         <!-- Real-Robot Cross-Embodiment Summary (Flat Dot-Matrix + Booktabs Table) -->
         <div class="sub-block">
           <div class="sub-head">

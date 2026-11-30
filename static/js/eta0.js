@@ -231,16 +231,6 @@ descending vertically.
         { label: "1,640 Total", sub: "Full suite", peer: 35.57, ours: 32.82, delta: "-7.72%", tipPeer: "MIT PEAR overall avg: 35.57 min", tipOurs: "ETA0-preview-27B overall avg: 32.82 min (-7.72% faster)" }
       ]
     },
-    clean: {
-      subtitle: "Sensitivity check excluding any episode with snapshot recovery (1,421 clean paired tasks) vs. full 1,640 suite.",
-      max: 85,
-      ticks: [0, 20, 40, 60, 80],
-      unit: "%",
-      groups: [
-        { label: "Full Suite", sub: "1,640 tasks", peer: 56.59, ours: 64.27, delta: "+7.68 pp", tipPeer: "MIT PEAR: 928 / 1,640 (56.59%)", tipOurs: "ETA0-preview-27B: 1,054 / 1,640 (64.27%)" },
-        { label: "Zero-Recovery Clean", sub: "1,421 aligned tasks", peer: 59.61, ours: 68.12, delta: "+8.52 pp", tipPeer: "MIT PEAR: 847 / 1,421 (59.61%)", tipOurs: "ETA0-preview-27B: 968 / 1,421 (68.12%) · Advantage widens to +8.52 pp" }
-      ]
-    },
     cosolved: {
       subtitle: "Active time on the 727 zero-recovery tasks solved by both models. Lower is faster (RoboCasa: ETA0 is 16.79% faster).",
       max: 30,

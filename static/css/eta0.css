@@ -1589,11 +1589,11 @@ code {
   display: none;
   position: fixed;
   top: 96px;
-  left: max(20px, calc(50vw - 520px - 212px));
-  width: 192px;
+  left: max(24px, calc(50vw - 520px - 276px));
+  width: 240px;
   max-height: calc(100vh - 130px);
   overflow: auto;
-  padding: 4px 0 24px;
+  padding: 6px 0 28px;
   scrollbar-width: none;
   z-index: 5;
   opacity: 0;
@@ -1603,9 +1603,9 @@ code {
 .toc.is-visible { opacity: 1; transform: none; }
 .toc::-webkit-scrollbar { display: none; }
 .toc-h {
-  margin: 0 0 14px 14px;
-  font-size: 13px;
-  font-weight: 600;
+  margin: 0 0 16px 16px;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--ink);
 }
 .toc ol {
@@ -1616,18 +1616,20 @@ code {
 .toc li { margin: 0; }
 .toc a {
   display: flex;
-  gap: 10px;
-  padding: 6px 0 6px 14px;
-  border-left: 1px solid var(--line);
-  color: var(--mute);
-  font-size: 14px;
-  line-height: 1.35;
+  gap: 12px;
+  padding: 9px 0 9px 16px;
+  border-left: 1.5px solid var(--line);
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.45;
   text-decoration: none;
   transition: color 150ms ease, border-color 150ms ease;
 }
 .toc-n {
   flex: none;
-  min-width: 11px;
+  min-width: 12px;
+  font-size: 14px;
+  color: var(--mute);
   font-variant-numeric: tabular-nums;
 }
 .toc a:hover { color: var(--ink); }
@@ -1636,7 +1638,7 @@ code {
   border-left-color: var(--brand);
   font-weight: 600;
 }
-@media (min-width: 1500px) {
+@media (min-width: 1600px) {
   .toc[data-ready="1"] { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1679,6 +1681,6 @@ code {
   font-size: 14.5px;
   text-decoration: none;
 }
-@media (max-width: 1499px) {
+@media (max-width: 1599px) {
   .toc-m { display: block; }
 }

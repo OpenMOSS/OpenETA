@@ -421,7 +421,12 @@ descending vertically.
       { threshold: 0.2 }
     );
     obs.observe(root);
-    window.setTimeout(fire, 2500);
+    // Safety net for the observer never firing, but only while the figure is
+    // actually on screen - otherwise the chart grows before anyone scrolls.
+    window.setTimeout(() => {
+      const r = root.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) fire();
+    }, 1200);
   }
 
   const pairedRoot = document.getElementById("paired-chart");

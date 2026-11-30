@@ -38,8 +38,18 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       el.addEventListener("mousemove", moveTip);
       el.addEventListener("mouseleave", () => tooltip.classList.remove("is-show"));
+      el.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse") return;
+        showTip(el, e);
+      });
     });
   }
+  function showTip(el, e) {
+    tooltip.innerHTML = el.dataset.tip;
+    tooltip.classList.add("is-show");
+    moveTip(e);
+  }
+
   function moveTip(e) {
     const pad = 12;
     let x = e.clientX + pad;
@@ -366,6 +376,40 @@ descending vertically.
     }
   };
 
+  /* Bars are drawn in, not popped: the figure arrives when it reaches the
+     screen. Growth is a transform, so nothing in the layout moves. */
+  function growChart(root) {
+    if (!root) return;
+    const bars = Array.from(root.querySelectorAll(".vbar-bar, .hbar-fill"));
+    const run = () => {
+      bars.forEach((b, i) => {
+        if (stillMotion) b.classList.add("is-grown");
+        else window.setTimeout(() => b.classList.add("is-grown"), 40 + i * 32);
+      });
+    };
+    if (stillMotion || !("IntersectionObserver" in window)) {
+      run();
+      return;
+    }
+    let done = false;
+    const fire = () => {
+      if (done) return;
+      done = true;
+      run();
+    };
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          fire();
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    obs.observe(root);
+    window.setTimeout(fire, 2500);
+  }
+
   const pairedRoot = document.getElementById("paired-chart");
   const pairedSub = document.getElementById("paired-sub");
 
@@ -411,6 +455,7 @@ descending vertically.
 
     pairedRoot.innerHTML = `<div class="vbar-grid">${hlines}${groupsHtml}</div><div class="vbar-labels">${labelsHtml}</div>`;
     bindTooltips(pairedRoot);
+    growChart(pairedRoot);
   }
 
   document.querySelectorAll("[data-paired-tab]").forEach((btn) => {
@@ -450,6 +495,7 @@ descending vertically.
       })
       .join("");
     bindTooltips(frontierRoot);
+    growChart(frontierRoot);
   }
 
   /* ==================== 7. REAL-ROBOT DOT-MATRIX ==================== */
@@ -610,6 +656,7 @@ descending vertically.
         </div>`)
       .join("");
     bindTooltips(genChart);
+    growChart(genChart);
   }
 
   bindTooltips(document);

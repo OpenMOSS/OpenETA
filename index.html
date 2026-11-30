@@ -436,12 +436,13 @@
               <h3>1,640-Task Same-Harness Paired Evaluation</h3>
               <p id="paired-sub">Switch tabs to inspect success rate, active time, co-solved time, and serving throughput.</p>
             </div>
-            <div class="seg-group" role="tablist">
-              <button class="seg-btn is-active" data-paired-tab="success">Success Rate</button>
-              <button class="seg-btn" data-paired-tab="time">Avg Time (min &darr;)</button>
-              <button class="seg-btn" data-paired-tab="cosolved">727 Co-Solved</button>
-              <button class="seg-btn" data-paired-tab="tps">vLLM TPS</button>
-            </div>
+          </div>
+
+          <div class="chart-tabs" role="tablist" aria-label="Paired evaluation metric">
+            <button class="seg-btn is-active" data-paired-tab="success">Success Rate</button>
+            <button class="seg-btn" data-paired-tab="time">Avg Time (min &darr;)</button>
+            <button class="seg-btn" data-paired-tab="cosolved">727 Co-Solved</button>
+            <button class="seg-btn" data-paired-tab="tps">vLLM TPS</button>
           </div>
 
           <div class="legend-row">

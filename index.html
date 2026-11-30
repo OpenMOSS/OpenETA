@@ -148,7 +148,7 @@
         </div>
 
         <div class="filter-bar" role="group" aria-label="Filter demonstrations">
-          <button class="seg-btn is-active" data-demo-filter="all">All (7)</button>
+          <button class="seg-btn is-active" data-demo-filter="all">All (6)</button>
           <button class="seg-btn" data-demo-filter="featured">Flagship (2)</button>
           <button class="seg-btn" data-demo-filter="franka-std">Franka Tabletop</button>
           <button class="seg-btn" data-demo-filter="franka-ood">Franka Unseen OOD</button>
@@ -216,27 +216,15 @@
             </div>
           </article>
 
-          <!-- Demo 6: Piper Bone -->
-          <article class="demo-item is-square" data-demo-category="piper">
-            <video controls preload="metadata" playsinline poster="static/images/eta0/piper_bone_plate_poster.jpg">
-              <source src="static/videos/eta0/piper_bone_plate.mp4" type="video/mp4">
+          <!-- Demo 6: New 3-View Synchronized Piper Dual-Arm Demo -->
+          <article class="demo-item is-piper-wide" data-demo-category="piper">
+            <video controls preload="metadata" playsinline poster="static/images/eta0/piper_dualarm_poster.jpg">
+              <source src="static/videos/eta0/ETA0_Piper_DualArm_3View_5x.mp4" type="video/mp4">
             </video>
             <div class="demo-body">
-              <div class="demo-kicker">Songling Piper &middot; Dual-Arm Cross-Embodiment</div>
-              <h3>Dual-Arm Cooking Subtask: Bone &rarr; Metal Plate</h3>
-              <p>Direct zero-shot transfer of the same weights and protocol onto a Songling Piper dual-arm station, grasping and placing the bone onto the silver plate.</p>
-            </div>
-          </article>
-
-          <!-- Demo 7: Piper Eggplant -->
-          <article class="demo-item is-square" data-demo-category="piper">
-            <video controls preload="metadata" playsinline poster="static/images/eta0/piper_eggplant_plate_poster.jpg">
-              <source src="static/videos/eta0/piper_eggplant_plate.mp4" type="video/mp4">
-            </video>
-            <div class="demo-body">
-              <div class="demo-kicker">Songling Piper &middot; Dual-Arm Cross-Embodiment</div>
-              <h3>Dual-Arm Cooking Subtask: Eggplant &rarr; Metal Plate</h3>
-              <p>Second verified cooking subtask on the dual-arm Piper station: localizes and transfers the eggplant onto the target plate under closed-loop multi-view feedback.</p>
+              <div class="demo-kicker">Songling Piper &middot; Dual-Arm Cross-Embodiment &middot; 3-View Synchronized (~5&times;)</div>
+              <h3>Dual-Arm Coordinated Grasping &amp; Transfer: Bone &times; Purple Sweet Potato</h3>
+              <p>Direct zero-shot transfer of the same weights and minimalist protocol onto a Songling Piper dual-arm station (Left Wrist + Ego View + Right Wrist): both arms approach simultaneously, close grippers and lift, the right arm places the purple sweet potato onto the plate and retracts, and the left arm transfers the bone above the plate.</p>
             </div>
           </article>
         </div>
@@ -268,10 +256,10 @@
             <div class="dot-row">
               <div class="dot-meta">
                 <strong>Songling Piper Dual-Arm</strong>
-                <span>Cooking Station &middot; Bone &amp; Eggplant Plating</span>
+                <span>3-View Coordinated Transfer &middot; Bone &times; Purple Sweet Potato</span>
               </div>
-              <div class="dot-track" data-dots-hit="2" data-dots-total="2" data-dots-tone="ours" aria-label="2 out of 2 confirmed"></div>
-              <div class="dot-score is-ours">2 Confirmed</div>
+              <div class="dot-track" data-dots-hit="2" data-dots-total="2" data-dots-tone="ours" aria-label="Dual-arm transfer confirmed"></div>
+              <div class="dot-score is-ours">Dual-Arm Pass</div>
             </div>
           </div>
 
@@ -306,9 +294,9 @@
                 </tr>
                 <tr>
                   <td>Songling Piper Dual-Arm<span class="cell-sub">Zero-Shot Cross-Embodiment</span></td>
-                  <td class="text-left">Direct zero-shot transfer to a dual-arm cooking workspace for multi-view ingredient plating</td>
-                  <td class="val-brand">2 / 2 Confirmed</td>
-                  <td class="text-left">Confirms same-model, same-protocol portability across single-arm and dual-arm hardware kinematics.</td>
+                  <td class="text-left">3-view synchronized dual-arm grasping &amp; plating (bone &times; purple sweet potato) on a cooking workspace</td>
+                  <td class="val-ours">Dual-Arm Confirmed</td>
+                  <td class="text-left">Validates same-model, same-protocol portability across single-arm and coordinated dual-arm kinematics.</td>
                 </tr>
               </tbody>
             </table>

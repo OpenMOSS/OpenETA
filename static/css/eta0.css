@@ -45,7 +45,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -53,6 +56,7 @@ body {
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.65;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -437,10 +441,12 @@ code {
 /* ==================== DEMO GALLERY ==================== */
 .demo-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 20px;
 }
 .demo-item {
+  grid-column: span 2;
+  min-width: 0;
   background: var(--bg-elevated);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -449,7 +455,8 @@ code {
   flex-direction: column;
 }
 .demo-item.is-hidden { display: none; }
-.demo-item.is-featured { grid-column: span 2; }
+.demo-item.is-featured,
+.demo-item.is-piper-wide { grid-column: span 6; }
 .demo-item video {
   width: 100%;
   background: #0b0f17;
@@ -460,9 +467,8 @@ code {
   aspect-ratio: 1920 / 752;
   object-fit: contain;
 }
-.demo-item.is-square video {
-  aspect-ratio: 1 / 1;
-  max-height: 360px;
+.demo-item.is-piper-wide video {
+  aspect-ratio: 1920 / 480;
   object-fit: contain;
 }
 .demo-body {
@@ -1043,8 +1049,16 @@ code {
 .hbar-row.is-ours-row .hbar-score { color: var(--ours); }
 
 /* ==================== ACADEMIC BOOKTABS TABLES ==================== */
+/* Prevent grid/flex children from blowing out narrow mobile viewports */
+.wrap, .sub-block, .viz-panel, .wf-panel, .wf-diagram-wrap, .wf-inspector,
+.p-row, .p-flow, .dot-row, .hbar-row, .mix-grid, .waffle-wrap, .mix-list {
+  min-width: 0;
+}
 .table-wrap {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin-top: 22px;
 }
 .acad-table {
@@ -1351,7 +1365,7 @@ code {
   .evo-item { padding-top: 0; padding-left: 22px; border-left: 1px solid var(--line-strong); }
   .evo-marker { left: -6px; top: 4px; }
   .demo-grid { grid-template-columns: 1fr; }
-  .demo-item.is-featured { grid-column: span 1; }
+  .demo-item, .demo-item.is-featured, .demo-item.is-piper-wide { grid-column: span 1; }
   .wf-stage-grid { grid-template-columns: 1fr; }
   .wf-inspector { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-top: 18px; }
   .mix-grid, .deploy-grid { grid-template-columns: 1fr; }
@@ -1373,24 +1387,120 @@ code {
 }
 
 @media (max-width: 660px) {
+  .wrap, .wrap.narrow {
+    width: calc(100% - 28px);
+  }
+  .nav-inner { height: 54px; gap: 10px; }
+  .nav-brand img { height: 26px; }
   .nav-toggle { display: inline-flex; }
   .nav-links {
     display: none;
     position: absolute;
-    top: 60px;
+    top: 54px;
     left: 0;
     right: 0;
-    background: var(--bg);
+    background: var(--bg-elevated);
     border-bottom: 1px solid var(--line);
-    padding: 12px 20px;
+    padding: 10px 16px 14px;
     flex-direction: column;
     align-items: flex-start;
+    gap: 2px;
   }
   .nav-links.is-open { display: flex; }
-  .metric-strip { grid-template-columns: 1fr; }
-  .metric-item { padding-left: 0; border-left: 0; padding-top: 14px; border-top: 1px solid var(--line); }
-  .metric-item:first-child { padding-top: 0; border-top: 0; }
-  .hbar-row { grid-template-columns: 1fr; gap: 6px; }
+  .nav-links a { width: 100%; padding: 8px 10px; }
+  .nav-links a.nav-v1 { margin-left: 0; margin-top: 4px; width: auto; }
+
+  /* Compact Hero & Crisp 2x2 Metric Grid on Mobile */
+  .hero-band { padding: 36px 0 32px; }
+  .hero-title { font-size: 2.05rem; }
+  .hero-subtitle { font-size: 1.12rem; }
+  .hero-deck { font-size: 0.96rem; }
+  .action-bar { gap: 8px; margin-top: 20px; }
+  .btn { padding: 8px 12px; font-size: 13px; }
+  .btn-primary { width: 100%; justify-content: center; }
+
+  .metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 14px;
+    margin-top: 28px;
+    padding-top: 20px;
+  }
+  .metric-item {
+    padding: 0;
+    border-left: 0;
+  }
+  .metric-item:nth-child(even) {
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+  }
+  .metric-val { font-size: 1.32rem; }
+  .metric-note { font-size: 11.8px; }
+
+  /* Tighter Section Spacing & Panels on Mobile */
+  .section { padding: 44px 0; }
+  .sec-title { font-size: 1.42rem; }
+  .sec-lead { font-size: 0.95rem; }
+  .sub-block { margin-top: 32px; padding-top: 26px; }
+  .viz-panel, .wf-panel { padding: 16px 14px; }
+  .p-row { padding: 14px 12px; }
+  .p-row-head { flex-direction: column; gap: 4px; }
+  .p-row-sub { display: block; margin-top: 2px; }
+
+  /* Filter & Segmented Controls */
+  .filter-bar, .seg-group { gap: 5px; }
+  .seg-btn { padding: 6px 10px; font-size: 12.5px; }
+
+  /* Paired Vertical Bar Chart Fits 390px Cleanly */
+  .vbar-chart { padding: 28px 0 4px; }
+  .vbar-grid {
+    height: 205px;
+    gap: 6px;
+    padding: 0 4px 0 24px;
+  }
+  .vbar-pair { gap: 4px; }
+  .vbar-col { width: 28px; }
+  .vbar-val { font-size: 10px; margin-bottom: 3px; }
+  .vbar-delta {
+    top: -40px;
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+  .vbar-labels {
+    gap: 6px;
+    padding: 8px 4px 0 24px;
+  }
+  .vbar-lab { font-size: 11.2px; }
+  .vbar-lab small { font-size: 10px; }
+
+  /* Horizontal Bars */
+  .hbar-row { grid-template-columns: 1fr; gap: 5px; padding: 8px; }
   .hbar-name, .hbar-score { text-align: left; }
+
+  /* Tables Scroll Smoothly Inside table-wrap */
+  .table-wrap { position: relative; }
+  .table-wrap::before {
+    content: "Scroll horizontally to view full table →";
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--mute);
+    margin-bottom: 6px;
+  }
+  .acad-table { font-size: 12.5px; }
+  .acad-table thead th, .acad-table tbody td { padding: 8px 9px; }
+
+  /* Workflow & Code */
   .wf-step-tabs { grid-template-columns: repeat(2, 1fr); }
+  .wf-code { font-size: 11.2px; padding: 10px; word-break: break-word; }
+
+  /* Waffle Grid Fits Narrow Screens */
+  .waffle-readout { text-align: left; }
+  .waffle-grid { width: min(260px, 100%); height: auto; aspect-ratio: 1 / 1; gap: 4px; }
+  .mix-item { grid-template-columns: 12px minmax(0, 1fr) 42px; gap: 9px; padding: 10px 4px; }
+
+  /* BibTeX, QR & Footer */
+  .bibtex-box { padding: 42px 12px 14px; }
+  .bibtex-box pre { font-size: 11.2px; }
+  .qr-block { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .site-footer .wrap { flex-direction: column; align-items: flex-start; }
 }

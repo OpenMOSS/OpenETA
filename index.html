@@ -11,7 +11,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OpenMOSS">
   <meta property="og:title" content="OpenETA & ETA0-preview-27B: Open-Weight Embodied Agent VLMs">
-  <meta property="og:description" content="Two-stage SFT + 3D code annealing, dual-system ICL collaboration, zero-shot multi-embodiment real-robot demos, and full evaluation appendix.">
+  <meta property="og:description" content="Balanced multi-source full-parameter SFT, strict same-harness 1,640-task paired benchmarks, dual-system ICL collaboration, zero-shot multi-embodiment real-robot demos, and full evaluation appendix.">
   <meta property="og:url" content="https://openmoss.ai/OpenETA/">
   <meta property="og:image" content="https://openmoss.ai/OpenETA/static/images/eta0/fig_real_robot_collage.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -87,9 +87,9 @@
           <!-- Key Highlights KPI Strip -->
           <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-val accent">64.45%</div>
-              <div class="kpi-label">1,640-Task Full Suite</div>
-              <div class="kpi-sub">Beats MIT PEAR (59.09%) across all 3 benchmarks · 0.18 pp 2-run delta</div>
+              <div class="kpi-val accent">64.27%</div>
+              <div class="kpi-label">1,640-Task Same-Harness</div>
+              <div class="kpi-sub">Beats MIT PEAR (56.59%) by +7.68 pp (+8.52 pp zero-recovery) · 0.18 pp 2-run delta</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-val">90% / 60%</div>
@@ -104,7 +104,7 @@
             <div class="kpi-card">
               <div class="kpi-val accent">2×H200 / 5090</div>
               <div class="kpi-label">Flexible Deployment &amp; ICL</div>
-              <div class="kpi-sub">vLLM TP2 206 tps · 1×5090 DFlash2 ~220 tps · Dual-system ICL</div>
+              <div class="kpi-sub">vLLM TP2 206 tps (-7.7% task time) · 1×5090 DFlash2 ~220 tps · Dual-system ICL</div>
             </div>
           </div>
         </div>
@@ -117,14 +117,14 @@
         <p class="section-kicker">Latest Release · ETA0-preview-27B</p>
         <h2 class="title is-2">Breaking the "Closed, Huge, Slow" Bottleneck of Frontier LLMs in Robotics.</h2>
         <p class="lead">
-          Frontier closed-source models such as GPT-6 Astra and Claude have demonstrated impressive open-world generalization in embodied agent loops, yet remain closed, massive, expensive, and low-frequency for physical control. <strong>ETA0-preview-27B</strong> brings native embodied agent control to an open-weight 27B reasoning VLM (based on <code>Qwen3.8-27B</code>) using high-efficiency two-stage full-parameter SFT—achieving strong simulation and real-robot performance at roughly an order-of-magnitude lower training compute than pure on-policy RL approaches.
+          Frontier closed-source models such as GPT-6 Astra and Claude have demonstrated impressive open-world generalization in embodied agent loops, yet remain closed, massive, expensive, and low-frequency for physical control. <strong>ETA0-preview-27B</strong> brings native embodied agent control to an open-weight 27B reasoning VLM (based on <code>Qwen3.8-27B</code>) using high-efficiency multi-source full-parameter SFT—outperforming pure on-policy RL across all three simulation benchmarks at roughly an order-of-magnitude lower training compute.
         </p>
 
         <div class="feature-grid">
           <div class="feature-card">
             <span class="feature-tag">High-Efficiency Full-Param SFT</span>
-            <h3>Beats MIT PEAR Across All 3 Benchmarks at ~1/10 Compute</h3>
-            <p>Our stabilized 6,000-step balanced multi-source SFT (<code>theme4-balanced-27b-step6000</code>, 9 pools / 17 robot sources, 11.37B tokens) achieves <strong>64.27% (Ray) / 64.45% (RJob)</strong> across all 1,640 tasks—outperforming pure on-policy RL MIT PEAR (<strong>59.09%</strong>) on LIBERO, LIBERO-Pro, and RoboCasa simultaneously with <strong>0.18 pp</strong> two-run stability. Exploratory 600-step Real2Sim/Blender 3D code annealing (0.66% input tokens) further pushes earlier-protocol LIBERO to <strong>72.75%</strong> (<code>spatial</code> 89%).</p>
+            <h3>Beats MIT PEAR Across All 3 Benchmarks (+6.5 to +10.0 pp) at ~1/10 Compute</h3>
+            <p>Under the <strong>exact same <code>harness-v2</code></strong> (1,640 aligned episodes, byte-identical prompts, 147 identical source files), our stabilized 6,000-step balanced multi-source SFT (<code>theme4-balanced-27b-step6000</code>, 11.37B tokens) achieves <strong>64.27% (Ray H200) / 64.45% (RJob)</strong>—beating pure on-policy RL MIT PEAR (<strong>56.59%</strong>) by <strong>+7.68 pp</strong> (+126 tasks; <strong>+8.52 pp</strong> on 1,421 zero-recovery tasks) with <strong>7.72% lower average active time</strong> and <strong>0.18 pp</strong> two-run stability.</p>
           </div>
           <div class="feature-card">
             <span class="feature-tag teal">Dual-System Collaboration</span>
@@ -146,14 +146,14 @@
         <div class="columns is-variable is-5" style="margin-top: 1.8rem;">
           <div class="column is-6">
             <figure class="figure-card">
-              <img loading="lazy" src="static/images/eta0/fig1_pear_vs_eta0.png" alt="ETA0-preview-27B vs MIT PEAR 1,640-task head-to-head comparison">
-              <figcaption><strong>1,640-Task Head-to-Head vs. MIT PEAR.</strong> Stabilized Step-6000 pure SFT beats pure on-policy RL PEAR across LIBERO, LIBERO-Pro, and RoboCasa (64.27%/64.45% vs. 59.09%) with 0.18 pp two-run stability at an order-of-magnitude lower compute.</figcaption>
+              <img loading="lazy" src="static/images/eta0/fig1_pear_vs_eta0.png" alt="ETA0-preview-27B vs MIT PEAR strict same-harness-v2 1,640-task paired comparison">
+              <figcaption><strong>Strict Same-Harness 1,640-Task Paired Comparison vs. MIT PEAR.</strong> Under identical <code>harness-v2</code>, stabilized Step-6000 pure SFT outperforms MIT PEAR across LIBERO (+6.50 pp), LIBERO-Pro (+7.60 pp), and RoboCasa (+10.00 pp), achieving 64.27%/64.45% vs. 56.59% (+8.52 pp on 1,421 zero-recovery tasks).</figcaption>
             </figure>
           </div>
           <div class="column is-6">
             <figure class="figure-card">
-              <img loading="lazy" src="static/images/eta0/fig2_data_mixture.png" alt="Two-stage data mixture and Real2Sim Blender annealing mechanism">
-              <figcaption><strong>Data Mixture &amp; 3D Code Annealing Exploration.</strong> Balanced 5-category robot pre-alignment (Stage 1, 11.37B tokens) paired with high-supervision-density <code>bpy</code> 3D scene code annealing exploration (Stage 2).</figcaption>
+              <img loading="lazy" src="static/images/eta0/fig2_data_mixture.png" alt="Balanced 5-category multi-source robot SFT data mixture for ETA0-preview-27B Step-6000">
+              <figcaption><strong>Balanced Multi-Source Robot SFT Data Mixture.</strong> 6,000-step full-parameter SFT over 9 pools / 17 robot sources (11.37B input tokens, 3.92M deduplicated samples) balancing real-robot trajectories, simulation trajectories, waypoints, planning, and 2D grounding.</figcaption>
             </figure>
           </div>
         </div>
@@ -261,33 +261,33 @@
         <p class="section-kicker">Benchmarks &amp; Full Evaluation Appendix</p>
         <h2 class="title is-2 has-text-white">Simulation Progression &amp; Complete General Capability Audit</h2>
         <p class="section-intro">
-          Below we report both our two-stage embodied benchmark progression (vLLM 2×H200 TP2) and the <strong>complete, unedited 6-benchmark general capability table</strong> (deterministic official graders, zero external API judges, zero coding/VQA replay data during SFT) referenced in our release blog.
+          Below we report both our strict same-<code>harness-v2</code> 1,640-task paired benchmarks (vLLM 2×H200 TP2 + DFlash2) and the <strong>complete, unedited 6-benchmark general capability table</strong> (deterministic official graders, zero external API judges, zero coding/VQA replay data during SFT) referenced in our release blog.
         </p>
 
         <div class="columns is-variable is-5" style="margin-top: 1.2rem;">
           <div class="column is-6">
             <div class="result-card">
-              <h3 class="title is-5 has-text-white" style="margin-bottom: .9rem;">1,640-Task Head-to-Head vs. MIT PEAR (60m / Dynamic 262K)</h3>
+              <h3 class="title is-5 has-text-white" style="margin-bottom: .9rem;">Strict Same-<code>harness-v2</code> 1,640-Task Paired Comparison</h3>
               <table class="table is-fullwidth result-table">
                 <thead>
-                  <tr><th>Benchmark (N)</th><th>MIT PEAR<br><small>step158</small></th><th>ETA0 Ray<br><small>Step-6000</small></th><th>ETA0 RJob<br><small>Step-6000</small></th><th>Gain</th></tr>
+                  <tr><th>Benchmark (N)</th><th>MIT PEAR<br><small>harness-v2</small></th><th>ETA0 Ray<br><small>H200 Primary</small></th><th>ETA0 RJob<br><small>Auxiliary</small></th><th>Primary Gain</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td><code>LIBERO</code> (400)</td><td>67.75%<br><small>31.02m</small></td><td><strong>71.75%</strong><br><small>28.54m</small></td><td><strong>70.25%</strong><br><small>30.04m</small></td><td><strong>+2.5~4.0 pp</strong></td></tr>
-                  <tr><td><code>LIBERO-Pro</code> (1,000)</td><td>61.70%<br><small>34.02m</small></td><td><strong>67.20%</strong><br><small>31.30m</small></td><td><strong>68.50%</strong><br><small>29.86m</small></td><td><strong>+5.5~6.8 pp</strong></td></tr>
-                  <tr><td><code>RoboCasa</code> (240)</td><td>33.75%<br><small>48.87m</small></td><td><strong>39.58%</strong><br><small>46.30m</small></td><td><strong>37.92%</strong><br><small>46.67m</small></td><td><strong>+4.2~5.8 pp</strong></td></tr>
-                  <tr class="total-row"><td>1,640 Total</td><td>59.09%<br><small>35.46m</small></td><td>64.27%<br><small>32.82m</small></td><td>64.45%<br><small>32.37m</small></td><td>+5.2~5.4 pp</td></tr>
+                  <tr><td><code>LIBERO</code> (400)</td><td>65.25%<br><small>31.44m · 250 tps</small></td><td><strong>71.75%</strong><br><small>28.54m · 206 tps</small></td><td><strong>70.25%</strong><br><small>30.04m</small></td><td><strong>+6.50 pp</strong><br><small>-9.2% time</small></td></tr>
+                  <tr><td><code>LIBERO-Pro</code> (1,000)</td><td>59.60%<br><small>33.77m · 257 tps</small></td><td><strong>67.20%</strong><br><small>31.30m · 207 tps</small></td><td><strong>68.50%</strong><br><small>29.86m</small></td><td><strong>+7.60 pp</strong><br><small>-7.3% time</small></td></tr>
+                  <tr><td><code>RoboCasa</code> (240)</td><td>29.58%<br><small>49.92m · 240 tps</small></td><td><strong>39.58%</strong><br><small>46.30m · 205 tps</small></td><td><strong>37.92%</strong><br><small>46.67m</small></td><td><strong>+10.00 pp</strong><br><small>-7.3% time</small></td></tr>
+                  <tr class="total-row"><td>1,640 Total</td><td>56.59%<br><small>35.57m · 262 tps</small></td><td>64.27%<br><small>32.82m · 206 tps</small></td><td>64.45%<br><small>32.37m</small></td><td>+7.68 pp<br><small>-7.7% time</small></td></tr>
                 </tbody>
               </table>
               <p class="microcopy">
-                <strong>Reproducibility &amp; protocol transparency:</strong> Two independent full 1,640-task runs of stabilized <code>theme4-balanced-27b-step6000</code> agree within <strong>0.18 pp</strong> (1,054 vs. 1,057 successes). Both models use BF16 TP2 + DFlash2, 60-min active time budget, dynamic 262K output, unlimited actions/calls, and identical sampling hyperparameters. ETA0 runs used <code>harness-v2</code> (with 140 Ray / 117 RJob tasks experiencing prior snapshot recovery without explicit Panda gripper <code>current_action</code>), whereas PEAR ran under the frozen <code>step158</code> active-recovery protocol (minor compaction/history differences; strict same-<code>harness-v2</code> PEAR rerun in progress).
+                <strong>Strict alignment &amp; boundaries:</strong> All 1,640 episode IDs, initial states, system prompts (byte-identical), and 147 harness source files match identically (H200 BF16 TP2, 60-min active budget, dynamic 262K output, DFlash2 K=7). Excluding any episode with snapshot recovery yields <strong>1,421 clean tasks</strong> where ETA0 leads by <strong>+8.52 pp</strong> (68.12% vs. 59.61%). Across <strong>727 zero-recovery co-solved tasks</strong>, mean active times are comparable (15.94m vs. 15.42m; ETA0 is <strong>16.79% faster on RoboCasa</strong>, 20.03m vs. 24.08m). Unified ~10s vLLM non-zero TP2 throughput is higher for PEAR + official <code>PEAR-DFlash2</code> (240–257 tps) than ETA0 + preliminary <code>fullmix-step2500</code> draft (205–207 tps), underscoring that ETA0's +126-task advantage stems from superior decision efficiency rather than raw decoding speed.
               </p>
             </div>
           </div>
           <div class="column is-6">
             <figure class="figure-card" style="margin-top: 1.5rem;">
-              <img loading="lazy" src="static/images/eta0/fig3_sim_real_eval.png" alt="ETA0-preview-27B 1,640-task active time, 3D anneal exploration, and real-robot evaluation">
-              <figcaption>1,640-task average active time comparison vs. MIT PEAR (lower is faster), LIBERO 3D-code annealing ceiling exploration, and zero-shot Franka DROID real-robot success rates.</figcaption>
+              <img loading="lazy" src="static/images/eta0/fig3_sim_real_eval.png" alt="ETA0-preview-27B same-harness active time, unified 10s vLLM TPS, and real-robot evaluation">
+              <figcaption>Same-<code>harness-v2</code> 1,640-task average active time &amp; 727 co-solved zero-recovery time, unified ~10s vLLM TP2 throughput, and zero-shot Franka DROID real-robot success rates.</figcaption>
             </figure>
           </div>
         </div>

@@ -1589,7 +1589,7 @@ code {
   display: none;
   position: fixed;
   top: 96px;
-  left: calc(50vw - 656px);
+  left: max(16px, calc(50vw - 688px));
   width: 240px;
   max-height: calc(100vh - 130px);
   overflow: auto;

@@ -684,11 +684,15 @@ descending vertically.
   if (tocNav && tocSections.length) {
     const buildList = () => {
       const ol = document.createElement("ol");
-      tocSections.forEach((section) => {
+      tocSections.forEach((section, i) => {
         const li = document.createElement("li");
         const a = document.createElement("a");
         a.href = `#${section.id}`;
-        a.textContent = section.querySelector(".sec-title").textContent.trim();
+        const num = document.createElement("span");
+        num.className = "toc-n";
+        num.textContent = String(i + 1);
+        a.appendChild(num);
+        a.appendChild(document.createTextNode(section.querySelector(".sec-title").textContent.trim()));
         li.appendChild(a);
         ol.appendChild(li);
       });
@@ -714,6 +718,10 @@ descending vertically.
     }
 
     const tocLinks = Array.from(tocNav.querySelectorAll("a"));
+    const heroHeight = heroBand ? heroBand.getBoundingClientRect().height : 0;
+    const syncRailVisibility = () => {
+      tocNav.classList.toggle("is-visible", window.scrollY > heroHeight * 0.6);
+    };
     let spyQueued = false;
     const updateSpy = () => {
       const line = window.innerHeight * 0.3;
@@ -725,6 +733,7 @@ descending vertically.
         if (i === current) a.setAttribute("aria-current", "true");
         else a.removeAttribute("aria-current");
       });
+      syncRailVisibility();
     };
     window.addEventListener(
       "scroll",
@@ -739,6 +748,7 @@ descending vertically.
       { passive: true }
     );
     updateSpy();
+    syncRailVisibility();
   }
 
   bindTooltips(document);

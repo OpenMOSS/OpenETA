@@ -321,7 +321,21 @@ descending vertically.
   });
   if (wfPill) {
     renderWorkflow(0);
-    startWfLoop();
+    const wfSection = document.getElementById("workflow");
+    if (!stillMotion && wfSection && "IntersectionObserver" in window) {
+      const wfObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) startWfLoop();
+            else clearInterval(wfTimer);
+          });
+        },
+        { threshold: 0.2 }
+      );
+      wfObs.observe(wfSection);
+    } else {
+      startWfLoop();
+    }
   }
 
   /* ==================== 5. INTERACTIVE 1,640-TASK PAIRED CHART ==================== */
@@ -657,6 +671,74 @@ descending vertically.
       .join("");
     bindTooltips(genChart);
     growChart(genChart);
+  }
+
+
+  /* ==================== 8. CONTENTS RAIL ==================== */
+  const tocNav = document.getElementById("toc");
+  const heroBand = document.querySelector(".hero-band");
+  const tocSections = Array.from(document.querySelectorAll("main section[id]")).filter(
+    (s) => s.querySelector(".sec-title")
+  );
+
+  if (tocNav && tocSections.length) {
+    const buildList = () => {
+      const ol = document.createElement("ol");
+      tocSections.forEach((section) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `#${section.id}`;
+        a.textContent = section.querySelector(".sec-title").textContent.trim();
+        li.appendChild(a);
+        ol.appendChild(li);
+      });
+      return ol;
+    };
+
+    tocNav.querySelector(".toc-slot").appendChild(buildList());
+    tocNav.hidden = false;
+    tocNav.dataset.ready = "1";
+
+    let mobileToc = null;
+    if (heroBand) {
+      mobileToc = document.createElement("details");
+      mobileToc.className = "toc-m";
+      const summary = document.createElement("summary");
+      summary.textContent = "Contents";
+      mobileToc.appendChild(summary);
+      mobileToc.appendChild(buildList());
+      mobileToc.addEventListener("click", (e) => {
+        if (e.target.closest("a")) mobileToc.open = false;
+      });
+      heroBand.after(mobileToc);
+    }
+
+    const tocLinks = Array.from(tocNav.querySelectorAll("a"));
+    let spyQueued = false;
+    const updateSpy = () => {
+      const line = window.innerHeight * 0.3;
+      let current = -1;
+      tocSections.forEach((section, i) => {
+        if (section.getBoundingClientRect().top <= line) current = i;
+      });
+      tocLinks.forEach((a, i) => {
+        if (i === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (spyQueued) return;
+        spyQueued = true;
+        requestAnimationFrame(() => {
+          spyQueued = false;
+          updateSpy();
+        });
+      },
+      { passive: true }
+    );
+    updateSpy();
   }
 
   bindTooltips(document);

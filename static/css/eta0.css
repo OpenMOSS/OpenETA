@@ -1543,3 +1543,43 @@ code {
   .qr-block { flex-direction: column; align-items: flex-start; gap: 10px; }
   .site-footer .wrap { flex-direction: column; align-items: flex-start; }
 }
+
+/* ==================== REFERENCES ==================== */
+.ref-title {
+  margin: 34px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ref-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ref;
+  border-top: 1px solid var(--line);
+}
+.ref-list li {
+  counter-increment: ref;
+  position: relative;
+  padding: 12px 0 12px 30px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.ref-list li::before {
+  content: "[" counter(ref) "]";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.ref-work { font-style: italic; color: var(--ink); }
+.ref-links {
+  display: inline-flex;
+  gap: 12px;
+  margin-left: 6px;
+  font-size: 13px;
+}

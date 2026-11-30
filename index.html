@@ -44,8 +44,8 @@
       </div>
       <div id="main-nav" class="navbar-menu">
         <div class="navbar-end">
+          <a class="navbar-item" href="#eta0-demos">Flagship Demos</a>
           <a class="navbar-item" href="#eta0-release">ETA0-preview-27B</a>
-          <a class="navbar-item" href="#eta0-demos">Demo Gallery</a>
           <a class="navbar-item" href="#eta0-benchmarks">Benchmarks &amp; Appendix</a>
           <a class="navbar-item" href="#abstract">OpenETA v1</a>
           <a class="navbar-item" href="#citation">Citation</a>
@@ -111,61 +111,12 @@
       </div>
     </section>
 
-    <!-- ==================== ETA0-PREVIEW-27B RELEASE OVERVIEW ==================== -->
-    <section class="section" id="eta0-release">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">Latest Release · ETA0-preview-27B</p>
-        <h2 class="title is-2">Breaking the "Closed, Huge, Slow" Bottleneck of Frontier LLMs in Robotics.</h2>
-        <p class="lead">
-          Frontier closed-source models such as GPT-6 Astra and Claude have demonstrated impressive open-world generalization in embodied agent loops, yet remain closed, massive, expensive, and low-frequency for physical control. <strong>ETA0-preview-27B</strong> brings native embodied agent control to an open-weight 27B reasoning VLM (based on <code>Qwen3.8-27B</code>) using high-efficiency multi-source full-parameter SFT—outperforming pure on-policy RL across all three simulation benchmarks at roughly an order-of-magnitude lower training compute.
-        </p>
-
-        <div class="feature-grid">
-          <div class="feature-card">
-            <span class="feature-tag">High-Efficiency Full-Param SFT</span>
-            <h3>Beats MIT PEAR Across All 3 Benchmarks (+6.5 to +10.0 pp) at ~1/10 Compute</h3>
-            <p>Under the <strong>exact same <code>harness-v2</code></strong> (1,640 aligned episodes, byte-identical prompts, 147 identical source files), our stabilized 6,000-step balanced multi-source SFT (<code>theme4-balanced-27b-step6000</code>, 11.37B tokens) achieves <strong>64.27%</strong> (1,054/1,640)—beating pure on-policy RL MIT PEAR (<strong>56.59%</strong>) by <strong>+7.68 pp</strong> (+126 tasks; <strong>+8.52 pp</strong> on 1,421 zero-recovery tasks) with <strong>7.72% lower average active time</strong> and <strong>0.18 pp</strong> repeat-run stability.</p>
-          </div>
-          <div class="feature-card">
-            <span class="feature-tag teal">Dual-System Collaboration</span>
-            <h3>In-Context Demonstration Guidance (ICL)</h3>
-            <p>Without retraining weights, an upper-level frontier model or human operator can prepend concise task demonstrations directly into the 27B task prompt. This in-context demonstration mechanism simultaneously boosts task success rates and compresses redundant reasoning latency.</p>
-          </div>
-          <div class="feature-card">
-            <span class="feature-tag orange">Flexible Two-Tier Deployment</span>
-            <h3>vLLM 2×H200 TP2 Eval × Single RTX 5090 Local</h3>
-            <p>All 1,640-task flagship evaluations run on full-precision <strong>vLLM 2×H200 (TP2) + DFlash2</strong> (avg <strong>206.14 tps/TP2</strong>, median 177.80 tps/TP2 under live simulation load). For accessible local experimentation, OpenETA Harness also supports a <strong>single consumer RTX 5090 with DFlash2 speculative decoding</strong> (~220 tps), with an expected moderate accuracy drop relative to the 2×H200 TP2 serving setup.</p>
-          </div>
-          <div class="feature-card">
-            <span class="feature-tag">Preserved General Intelligence</span>
-            <h3>Embodied Capability Without Destroying the VLM Brain</h3>
-            <p>Unlike conventional VLA training that overwrites general language and reasoning skills, our structured JSON agent SFT preserves core coding and software-engineering ability with zero coding replay (<strong>SWE-bench Pro V2: 90.81%</strong>; <strong>LiveCodeBench v6: 79.53%</strong>). See the full 6-benchmark appendix below.</p>
-          </div>
-        </div>
-
-        <div class="columns is-variable is-5" style="margin-top: 1.8rem;">
-          <div class="column is-6">
-            <figure class="figure-card">
-              <img loading="lazy" src="static/images/eta0/fig1_pear_vs_eta0.png" alt="ETA0-preview-27B vs MIT PEAR strict same-harness-v2 1,640-task paired comparison">
-              <figcaption><strong>Strict Same-Harness 1,640-Task Paired Comparison vs. MIT PEAR.</strong> Under identical <code>harness-v2</code>, stabilized Step-6000 pure SFT outperforms MIT PEAR across LIBERO (+6.50 pp), LIBERO-Pro (+7.60 pp), and RoboCasa (+10.00 pp), achieving 64.27% vs. 56.59% (+8.52 pp on 1,421 zero-recovery tasks; 0.18 pp independent repeat stability).</figcaption>
-            </figure>
-          </div>
-          <div class="column is-6">
-            <figure class="figure-card">
-              <img loading="lazy" src="static/images/eta0/fig2_data_mixture.png" alt="Balanced 5-category multi-source robot SFT data mixture for ETA0-preview-27B Step-6000">
-              <figcaption><strong>Balanced Multi-Source Robot SFT Data Mixture.</strong> 6,000-step full-parameter SFT over 9 pools / 17 robot sources (11.37B input tokens, 3.92M deduplicated samples) balancing real-robot trajectories, simulation trajectories, waypoints, planning, and 2D grounding.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ==================== INTERACTIVE REAL-ROBOT DEMO GALLERY ==================== -->
     <span id="robot" style="display:block; position:relative; top:-64px; visibility:hidden;" aria-hidden="true"></span>
     <section class="section alt-section" id="eta0-demos">
       <div class="container is-max-desktop">
-        <p class="section-kicker">Multi-Embodiment Real-Robot Gallery</p>
-        <h2 class="title is-2">Zero-Shot Real-Robot Demonstrations</h2>
+        <p class="section-kicker">Flagship Highlights &amp; Multi-Embodiment Demo Gallery</p>
+        <h2 class="title is-2">Featured Demos: Flexible Flower Arranging, Visual Math Writing &amp; Real-Robot Gallery</h2>
         <p class="section-intro dark-copy">
           Using the same minimal closed-loop protocol (<code>cartesian-effectors-v1</code>: <code>mark_point</code>, <code>bbox</code>, <code>move</code>, <code>read_pose</code>, <code>finish</code>) with <strong>zero real-robot fine-tuning</strong>, ETA0-preview-27B transfers across both <strong>DROID-style Franka single-arm</strong> (9/10 standard tabletop PnP; 3/5 unseen OOD objects) and <strong>Songling Piper dual-arm</strong> platforms. Filter by embodiment below:
         </p>
@@ -279,7 +230,56 @@
         </div>
 
         <div class="evidence-note">
-          <strong>Real-Robot Audit Note.</strong> All 5 demos above are audited, human-verified successful executions (unconfirmed or hardware-limited trials on Piper, such as drawer-handle grounding and rice scooping, are intentionally excluded from this showcase and tracked internally for dual-system iteration). Franka &amp; Piper recordings shown here were captured on the preliminary <code>Fullmix Step2500</code> checkpoint; updated stabilized-release real-robot trials will be appended upon checkpoint freeze.
+          <strong>Real-Robot Audit Note.</strong> All 7 demos above are audited, human-verified successful executions (unconfirmed or hardware-limited trials on Piper, such as drawer-handle grounding and rice scooping, are intentionally excluded from this showcase and tracked internally for dual-system iteration). Franka &amp; Piper recordings shown here were captured on the preliminary <code>Fullmix Step2500</code> checkpoint; updated stabilized-release real-robot trials will be appended upon checkpoint freeze.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ETA0-PREVIEW-27B RELEASE OVERVIEW ==================== -->
+    <section class="section" id="eta0-release">
+      <div class="container is-max-desktop">
+        <p class="section-kicker">Latest Release · ETA0-preview-27B</p>
+        <h2 class="title is-2">Breaking the "Closed, Huge, Slow" Bottleneck of Frontier LLMs in Robotics.</h2>
+        <p class="lead">
+          Frontier closed-source models such as GPT-6 Astra and Claude have demonstrated impressive open-world generalization in embodied agent loops, yet remain closed, massive, expensive, and low-frequency for physical control. <strong>ETA0-preview-27B</strong> brings native embodied agent control to an open-weight 27B reasoning VLM (based on <code>Qwen3.8-27B</code>) using high-efficiency multi-source full-parameter SFT—outperforming pure on-policy RL across all three simulation benchmarks at roughly an order-of-magnitude lower training compute.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <span class="feature-tag">High-Efficiency Full-Param SFT</span>
+            <h3>Beats MIT PEAR Across All 3 Benchmarks (+6.5 to +10.0 pp) at ~1/10 Compute</h3>
+            <p>Under the <strong>exact same <code>harness-v2</code></strong> (1,640 aligned episodes, byte-identical prompts, 147 identical source files), our stabilized 6,000-step balanced multi-source SFT (<code>theme4-balanced-27b-step6000</code>, 11.37B tokens) achieves <strong>64.27%</strong> (1,054/1,640)—beating pure on-policy RL MIT PEAR (<strong>56.59%</strong>) by <strong>+7.68 pp</strong> (+126 tasks; <strong>+8.52 pp</strong> on 1,421 zero-recovery tasks) with <strong>7.72% lower average active time</strong> and <strong>0.18 pp</strong> repeat-run stability.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-tag teal">Dual-System Collaboration</span>
+            <h3>In-Context Demonstration Guidance (ICL)</h3>
+            <p>Without retraining weights, an upper-level frontier model or human operator can prepend concise task demonstrations directly into the 27B task prompt. This in-context demonstration mechanism simultaneously boosts task success rates and compresses redundant reasoning latency.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-tag orange">Flexible Two-Tier Deployment</span>
+            <h3>vLLM 2×H200 TP2 Eval × Single RTX 5090 Local</h3>
+            <p>All 1,640-task flagship evaluations run on full-precision <strong>vLLM 2×H200 (TP2) + DFlash2</strong> (avg <strong>206.14 tps/TP2</strong>, median 177.80 tps/TP2 under live simulation load). For accessible local experimentation, OpenETA Harness also supports a <strong>single consumer RTX 5090 with DFlash2 speculative decoding</strong> (~220 tps), with an expected moderate accuracy drop relative to the 2×H200 TP2 serving setup.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-tag">Preserved General Intelligence</span>
+            <h3>Embodied Capability Without Destroying the VLM Brain</h3>
+            <p>Unlike conventional VLA training that overwrites general language and reasoning skills, our structured JSON agent SFT preserves core coding and software-engineering ability with zero coding replay (<strong>SWE-bench Pro V2: 90.81%</strong>; <strong>LiveCodeBench v6: 79.53%</strong>). See the full 6-benchmark appendix below.</p>
+          </div>
+        </div>
+
+        <div class="columns is-variable is-5" style="margin-top: 1.8rem;">
+          <div class="column is-6">
+            <figure class="figure-card">
+              <img loading="lazy" src="static/images/eta0/fig1_pear_vs_eta0.png" alt="ETA0-preview-27B vs MIT PEAR strict same-harness-v2 1,640-task paired comparison">
+              <figcaption><strong>Strict Same-Harness 1,640-Task Paired Comparison vs. MIT PEAR.</strong> Under identical <code>harness-v2</code>, stabilized Step-6000 pure SFT outperforms MIT PEAR across LIBERO (+6.50 pp), LIBERO-Pro (+7.60 pp), and RoboCasa (+10.00 pp), achieving 64.27% vs. 56.59% (+8.52 pp on 1,421 zero-recovery tasks; 0.18 pp independent repeat stability).</figcaption>
+            </figure>
+          </div>
+          <div class="column is-6">
+            <figure class="figure-card">
+              <img loading="lazy" src="static/images/eta0/fig2_data_mixture.png" alt="Balanced 5-category multi-source robot SFT data mixture for ETA0-preview-27B Step-6000">
+              <figcaption><strong>Balanced Multi-Source Robot SFT Data Mixture.</strong> 6,000-step full-parameter SFT over 9 pools / 17 robot sources (11.37B input tokens, 3.92M deduplicated samples) balancing real-robot trajectories, simulation trajectories, waypoints, planning, and 2D grounding.</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </section>

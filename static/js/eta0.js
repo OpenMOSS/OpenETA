@@ -354,41 +354,137 @@ before descending vertically so the stem enters cleanly.
     bindTooltips(frontierRoot);
   }
 
-  /* ==================== 7. INTERACTIVE DATA MIXTURE DONUT ==================== */
+  /* ==================== 7. ANIMATED REAL-ROBOT DOT-MATRIX ==================== */
+  const dotTracks = document.querySelectorAll("[data-dots-total]");
+  dotTracks.forEach((track) => {
+    const hit = Number(track.dataset.dotsHit || 0);
+    const total = Number(track.dataset.dotsTotal || 0);
+    const tone = track.dataset.dotsTone || "ours";
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < total; i++) {
+      const dot = document.createElement("span");
+      dot.className = `dot-unit ${i < hit ? `is-hit is-${tone}` : ""}`;
+      dot.style.transitionDelay = `${i * 55}ms`;
+      dot.dataset.tip = i < hit
+        ? `<strong>Trial ${i + 1}: Succeeded</strong> (Zero real-robot fine-tuning)`
+        : `Trial ${i + 1}: Incomplete`;
+      frag.appendChild(dot);
+    }
+    track.appendChild(frag);
+    bindTooltips(track);
+  });
+
+  const dotMatrix = document.getElementById("robot-dot-matrix");
+  function revealDots() {
+    if (!dotMatrix) return;
+    dotMatrix.querySelectorAll(".dot-unit").forEach((d) => d.classList.add("is-in"));
+  }
+  if (dotMatrix && "IntersectionObserver" in window) {
+    const obsDots = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          revealDots();
+          obsDots.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    obsDots.observe(dotMatrix);
+  } else {
+    revealDots();
+  }
+
+  /* ==================== 8. INTERACTIVE 10×10 WAFFLE DATA MIXTURE ==================== */
   const mixData = [
     { pct: 30, label: "Real-Robot Trajectories", sub: "AgiBot dual/single-arm · 18.7K trajectories", color: "#0a5bf5" },
-    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, RLBench, VLABench & exploratory rollouts", color: "#18a8fb" },
+    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench & VLABench", color: "#18a8fb" },
     { pct: 25, label: "3D Waypoints & Poses", sub: "abc_waypoint · 1.23M trajectories", color: "#e63946" },
-    { pct: 10, label: "High-Level Task Planning", sub: "abc_planning · 1.31M multi-step plans", color: "#f97316" },
+    { pct: 10, label: "Multi-Step Task Planning", sub: "abc_planning · 1.31M multi-step plans", color: "#0d9488" },
     { pct: 5,  label: "2D Grounding & PointQA", sub: "BBox / Point / Trace / PointQA visual localization", color: "#64748b" }
   ];
 
-  const mixSegs = document.querySelectorAll(".donut-seg");
+  const waffleGrid = document.getElementById("waffle-grid");
   const mixItems = document.querySelectorAll(".mix-item");
   const dcVal = document.getElementById("dc-val");
   const dcLab = document.getElementById("dc-lab");
   const dcSub = document.getElementById("dc-sub");
+  let waffleTiles = [];
+
+  if (waffleGrid) {
+    // Column-major order (10 cols × 10 rows) matching clean vertical blocks: 30 / 30 / 25 / 10 / 5
+    const colCat = [];
+    mixData.forEach((m, idx) => {
+      for (let k = 0; k < m.pct; k++) colCat.push(idx);
+    });
+    const frag = document.createDocumentFragment();
+    for (let row = 0; row < 10; row++) {
+      for (let col = 0; col < 10; col++) {
+        const orderIdx = col * 10 + row;
+        const catIdx = colCat[orderIdx] ?? 4;
+        const m = mixData[catIdx];
+        const tile = document.createElement("div");
+        tile.className = "waffle-tile";
+        tile.dataset.mix = String(catIdx);
+        tile.style.background = m.color;
+        tile.style.transitionDelay = `${(col * 3 + row) * 14}ms`;
+        tile.dataset.tip = `<strong>${m.pct}% · ${m.label}</strong><br>${m.sub}`;
+        frag.appendChild(tile);
+      }
+    }
+    waffleGrid.appendChild(frag);
+    waffleTiles = [...waffleGrid.querySelectorAll(".waffle-tile")];
+    bindTooltips(waffleGrid);
+
+    const revealWaffle = () => {
+      waffleTiles.forEach((t) => t.classList.add("is-in"));
+      setTimeout(() => {
+        waffleTiles.forEach((t) => (t.style.transitionDelay = "0ms"));
+      }, 950);
+    };
+    if ("IntersectionObserver" in window) {
+      const obsWaf = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            revealWaffle();
+            obsWaf.disconnect();
+          }
+        },
+        { threshold: 0.2 }
+      );
+      obsWaf.observe(waffleGrid);
+    } else {
+      revealWaffle();
+    }
+  }
 
   function highlightMix(idx) {
-    mixSegs.forEach((s) => s.classList.toggle("is-active", Number(s.dataset.mix) === idx));
     mixItems.forEach((it) => it.classList.toggle("is-active", Number(it.dataset.mix) === idx));
+    waffleTiles.forEach((t) => {
+      const match = Number(t.dataset.mix) === idx;
+      t.classList.toggle("is-dim", idx !== -1 && !match);
+      t.classList.toggle("is-pop", idx !== -1 && match);
+    });
     if (idx === -1) {
-      if (dcVal) dcVal.textContent = "11.37B";
-      if (dcLab) dcLab.textContent = "Input Tokens";
-      if (dcSub) dcSub.textContent = "9 Pools · 17 Sources · 0.86× Epoch";
+      if (dcVal) dcVal.textContent = "100 Tiles";
+      if (dcLab) dcLab.textContent = "11.37B Input Tokens · 0.86× Epoch";
+      if (dcSub) dcSub.textContent = "Each square = 1% of SFT training tokens · Hover to inspect";
       return;
     }
     const m = mixData[idx];
-    if (dcVal) dcVal.textContent = `${m.pct}%`;
+    if (dcVal) dcVal.textContent = `${m.pct}% Token Share`;
     if (dcLab) dcLab.textContent = m.label;
     if (dcSub) dcSub.textContent = m.sub;
   }
 
-  [...mixSegs, ...mixItems].forEach((el) => {
+  [...waffleTiles, ...mixItems].forEach((el) => {
     const i = Number(el.dataset.mix);
     el.addEventListener("mouseenter", () => highlightMix(i));
     el.addEventListener("click", () => highlightMix(i));
   });
+  const mixSection = document.getElementById("data-mixture");
+  if (mixSection) {
+    mixSection.addEventListener("mouseleave", () => highlightMix(-1));
+  }
 
   /* ==================== 8. INTERACTIVE 6-BENCHMARK GENERAL AUDIT ==================== */
   const genData = [

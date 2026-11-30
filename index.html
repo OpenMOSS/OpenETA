@@ -66,7 +66,7 @@
             GPT-6 Astra can arrange flowers with a robot arm — <span class="ours-accent">ETA0 does it with an open-weight 27B model.</span>
           </p>
           <p class="hero-authors">
-            <strong>OpenETA Team</strong> · Advised by Prof. Xipeng Qiu &amp; Prof. Jingjing Gong · Shanghai Innovation Institute (OpenMOSS)
+            <strong>OpenETA Team</strong> · Shanghai Innovation Institute
           </p>
 
           <div class="pill-bar">
@@ -114,43 +114,41 @@
       </div>
     </section>
 
-    <!-- ==================== 01. ORIGIN & MOTIVATION (Migrated from Professor-Refined Opening) ==================== -->
+    <!-- ==================== 01. ORIGIN & MOTIVATION ==================== -->
     <section class="band" id="origin">
       <div class="wrap">
         <div class="sec-kicker"><span class="num-badge">01</span> Background &amp; Motivation</div>
         <h2 class="sec-title">From the OpenETA Closed-Loop Paradigm to an Open-Weight 27B Embodied Agentic Model.</h2>
-        <div class="story-grid">
-          <div class="prose">
-            <p>
-              In <strong>August 2026</strong>, the OpenETA team at the Shanghai Innovation Institute (advised by Prof. Xipeng Qiu and Prof. Jingjing Gong) introduced the <strong>Embodied Task Agent (ETA)</strong> paradigm and open-sourced our Phase 1 execution framework, <a href="v1.html"><strong>OpenETA v1</strong> (<code>arXiv:2608.03924</code>) ↗</a>. Our starting principle was straightforward: completing long-horizon tasks in complex, changing physical environments requires more than single-step action prediction—it demands a trustworthy digital-agent style closed loop of <strong>Observe → Decide → Act → Verify</strong>.
-            </p>
-            <p>
-              On <strong>September 3, 2026</strong>, OpenAI released <strong>GPT-6 Astra</strong>, demonstrating the striking potential of general agentic models for embodied manipulation and indirectly validating the foresight of the ETA paradigm. Yet standing on these breakthroughs, our team confronted a pressing practical bottleneck: <strong>closed frontier models remain proprietary, massive, expensive, and low-frequency for physical control</strong>, while pure on-policy simulation RL from scratch (e.g., MIT PEAR) typically requires <strong>30,000–50,000 H100-equivalent GPU-hours</strong> to overcome cold-start exploration.
-            </p>
-            <p>
-              With <strong>ETA0-preview-27B</strong>, we demonstrate a far more compute-disciplined, transparent, and reproducible open-weight path. Built on <code>Qwen3.8-27B</code> via <strong>6,000-step balanced multi-source full-parameter SFT</strong> (~1/10 the compute of pure RL), <span class="hl-red">ETA0-preview-27B outperforms MIT PEAR across all three simulation benchmarks (+6.50 to +10.00 pp) with 7.72% lower average active task time under the exact same harness</span>, transfers zero-shot across Franka and Piper real robots, and preserves core software-engineering and coding intelligence without destroying the foundation brain.
-            </p>
-          </div>
+        <p class="sec-lead origin-brief">
+          Embodied manipulation requires a trustworthy closed loop—not brittle single-step scripts. <strong>ETA0-preview-27B</strong> brings this paradigm to an <strong>open-weight 27B model</strong> at ~1/10 the compute of pure simulation RL, <span class="hl-red">outperforming MIT PEAR across 1,640 paired tasks (+6.50 to +10.00 pp)</span> while transferring zero-shot to real robots and preserving core coding intelligence.
+        </p>
 
-          <aside class="timeline-card">
-            <h3>OpenETA Evolution</h3>
-            <div class="tl-item">
-              <div class="tl-date">Aug 2026 · Phase 1</div>
+        <div class="evo-card">
+          <div class="evo-head">
+            <span class="evo-badge">OpenETA Evolution</span>
+            <span class="evo-sub">Phase 1 Paradigm → Industry Inflection → Phase 2 Open-Weight 27B Release</span>
+          </div>
+          <div class="evo-grid">
+            <article class="evo-step">
+              <div class="evo-node"><span>01</span></div>
+              <div class="evo-date">Aug 2026 · Phase 1</div>
               <h4>OpenETA v1 Framework (arXiv:2608.03924)</h4>
-              <p>Established the Observe–Decide–Act–Verify closed-loop paradigm, auditable receipts, and common simulator/robot interfaces.</p>
+              <p>Introduced the <strong>Observe → Decide → Act → Verify</strong> closed-loop paradigm, auditable receipts, and unified simulator/robot interfaces.</p>
               <a class="tl-link" href="v1.html">Visit OpenETA v1 Archive Page →</a>
-            </div>
-            <div class="tl-item">
-              <div class="tl-date">Sep 3, 2026 · Industry Inflection</div>
+            </article>
+            <article class="evo-step">
+              <div class="evo-node"><span>02</span></div>
+              <div class="evo-date">Sep 3, 2026 · Industry Inflection</div>
               <h4>GPT-6 Astra Validates Embodied Agents</h4>
-              <p>Frontier reasoning models natively controlling robots confirmed the ETA paradigm—while exposing closed-weight, latency, and cost barriers.</p>
-            </div>
-            <div class="tl-item is-now">
-              <div class="tl-date">Nov 2026 · Phase 2 (This Release)</div>
+              <p>Frontier reasoning models controlling robots confirmed the ETA paradigm—while exposing closed-weight, latency, and compute barriers.</p>
+            </article>
+            <article class="evo-step is-now">
+              <div class="evo-node"><span>03</span></div>
+              <div class="evo-date">Nov 2026 · Phase 2 (This Release)</div>
               <h4>ETA0-preview-27B Open-Weight Model</h4>
-              <p>Full-parameter balanced SFT on 27B open weights: beats pure RL across 1,640 paired tasks, executes delicate real-robot flower arranging &amp; math writing, and supports single-5090 lightweight deployment.</p>
-            </div>
-          </aside>
+              <p>Balanced 6,000-step SFT on open 27B weights: beats pure RL across 1,640 paired tasks, handles real-robot flower arranging &amp; math writing, and runs on a single RTX 5090.</p>
+            </article>
+          </div>
         </div>
       </div>
     </section>
@@ -266,14 +264,42 @@
           </article>
         </div>
 
-        <!-- Bright Real-Robot Summary Table -->
+        <!-- Bright Real-Robot Visual Dot-Matrix + Summary Table -->
         <div class="chart-card" style="margin-top:24px;">
-          <div class="chart-head" style="margin-bottom:10px;">
+          <div class="chart-head" style="margin-bottom:14px;">
             <div>
-              <h3>Cross-Embodiment Real-Robot Evaluation Summary (Zero Real-Robot Fine-Tuning)</h3>
-              <p>Evaluated directly under the minimalist <code>cartesian-effectors</code> protocol shared with simulation.</p>
+              <h3>Unseen Robots, Ready Out of the Box (Zero Real-Robot Fine-Tuning)</h3>
+              <p>Direct deployment on Franka single-arm and Songling Piper dual-arm hardware via the shared <code>cartesian-effectors</code> protocol.</p>
             </div>
           </div>
+
+          <div class="dot-matrix" id="robot-dot-matrix">
+            <div class="dot-row is-ours">
+              <div class="dot-meta">
+                <strong>Franka Single-Arm</strong>
+                <span>Standard Tabletop Pick-and-Place</span>
+              </div>
+              <div class="dot-track" data-dots-hit="9" data-dots-total="10" data-dots-tone="ours" aria-label="9 out of 10 succeeded"></div>
+              <div class="dot-score is-ours">9 / 10</div>
+            </div>
+            <div class="dot-row is-ours">
+              <div class="dot-meta">
+                <strong>Franka Single-Arm</strong>
+                <span>Unseen Everyday OOD Objects</span>
+              </div>
+              <div class="dot-track" data-dots-hit="3" data-dots-total="5" data-dots-tone="ours" aria-label="3 out of 5 succeeded"></div>
+              <div class="dot-score is-ours">3 / 5</div>
+            </div>
+            <div class="dot-row">
+              <div class="dot-meta">
+                <strong>Songling Piper Dual-Arm</strong>
+                <span>Cooking Station · Bone &amp; Eggplant Plating</span>
+              </div>
+              <div class="dot-track" data-dots-hit="2" data-dots-total="2" data-dots-tone="moss" aria-label="2 out of 2 confirmed"></div>
+              <div class="dot-score is-moss">2 Confirmed</div>
+            </div>
+          </div>
+
           <div class="table-wrap">
             <table class="acad-table">
               <thead>
@@ -424,6 +450,77 @@
             </div>
           </div>
         </div>
+
+        <!-- Animated English Cold-Start Training Paradigm Comparison -->
+        <div class="chart-card paradigm-card" id="training-paradigm">
+          <div class="chart-head" style="margin-bottom:14px;">
+            <div>
+              <h3>Two Cold-Start Training Paradigms Compared</h3>
+              <p>Both start from the same <code>Qwen3.8-27B</code> backbone (base LIBERO zero-shot success rate: <strong>17.75%</strong>).</p>
+            </div>
+          </div>
+
+          <div class="paradigm-lanes">
+            <!-- Lane 1: Pure Online RL -->
+            <div class="p-lane is-peer">
+              <div class="p-lane-head">
+                <div>
+                  <span class="p-lane-title">Pure On-Policy RL from Scratch</span>
+                  <span class="p-lane-tag">Represented by MIT PEAR</span>
+                </div>
+                <span class="p-lane-cost">~30,000–50,000 H100-eq GPU-hrs</span>
+              </div>
+              <div class="p-flow">
+                <div class="p-box">
+                  <strong>Qwen3.8-27B</strong>
+                  <span>Base Model</span>
+                </div>
+                <div class="p-arrow is-peer" aria-hidden="true"><span class="p-pulse"></span></div>
+                <div class="p-box">
+                  <strong>Sim On-Policy RL</strong>
+                  <span>Cold-Start Trial &amp; Error</span>
+                </div>
+                <div class="p-arrow is-peer" aria-hidden="true"><span class="p-pulse"></span></div>
+                <div class="p-box is-end-peer">
+                  <strong>PEAR</strong>
+                  <span>65.25% LIBERO*</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lane 2: SFT-First, Then RL (ETA0) -->
+            <div class="p-lane is-ours">
+              <div class="p-lane-head">
+                <div>
+                  <span class="p-lane-title is-ours">SFT-First, Then RL</span>
+                  <span class="p-lane-tag">OpenETA Roadmap (~1/10 Cold-Start Compute)</span>
+                </div>
+                <span class="p-lane-cost is-ours">Thousands of H200 GPU-hrs (SFT)</span>
+              </div>
+              <div class="p-flow">
+                <div class="p-box is-moss-outline">
+                  <strong>Qwen3.8-27B</strong>
+                  <span>Base Model</span>
+                </div>
+                <div class="p-arrow is-moss" aria-hidden="true"><span class="p-pulse"></span></div>
+                <div class="p-box is-moss-outline">
+                  <strong>Full-Param SFT</strong>
+                  <span>6,000 Steps · 262K</span>
+                </div>
+                <div class="p-arrow is-ours" aria-hidden="true"><span class="p-pulse"></span></div>
+                <div class="p-box is-ours-solid">
+                  <strong>ETA0-preview-27B</strong>
+                  <span>Open-Sourced Now · 71.75%</span>
+                </div>
+                <div class="p-arrow is-next" aria-hidden="true"><span class="p-pulse"></span></div>
+                <div class="p-box is-next-stage">
+                  <strong>On-Policy RL</strong>
+                  <span>Next Stage</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -527,30 +624,23 @@
           </div>
         </div>
 
-        <!-- INTERACTIVE CHART 3: Multi-Source Balanced SFT Data Mixture -->
+        <!-- INTERACTIVE CHART 3: Multi-Source Balanced SFT Data Mixture (Animated 10×10 Waffle Grid) -->
         <div class="chart-card" id="data-mixture">
           <div class="chart-head">
             <div>
               <h3>Balanced Multi-Source Full-Parameter SFT Data Mixture (6,000 Steps)</h3>
-              <p>Hover or click any slice or category below to explore the 9 data pools / 17 robot sources (11.37B input tokens · 3.45B supervised tokens · 3.92M deduplicated samples · 0.86× epoch).</p>
+              <p>By training token share · <strong>9 data pools · 17 robot sources</strong> (11.37B input tokens · 3.45B supervised tokens · 3.92M deduplicated samples · 0.86× epoch). Hover or click any category or tile:</p>
+            </div>
+            <div class="waffle-status" id="waffle-status">
+              <strong id="dc-val">100 Tiles</strong>
+              <span id="dc-lab">11.37B Input Tokens · 0.86× Epoch</span>
             </div>
           </div>
 
           <div class="mix-grid">
-            <div class="donut-wrap">
-              <!-- Circumference r=105 => C = 2*pi*105 = 659.73 -->
-              <svg class="donut-svg" viewBox="0 0 260 260" aria-label="Interactive SFT Data Mixture Donut">
-                <circle class="donut-seg" data-mix="0" cx="130" cy="130" r="105" stroke="#0a5bf5" stroke-dasharray="195 660" stroke-dashoffset="0"/>
-                <circle class="donut-seg" data-mix="1" cx="130" cy="130" r="105" stroke="#18a8fb" stroke-dasharray="195 660" stroke-dashoffset="-198"/>
-                <circle class="donut-seg" data-mix="2" cx="130" cy="130" r="105" stroke="#e63946" stroke-dasharray="162 660" stroke-dashoffset="-396"/>
-                <circle class="donut-seg" data-mix="3" cx="130" cy="130" r="105" stroke="#f97316" stroke-dasharray="63 660" stroke-dashoffset="-561"/>
-                <circle class="donut-seg" data-mix="4" cx="130" cy="130" r="105" stroke="#64748b" stroke-dasharray="30 660" stroke-dashoffset="-627"/>
-              </svg>
-              <div class="donut-center">
-                <div class="dc-val" id="dc-val">11.37B</div>
-                <div class="dc-lab" id="dc-lab">Input Tokens</div>
-                <div class="dc-sub" id="dc-sub">9 Pools · 17 Sources · 0.86× Epoch</div>
-              </div>
+            <div class="waffle-wrap">
+              <div class="waffle-grid" id="waffle-grid" role="img" aria-label="10 by 10 animated waffle chart showing SFT training token mixture: 30% Real-Robot, 30% Simulation, 25% Waypoints, 10% Planning, 5% 2D Grounding"></div>
+              <div class="waffle-caption" id="dc-sub">Each square = 1% of SFT training tokens · Hover to inspect</div>
             </div>
 
             <div class="mix-list">
@@ -567,7 +657,7 @@
                 <div><h4>3D Action Waypoints &amp; End-Effector Poses</h4><p><code>abc_waypoint</code> (1.23M samples) grounding continuous 3D spatial trajectories and gripper alignments.</p></div>
               </div>
               <div class="mix-item" data-mix="3">
-                <div class="mix-pct" style="background:#f97316;">10%</div>
+                <div class="mix-pct" style="background:#0d9488;">10%</div>
                 <div><h4>High-Level Multi-Step Task Planning</h4><p><code>abc_planning</code> (1.31M samples) strengthening long-horizon subgoal decomposition and phase tracking.</p></div>
               </div>
               <div class="mix-item" data-mix="4">

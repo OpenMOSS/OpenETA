@@ -124,7 +124,7 @@
           <div class="feature-card">
             <span class="feature-tag">High-Efficiency Full-Param SFT</span>
             <h3>Beats MIT PEAR Across All 3 Benchmarks (+6.5 to +10.0 pp) at ~1/10 Compute</h3>
-            <p>Under the <strong>exact same <code>harness-v2</code></strong> (1,640 aligned episodes, byte-identical prompts, 147 identical source files), our stabilized 6,000-step balanced multi-source SFT (<code>theme4-balanced-27b-step6000</code>, 11.37B tokens) achieves <strong>64.27% (Ray H200) / 64.45% (RJob)</strong>—beating pure on-policy RL MIT PEAR (<strong>56.59%</strong>) by <strong>+7.68 pp</strong> (+126 tasks; <strong>+8.52 pp</strong> on 1,421 zero-recovery tasks) with <strong>7.72% lower average active time</strong> and <strong>0.18 pp</strong> two-run stability.</p>
+            <p>Under the <strong>exact same <code>harness-v2</code></strong> (1,640 aligned episodes, byte-identical prompts, 147 identical source files), our stabilized 6,000-step balanced multi-source SFT (<code>theme4-balanced-27b-step6000</code>, 11.37B tokens) achieves <strong>64.27%</strong> (1,054/1,640)—beating pure on-policy RL MIT PEAR (<strong>56.59%</strong>) by <strong>+7.68 pp</strong> (+126 tasks; <strong>+8.52 pp</strong> on 1,421 zero-recovery tasks) with <strong>7.72% lower average active time</strong> and <strong>0.18 pp</strong> repeat-run stability.</p>
           </div>
           <div class="feature-card">
             <span class="feature-tag teal">Dual-System Collaboration</span>
@@ -134,7 +134,7 @@
           <div class="feature-card">
             <span class="feature-tag orange">Flexible Two-Tier Deployment</span>
             <h3>vLLM 2×H200 TP2 Eval × Single RTX 5090 Local</h3>
-            <p>All 1,640-task flagship evaluations run on full-precision <strong>vLLM 2×H200 (TP2) + DFlash2</strong> (avg <strong>206.14 tps/TP2</strong> on Ray H200; 8-GPU 4×TP2 node <strong>~721 tps</strong>). For accessible local experimentation, OpenETA Harness also supports a <strong>single consumer RTX 5090 with DFlash2 speculative decoding</strong> (~220 tps), with an expected moderate accuracy drop relative to the 2×H200 TP2 serving setup.</p>
+            <p>All 1,640-task flagship evaluations run on full-precision <strong>vLLM 2×H200 (TP2) + DFlash2</strong> (avg <strong>206.14 tps/TP2</strong>, median 177.80 tps/TP2 under live simulation load). For accessible local experimentation, OpenETA Harness also supports a <strong>single consumer RTX 5090 with DFlash2 speculative decoding</strong> (~220 tps), with an expected moderate accuracy drop relative to the 2×H200 TP2 serving setup.</p>
           </div>
           <div class="feature-card">
             <span class="feature-tag">Preserved General Intelligence</span>
@@ -147,7 +147,7 @@
           <div class="column is-6">
             <figure class="figure-card">
               <img loading="lazy" src="static/images/eta0/fig1_pear_vs_eta0.png" alt="ETA0-preview-27B vs MIT PEAR strict same-harness-v2 1,640-task paired comparison">
-              <figcaption><strong>Strict Same-Harness 1,640-Task Paired Comparison vs. MIT PEAR.</strong> Under identical <code>harness-v2</code>, stabilized Step-6000 pure SFT outperforms MIT PEAR across LIBERO (+6.50 pp), LIBERO-Pro (+7.60 pp), and RoboCasa (+10.00 pp), achieving 64.27%/64.45% vs. 56.59% (+8.52 pp on 1,421 zero-recovery tasks).</figcaption>
+              <figcaption><strong>Strict Same-Harness 1,640-Task Paired Comparison vs. MIT PEAR.</strong> Under identical <code>harness-v2</code>, stabilized Step-6000 pure SFT outperforms MIT PEAR across LIBERO (+6.50 pp), LIBERO-Pro (+7.60 pp), and RoboCasa (+10.00 pp), achieving 64.27% vs. 56.59% (+8.52 pp on 1,421 zero-recovery tasks; 0.18 pp independent repeat stability).</figcaption>
             </figure>
           </div>
           <div class="column is-6">
@@ -270,13 +270,13 @@
               <h3 class="title is-5 has-text-white" style="margin-bottom: .9rem;">Strict Same-<code>harness-v2</code> 1,640-Task Paired Comparison</h3>
               <table class="table is-fullwidth result-table">
                 <thead>
-                  <tr><th>Benchmark (N)</th><th>MIT PEAR<br><small>harness-v2</small></th><th>ETA0 Ray<br><small>H200 Primary</small></th><th>ETA0 RJob<br><small>Auxiliary</small></th><th>Primary Gain</th></tr>
+                  <tr><th>Benchmark (N)</th><th>MIT PEAR<br><small>harness-v2</small></th><th>ETA0-preview-27B<br><small>Ours · H200</small></th><th>Gain</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td><code>LIBERO</code> (400)</td><td>65.25%<br><small>31.44m · 250 tps</small></td><td><strong>71.75%</strong><br><small>28.54m · 206 tps</small></td><td><strong>70.25%</strong><br><small>30.04m</small></td><td><strong>+6.50 pp</strong><br><small>-9.2% time</small></td></tr>
-                  <tr><td><code>LIBERO-Pro</code> (1,000)</td><td>59.60%<br><small>33.77m · 257 tps</small></td><td><strong>67.20%</strong><br><small>31.30m · 207 tps</small></td><td><strong>68.50%</strong><br><small>29.86m</small></td><td><strong>+7.60 pp</strong><br><small>-7.3% time</small></td></tr>
-                  <tr><td><code>RoboCasa</code> (240)</td><td>29.58%<br><small>49.92m · 240 tps</small></td><td><strong>39.58%</strong><br><small>46.30m · 205 tps</small></td><td><strong>37.92%</strong><br><small>46.67m</small></td><td><strong>+10.00 pp</strong><br><small>-7.3% time</small></td></tr>
-                  <tr class="total-row"><td>1,640 Total</td><td>56.59%<br><small>35.57m · 262 tps</small></td><td>64.27%<br><small>32.82m · 206 tps</small></td><td>64.45%<br><small>32.37m</small></td><td>+7.68 pp<br><small>-7.7% time</small></td></tr>
+                  <tr><td><code>LIBERO</code> (400)</td><td>65.25%<br><small>31.44m · 250 tps</small></td><td><strong>71.75%</strong><br><small>28.54m · 206 tps</small></td><td><strong>+6.50 pp</strong><br><small>-9.2% time</small></td></tr>
+                  <tr><td><code>LIBERO-Pro</code> (1,000)</td><td>59.60%<br><small>33.77m · 257 tps</small></td><td><strong>67.20%</strong><br><small>31.30m · 207 tps</small></td><td><strong>+7.60 pp</strong><br><small>-7.3% time</small></td></tr>
+                  <tr><td><code>RoboCasa</code> (240)</td><td>29.58%<br><small>49.92m · 240 tps</small></td><td><strong>39.58%</strong><br><small>46.30m · 205 tps</small></td><td><strong>+10.00 pp</strong><br><small>-7.3% time</small></td></tr>
+                  <tr class="total-row"><td>1,640 Total</td><td>56.59%<br><small>35.57m · 262 tps</small></td><td>64.27%<br><small>32.82m · 206 tps</small></td><td>+7.68 pp<br><small>-7.7% time</small></td></tr>
                 </tbody>
               </table>
               <p class="microcopy">

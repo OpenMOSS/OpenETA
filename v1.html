@@ -104,6 +104,63 @@
       font-weight: 700;
       color: var(--ink);
     }
+    .v1-flow {
+      margin: 26px 0 0;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--ink-2);
+      overflow-x: auto;
+    }
+    .v1-flow code {
+      background: none;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+    .v1-flow-note {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--mute);
+    }
+    .v1-chain {
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: chain;
+      border-top: 1px solid var(--line);
+    }
+    .v1-chain li {
+      counter-increment: chain;
+      position: relative;
+      padding: 11px 0 11px 34px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink-2);
+    }
+    .v1-chain li::before {
+      content: counter(chain);
+      position: absolute;
+      left: 0;
+      top: 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+    .v1-chain strong { color: var(--ink); font-weight: 600; }
+    .v1-chain-k {
+      display: inline-block;
+      min-width: 84px;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
     .v1-note {
       margin-top: 24px;
       padding-top: 16px;
@@ -179,15 +236,27 @@
           <li><strong>Verify</strong> — read the receipt and observe the changed world.</li>
         </ol>
 
-        <figure class="v1-fig">
-          <img loading="lazy" src="static/images/paradigm-comparison.png" alt="Comparison between one-shot action prediction and the closed-loop tool-use paradigm">
-          <figcaption>One-shot prediction commits to an action sequence; the closed loop re-decides after every receipt.</figcaption>
-        </figure>
+        <div class="table-wrap" style="margin-top:26px;">
+          <table class="acad-table">
+            <thead>
+              <tr><th>Aspect</th><th>VLA</th><th>World-action model</th><th class="col-ours">ETA (this release)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="text-left">Input</td><td>Observation + language</td><td>Observation + language</td><td>Task + current observation</td></tr>
+              <tr><td class="text-left">Core</td><td>Direct action prediction</td><td>Predict future observations</td><td>Invoke tools, verify execution</td></tr>
+              <tr><td class="text-left">Output</td><td>Action sequence</td><td>Plan + actions</td><td>One structured command</td></tr>
+              <tr><td class="text-left">After acting</td><td>Await the next frame</td><td>Imagine futures inside the model</td><td>Fresh observation, then re-plan</td></tr>
+            </tbody>
+          </table>
+        </div>
 
-        <figure class="v1-fig">
-          <img loading="lazy" src="static/images/openeta-overview.png" alt="OpenETA system overview">
-          <figcaption>Framework overview: tools, environment adapters, trusted receipts and replayable trajectories.</figcaption>
-        </figure>
+        <pre class="v1-flow"><code>task + versioned context
+        │
+        ▼
+   agent turn ──► one bounded tool call ──► environment adapter
+        ▲                                        │
+        └────── receipt + fresh observation ◄────┘</code></pre>
+        <p class="v1-flow-note">Every entry in the loop is retained: the tool call, the environment receipt, and the observation that followed it. Replay reads them in order.</p>
       </div>
     </section>
 
@@ -200,10 +269,18 @@
           </p>
         </div>
 
-        <figure class="v1-fig">
-          <img loading="lazy" src="static/images/evidence-chain.png" alt="Evidence chain from tool call to environment receipt to verified trajectory">
-          <figcaption>Tool call → environment receipt → verified trajectory. Nothing downstream can rewrite an earlier receipt.</figcaption>
-        </figure>
+        <ol class="v1-chain">
+          <li><span class="v1-chain-k">Agent</span><strong>Task</strong> — pick up the tomato-sauce can and place it into the basket.</li>
+          <li><span class="v1-chain-k">Environment</span><strong>Asset reference</strong> — the can is identified against the scene asset table, not against a bitmap.</li>
+          <li><span class="v1-chain-k">Environment</span><strong>Scene localization</strong> — object bounds for the candidate targets.</li>
+          <li><span class="v1-chain-k">Agent</span><strong>Explicit select</strong> — one object is chosen; nothing downstream can re-select silently.</li>
+          <li><span class="v1-chain-k">Agent</span><strong>Grasp proposal</strong> — approach pose and gripper command.</li>
+          <li><span class="v1-chain-k">Environment</span><strong>Action receipt</strong> — schema, status, provenance, executed flag.</li>
+          <li><span class="v1-chain-k">Environment</span><strong>Fresh observation</strong> — a new frame, not the one the decision was made on.</li>
+          <li><span class="v1-chain-k">Environment</span><strong>Checker</strong> — attached? goal relation satisfied?</li>
+          <li><span class="v1-chain-k">Environment</span><strong>Official reward</strong> — the harness scores the episode, not the agent.</li>
+        </ol>
+        <p class="v1-flow-note">Steps 1, 4 and 5 are the agent's; 2, 3, 6, 7, 8 and 9 come from the environment or the simulator. The trace keeps both sides so the gap between "the call returned" and "the task moved" stays visible.</p>
       </div>
     </section>
 
@@ -270,6 +347,29 @@
         <p class="v1-note">
           <strong>Reading this table.</strong> 18 of 40 tasks succeed at least once. Three LIBERO-10 cells were hit by simulator-TTL expiration and stay counted as zero, so this is a descriptive baseline rather than infrastructure-clean confirmatory evidence.
         </p>
+
+        <h3 class="v1-sub">Codex as the operator: OpenETA-Light on the same suite</h3>
+        <p class="sec-lead" style="margin-top:8px;">
+          A second, sharper baseline drops the learned policy entirely: an off-the-shelf Codex session drives the same six typed tools against LIBERO, and only the native LIBERO checker scores the episode. Medium reasoning effort, five seeds per task, early stop after the first valid success.
+        </p>
+
+        <div class="table-wrap" style="margin-top:18px;">
+          <table class="acad-table">
+            <thead>
+              <tr><th>Operator model</th><th>Reasoning</th><th>Pass@1</th><th>Pass@5</th><th>Valid episodes</th><th>Infra-invalid</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="text-left">gpt-5.6-luna</td><td>medium</td><td>16.2%</td><td>47.7%</td><td>484</td><td>155</td></tr>
+              <tr><td class="text-left">gpt-5.6-terra</td><td>medium</td><td>44.6%</td><td>63.8%</td><td>443</td><td>11</td></tr>
+              <tr class="row-ours"><td class="text-left">gpt-5.6-sol</td><td>medium</td><td>70.8%</td><td>90.0%</td><td>235</td><td>25</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="v1-note">
+          <strong>What this shows.</strong> With no learned policy, no demonstrations and no privileged object poses, the operator only gets geometry and control through six tools, and the numbers still separate the three models cleanly: 16.2 / 44.6 / 70.8% Pass@1. Episode count differs per model because runs stop at the first valid success; infrastructure-invalid episodes are counted separately and are not scored. These are development runs of the <code>openeta-light@1</code> interface (composition SHA-256 <code>bc1749ac…399</code>).
+        </p>
+
       </div>
     </section>
 

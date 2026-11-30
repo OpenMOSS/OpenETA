@@ -3,593 +3,737 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="title" content="OpenETA & ETA0-preview-27B: Open-Weight Embodied Agent VLMs for Physical Closed Loops">
-  <meta name="description" content="OpenETA introduces ETA0-preview-27B, an open-weight SFT-trained Embodied Agent VLM with multi-embodiment real-robot demos (Franka DROID & Songling Piper), dual-system in-context demonstration, and preserved coding/reasoning capabilities.">
-  <meta name="keywords" content="OpenETA, ETA0-preview-27B, embodied agent, VLM, robotics, tool use, closed-loop control, LIBERO, Franka, Piper, sim-to-real">
+  <meta name="title" content="ETA0-preview-27B: An Open-Weight Embodied Agentic Model for Physical Closed Loops">
+  <meta name="description" content="OpenETA Phase 2 introduces ETA0-preview-27B, an open-weight embodied agentic model trained via balanced multi-source full-parameter SFT—beating pure on-policy RL across 1,640 paired tasks, transferring zero-shot to real robots, and preserving core coding intelligence.">
+  <meta name="keywords" content="OpenETA, ETA0-preview-27B, open-weight embodied agentic model, embodied agent, robotics, closed-loop control, LIBERO, LIBERO-Pro, RoboCasa, Franka, Piper">
   <meta name="author" content="OpenETA Team">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OpenMOSS">
-  <meta property="og:title" content="OpenETA & ETA0-preview-27B: Open-Weight Embodied Agent VLMs">
-  <meta property="og:description" content="Balanced multi-source full-parameter SFT, strict same-harness 1,640-task paired benchmarks, dual-system ICL collaboration, zero-shot multi-embodiment real-robot demos, and full evaluation appendix.">
+  <meta property="og:title" content="ETA0-preview-27B: An Open-Weight Embodied Agentic Model">
+  <meta property="og:description" content="GPT-6 Astra can arrange flowers with a robot arm—ETA0 does it with an open-weight 27B embodied agentic model.">
   <meta property="og:url" content="https://openmoss.ai/OpenETA/">
-  <meta property="og:image" content="https://openmoss.ai/OpenETA/static/images/eta0/fig_real_robot_collage.png">
+  <meta property="og:image" content="https://openmoss.ai/OpenETA/static/images/eta0/hero_flower_poster.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="OpenETA & ETA0-preview-27B: Open-Weight Embodied Agent VLMs">
-  <meta name="twitter:description" content="From closed-loop embodied agent frameworks to open-weight, locally deployable 27B Embodied Agent VLMs.">
-  <meta name="twitter:image" content="https://openmoss.ai/OpenETA/static/images/eta0/fig_real_robot_collage.png">
-  <meta name="citation_title" content="ETA: A New Agentic Paradigm for Embodied Tasks">
-  <meta name="citation_author" content="OpenETA Team">
-  <meta name="citation_publication_date" content="2026">
-  <meta name="citation_pdf_url" content="https://openmoss.ai/OpenETA/static/pdfs/openeta-technical-report.pdf">
-  <meta name="theme-color" content="#071b33">
+  <meta name="twitter:title" content="ETA0-preview-27B: An Open-Weight Embodied Agentic Model">
+  <meta name="twitter:description" content="Beats pure RL across 1,640 same-harness tasks (+6.5 to +10.0 pp), transfers zero-shot to Franka & Piper real robots, and keeps 90.81% on SWE-bench Pro V2.">
+  <meta name="twitter:image" content="https://openmoss.ai/OpenETA/static/images/eta0/hero_flower_poster.jpg">
+  <meta name="theme-color" content="#0a5bf5">
   <link rel="canonical" href="https://openmoss.ai/OpenETA/">
   <link rel="icon" type="image/png" href="static/images/favicon.png">
-  <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/site.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/eta0.css">
   <script defer src="static/js/fontawesome.all.min.js"></script>
-  <script defer src="static/js/site.js"></script>
-  <title>OpenETA &amp; ETA0-preview-27B | Embodied Task Agent</title>
+  <script defer src="static/js/eta0.js"></script>
+  <title>ETA0-preview-27B | Open-Weight Embodied Agentic Model — OpenETA</title>
 </head>
 <body>
-  <nav class="navbar is-fixed-top openeta-nav" aria-label="main navigation">
-    <div class="container is-max-desktop">
-      <div class="navbar-brand">
-        <a class="navbar-item brand" href="#top" aria-label="OpenETA home">
-          <img src="static/images/openeta-wordmark.png" alt="OpenETA">
-        </a>
-        <button class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="main-nav">
-          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-        </button>
-      </div>
-      <div id="main-nav" class="navbar-menu">
-        <div class="navbar-end">
-          <a class="navbar-item" href="#eta0-demos">Flagship Demos</a>
-          <a class="navbar-item" href="#eta0-release">ETA0-preview-27B</a>
-          <a class="navbar-item" href="#eta0-benchmarks">Benchmarks &amp; Appendix</a>
-          <a class="navbar-item" href="#abstract">OpenETA v1</a>
-          <a class="navbar-item" href="#citation">Citation</a>
-        </div>
-      </div>
+  <!-- ==================== STICKY MOSS BLUE & WHITE NAVBAR ==================== -->
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <a class="nav-brand" href="#top" aria-label="OpenETA home">
+        <img src="static/images/openeta-wordmark.png" alt="OpenETA Embodied Task Agent">
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">☰</button>
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+        <a href="#origin">Origin</a>
+        <a href="#eta0-demos">Demos</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#eta0-benchmarks">Benchmarks</a>
+        <a href="#general-appendix">General Audit</a>
+        <a href="#deployment">Deployment</a>
+        <a href="v1.html" class="nav-v1">OpenETA v1 (Aug 2026) ↗</a>
+      </nav>
     </div>
-  </nav>
+  </header>
 
   <main id="top">
     <!-- ==================== HERO ==================== -->
-    <section class="hero openeta-hero">
-      <div class="hero-body">
-        <div class="container is-max-desktop has-text-centered">
-          <div class="release-pill">
-            <span class="dot"></span>
-            <span>NEW RELEASE · ETA0-preview-27B — Open-Weight SFT Embodied Agent VLM</span>
+    <section class="hero-band">
+      <div class="wrap">
+        <div class="hero-center">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot"></span>
+            <span>OpenETA Phase 2 · Open-Weight Embodied Agentic Model</span>
           </div>
-          <h1 class="title publication-title">OpenETA</h1>
-          <h2 class="subtitle publication-subtitle">
-            ETA0-preview-27B: Open-Weight Embodied Agent VLMs &amp;<br class="is-hidden-mobile">
-            Trustworthy Physical Closed Loops
-          </h2>
-          <p class="authors">OpenETA Team · Shanghai Innovation Institute (OpenMOSS)</p>
-          <div class="buttons is-centered hero-links">
-            <a class="button is-cta is-rounded" href="#eta0-demos">
-              <span class="icon"><i class="fas fa-play-circle"></i></span><span>Flagship Demos</span>
+          <h1 class="hero-title">
+            <span class="grad-text">ETA0-preview-27B</span>:<br>
+            An Open-Weight Embodied Agentic Model
+          </h1>
+          <p class="hero-punchline">
+            GPT-6 Astra can arrange flowers with a robot arm — <span class="ours-accent">ETA0 does it with an open-weight 27B model.</span>
+          </p>
+          <p class="hero-authors">
+            <strong>OpenETA Team</strong> · Advised by Prof. Xipeng Qiu &amp; Prof. Jingjing Gong · Shanghai Innovation Institute (OpenMOSS)
+          </p>
+
+          <div class="pill-bar">
+            <a class="pill-btn crimson" href="https://huggingface.co/collections/OpenMOSS-Team/openeta" target="_blank" rel="noopener">
+              <i class="fas fa-cubes"></i> HuggingFace Models (Main &amp; DFlash2)
             </a>
-            <a class="button is-dark is-rounded" href="https://huggingface.co/collections/OpenMOSS-Team/openeta" target="_blank" rel="noopener">
-              <span class="icon"><i class="fas fa-cubes"></i></span><span>HuggingFace Models (Main &amp; DFlash2)</span>
+            <a class="pill-btn primary" href="https://github.com/OpenMOSS/OpenETA" target="_blank" rel="noopener">
+              <i class="fab fa-github"></i> GitHub Code
             </a>
-            <a class="button is-dark is-rounded" href="https://github.com/OpenMOSS/OpenETA" target="_blank" rel="noopener">
-              <span class="icon"><i class="fab fa-github"></i></span><span>GitHub Code</span>
+            <a class="pill-btn" href="#eta0-demos">
+              <i class="fas fa-play-circle"></i> Flagship Demos
             </a>
-            <a class="button is-light is-rounded" href="#eta0-benchmarks">
-              <span class="icon"><i class="fas fa-chart-bar"></i></span><span>Benchmark Appendix</span>
+            <a class="pill-btn" href="#eta0-benchmarks">
+              <i class="fas fa-chart-bar"></i> Interactive Benchmarks
             </a>
-            <a class="button is-light is-rounded" href="https://arxiv.org/abs/2608.03924" target="_blank" rel="noopener">
-              <span class="icon"><i class="fas fa-file-pdf"></i></span><span>OpenETA v1 Report</span>
+            <a class="pill-btn" href="v1.html">
+              <i class="fas fa-layer-group"></i> OpenETA v1 Archive ↗
             </a>
           </div>
 
-          <!-- Key Highlights KPI Strip -->
-          <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-val accent">64.27%</div>
-              <div class="kpi-label">1,640-Task Same-Harness</div>
-              <div class="kpi-sub">Beats MIT PEAR (56.59%) by +7.68 pp (+8.52 pp zero-recovery) · 0.18 pp 2-run delta</div>
+          <!-- 4 High-Contrast KPI Cards (Bright Crimson for ETA0 Headline Wins!) -->
+          <div class="kpi-strip">
+            <div class="kpi-card is-ours">
+              <div class="kpi-num">64.27%</div>
+              <div class="kpi-label">1,640-Task Same-Harness Win</div>
+              <div class="kpi-sub">Beats MIT PEAR (56.59%) by <strong style="color:var(--ours)">+7.68 pp</strong> (+126 tasks; +8.52 pp zero-recovery) · 0.18 pp repeat stability</div>
+            </div>
+            <div class="kpi-card is-ours">
+              <div class="kpi-num">71.75%</div>
+              <div class="kpi-label">LIBERO (400 Tasks)</div>
+              <div class="kpi-sub">Beats PEAR same-harness (65.25%) &amp; closed GPT-6 Astra medium (49.3%*) at ~1/10 RL compute</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-val">90% / 60%</div>
+              <div class="kpi-num">90% / 60%</div>
               <div class="kpi-label">Real Franka Zero-Shot</div>
-              <div class="kpi-sub">9/10 tabletop PnP · 3/5 unseen OOD + Piper dual-arm</div>
+              <div class="kpi-sub">9/10 tabletop PnP · 3/5 unseen OOD · 1-shot ICL flower arranging &amp; Piper dual-arm</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-val">90.81%</div>
-              <div class="kpi-label">SWE-bench Pro V2 Kept</div>
-              <div class="kpi-sub">Zero coding replay · LiveCodeBench v6 79.53% (+0.57%)</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-val accent">2×H200 / 5090</div>
-              <div class="kpi-label">Flexible Deployment &amp; ICL</div>
-              <div class="kpi-sub">vLLM TP2 206 tps (-7.7% task time) · 1×5090 DFlash2 ~220 tps · Dual-system ICL</div>
+              <div class="kpi-num">90.81%</div>
+              <div class="kpi-label">General Brain Preserved</div>
+              <div class="kpi-sub">SWE-bench Pro V2 kept (zero coding replay) · LiveCodeBench v6 79.53% (+0.57%)</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== INTERACTIVE REAL-ROBOT DEMO GALLERY ==================== -->
-    <span id="robot" style="display:block; position:relative; top:-64px; visibility:hidden;" aria-hidden="true"></span>
-    <section class="section alt-section" id="eta0-demos">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">Flagship Highlights &amp; Multi-Embodiment Demo Gallery</p>
-        <h2 class="title is-2">Featured Demos: Flexible Flower Arranging, Visual Math Writing &amp; Real-Robot Gallery</h2>
-        <p class="section-intro dark-copy">
-          Using the same minimal closed-loop protocol (<code>cartesian-effectors-v1</code>: <code>mark_point</code>, <code>bbox</code>, <code>move</code>, <code>read_pose</code>, <code>finish</code>) with <strong>zero real-robot fine-tuning</strong>, ETA0-preview-27B transfers across both <strong>DROID-style Franka single-arm</strong> (9/10 standard tabletop PnP; 3/5 unseen OOD objects) and <strong>Songling Piper dual-arm</strong> platforms. Filter by embodiment below:
+    <!-- ==================== 01. ORIGIN & MOTIVATION (Migrated from Professor-Refined Opening) ==================== -->
+    <section class="band" id="origin">
+      <div class="wrap">
+        <div class="sec-kicker"><span class="num-badge">01</span> Background &amp; Motivation</div>
+        <h2 class="sec-title">From the OpenETA Closed-Loop Paradigm to an Open-Weight 27B Embodied Agentic Model.</h2>
+        <div class="story-grid">
+          <div class="prose">
+            <p>
+              In <strong>August 2026</strong>, the OpenETA team at the Shanghai Innovation Institute (advised by Prof. Xipeng Qiu and Prof. Jingjing Gong) introduced the <strong>Embodied Task Agent (ETA)</strong> paradigm and open-sourced our Phase 1 execution framework, <a href="v1.html"><strong>OpenETA v1</strong> (<code>arXiv:2608.03924</code>) ↗</a>. Our starting principle was straightforward: completing long-horizon tasks in complex, changing physical environments requires more than single-step action prediction—it demands a trustworthy digital-agent style closed loop of <strong>Observe → Decide → Act → Verify</strong>.
+            </p>
+            <p>
+              On <strong>September 3, 2026</strong>, OpenAI released <strong>GPT-6 Astra</strong>, demonstrating the striking potential of general agentic models for embodied manipulation and indirectly validating the foresight of the ETA paradigm. Yet standing on these breakthroughs, our team confronted a pressing practical bottleneck: <strong>closed frontier models remain proprietary, massive, expensive, and low-frequency for physical control</strong>, while pure on-policy simulation RL from scratch (e.g., MIT PEAR) typically requires <strong>30,000–50,000 H100-equivalent GPU-hours</strong> to overcome cold-start exploration.
+            </p>
+            <p>
+              With <strong>ETA0-preview-27B</strong>, we demonstrate a far more compute-disciplined, transparent, and reproducible open-weight path. Built on <code>Qwen3.8-27B</code> via <strong>6,000-step balanced multi-source full-parameter SFT</strong> (~1/10 the compute of pure RL), <span class="hl-red">ETA0-preview-27B outperforms MIT PEAR across all three simulation benchmarks (+6.50 to +10.00 pp) with 7.72% lower average active task time under the exact same harness</span>, transfers zero-shot across Franka and Piper real robots, and preserves core software-engineering and coding intelligence without destroying the foundation brain.
+            </p>
+          </div>
+
+          <aside class="timeline-card">
+            <h3>OpenETA Evolution</h3>
+            <div class="tl-item">
+              <div class="tl-date">Aug 2026 · Phase 1</div>
+              <h4>OpenETA v1 Framework (arXiv:2608.03924)</h4>
+              <p>Established the Observe–Decide–Act–Verify closed-loop paradigm, auditable receipts, and common simulator/robot interfaces.</p>
+              <a class="tl-link" href="v1.html">Visit OpenETA v1 Archive Page →</a>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">Sep 3, 2026 · Industry Inflection</div>
+              <h4>GPT-6 Astra Validates Embodied Agents</h4>
+              <p>Frontier reasoning models natively controlling robots confirmed the ETA paradigm—while exposing closed-weight, latency, and cost barriers.</p>
+            </div>
+            <div class="tl-item is-now">
+              <div class="tl-date">Nov 2026 · Phase 2 (This Release)</div>
+              <h4>ETA0-preview-27B Open-Weight Model</h4>
+              <p>Full-parameter balanced SFT on 27B open weights: beats pure RL across 1,640 paired tasks, executes delicate real-robot flower arranging &amp; math writing, and supports single-5090 lightweight deployment.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02. FLAGSHIP HIGHLIGHTS & DEMO GALLERY (#robot) ==================== -->
+    <span id="robot" style="display:block; position:relative; top:-68px; visibility:hidden;" aria-hidden="true"></span>
+    <section class="band soft" id="eta0-demos">
+      <div class="wrap">
+        <div class="sec-kicker"><span class="num-badge">02</span> Flagship &amp; Real-Robot Demos</div>
+        <h2 class="sec-title">Delicate Physical Control, General Reasoning &amp; Zero-Shot Multi-Embodiment Transfer.</h2>
+        <p class="sec-lead">
+          All demonstrations below operate through the same minimalist closed-loop control protocol (<code>cartesian-effectors</code>: <code>mark_point</code>, <code>bbox</code>, <code>move</code>, <code>read_pose</code>, <code>finish</code>) with zero task-specific hard-coded scripts. Filter all 7 verified demos by scenario:
         </p>
 
-        <div class="demo-filters" role="group" aria-label="Filter real-robot demos by platform">
-          <button class="filter-btn is-active" data-demo-filter="all">All Verified Demos (7)</button>
-          <button class="filter-btn" data-demo-filter="featured">Flagship Highlights (2)</button>
-          <button class="filter-btn" data-demo-filter="franka-std">DROID Franka · Tabletop</button>
-          <button class="filter-btn" data-demo-filter="franka-ood">DROID Franka · Unseen OOD</button>
-          <button class="filter-btn" data-demo-filter="piper">Songling Piper · Dual-Arm</button>
+        <div class="demo-controls" role="group" aria-label="Filter demos">
+          <button class="filter-pill is-active" data-demo-filter="all">All Verified Demos (7)</button>
+          <button class="filter-pill" data-demo-filter="featured">Flagship Opening Demos (2)</button>
+          <button class="filter-pill" data-demo-filter="franka-std">Real Franka · Tabletop</button>
+          <button class="filter-pill" data-demo-filter="franka-ood">Real Franka · Unseen OOD</button>
+          <button class="filter-pill" data-demo-filter="piper">Songling Piper · Dual-Arm</button>
         </div>
 
-        <div class="demo-gallery-grid">
-          <!-- Flagship Demo 1: Real Franka Flexible Flower Arranging (1-Shot ICL) -->
-          <article class="video-card demo-item is-featured" data-demo-category="featured franka-std">
+        <div class="demo-grid">
+          <!-- Flagship 1: Franka Flower Arranging -->
+          <article class="demo-card is-featured" data-demo-category="featured franka-std">
             <video controls preload="metadata" playsinline poster="static/images/eta0/hero_flower_poster.jpg">
               <source src="static/videos/eta0/ETA0_Franka_Flower_DualView_12x.mp4" type="video/mp4">
-              Your browser does not support the embedded video.
             </video>
-            <div class="video-copy">
-              <div class="status supported">FLAGSHIP · Real Franka 1-Shot In-Context Demonstration</div>
-              <h3 class="title is-5">Deformable Flower Arranging: Live Sunflower → Narrow Vase (12× Uncut)</h3>
-              <p>Given only <strong>1 real-robot demonstration in prompt</strong> and zero coordinate hints, ETA0-preview-27B completes a single continuous closed-loop rollout (<strong>181s · 16 model calls · 10 physical motions</strong>): grasping the thin flexible stem, reorienting 90° upright, aligning across side &amp; front depth views, vertically inserting into the narrow vase, and retreating cleanly.</p>
-              <code>Franka Panda + Robotiq 2F-85 · 1-Shot ICL · Single-Run Continuous 12× Speed</code>
+            <div class="demo-body">
+              <span class="demo-badge ours">Flagship 1 · Real Franka · 1-Shot In-Context Demonstration</span>
+              <h3>Deformable Flower Arranging: Live Sunflower → Narrow Vase (12× Uncut Continuous)</h3>
+              <p>With only <strong>1 real-robot demonstration</strong> prepended in prompt and zero coordinate hints, ETA0-preview-27B completes a single continuous rollout (<strong>181s · 16 model calls · 10 physical motions</strong>): grasping the thin flexible stem, reorienting 90° upright, aligning 3D depth across side &amp; front cameras, vertically inserting into the narrow dark-blue vase, and releasing cleanly.</p>
+              <div class="demo-meta">Franka Panda + Robotiq 2F-85 · Zero Coordinate Hints · Uncut 12× Speed</div>
             </div>
           </article>
 
-          <!-- Flagship Demo 2: Sim Vision-to-Math Reasoning & Long-Horizon Handwriting -->
-          <article class="video-card demo-item is-featured" data-demo-category="featured">
+          <!-- Flagship 2: Visual Arithmetic Writing -->
+          <article class="demo-card is-featured" data-demo-category="featured">
             <video controls preload="metadata" playsinline poster="static/images/eta0/hero_math_poster.jpg">
               <source src="static/videos/eta0/ETA0_Sim_Arithmetic_Writing_7x.mp4" type="video/mp4">
-              Your browser does not support the embedded video.
             </video>
-            <div class="video-copy">
-              <div class="status piper">FLAGSHIP · Vision + General Reasoning + Long-Horizon Stroke Control</div>
-              <h3 class="title is-5">Visual Arithmetic Solving &amp; Robotic Handwriting: 2+3=5 → 5×6=30 (7×)</h3>
-              <p>End-to-end demonstration of preserved general intelligence + precise embodied control: reading equations visually across external and <strong>180°-inverted wrist views</strong>, mentally solving the arithmetic, and autonomously planning multi-stroke trajectories to write upright <code>2+3=5</code> followed by two-digit <code>5×6=30</code> with pen-lift digit switching.</p>
-              <code>Visual Math Reasoning · 180° Inverted Wrist Camera · Multi-Digit Stroke Planning · 7× Speed</code>
+            <div class="demo-body">
+              <span class="demo-badge moss">Flagship 2 · Vision + General Math Reasoning + Stroke Planning</span>
+              <h3>Visual Arithmetic Solving &amp; Robotic Handwriting: 2+3=5 → 5×6=30 (7× Continuous)</h3>
+              <p>Simultaneously tests visual perception, general arithmetic reasoning, and long-horizon trajectory control: reading equations across external and <strong>180°-inverted wrist cameras</strong>, mentally computing the answer, and writing upright <code>2+3=5</code> followed by two-digit <code>5×6=30</code> with autonomous pen-lift digit transitions.</p>
+              <div class="demo-meta">External + 180° Inverted Wrist View · Multi-Digit Stroke Planning · 7× Speed</div>
             </div>
           </article>
 
           <!-- Demo 3: Franka Carrot -->
-          <article class="video-card demo-item" data-demo-category="franka-std">
+          <article class="demo-card" data-demo-category="franka-std">
             <video controls preload="metadata" playsinline poster="static/images/eta0/demo1_carrot_poster.jpg">
               <source src="static/videos/eta0/demo1_carrot_4x_promo.mp4" type="video/mp4">
-              Your browser does not support the embedded video.
             </video>
-            <div class="video-copy">
-              <div class="status supported">DROID Franka · Standard Tabletop (9/10)</div>
-              <h3 class="title is-5">Cluttered Tabletop Pick-and-Place: Carrot → Woven Basket (4×)</h3>
-              <p>On a multi-distractor real tabletop (potato, eggplant, cucumber, banana, sponge, wooden block), ETA0-preview-27B perceives external + wrist RGB-D views and places the carrot cleanly into the woven basket in <strong>7 physical actions</strong> (14 model calls, 153s wall-clock).</p>
-              <code>Franka Panda + Robotiq 2F-85 · Zero Real-Robot Fine-Tuning · 4× Speed</code>
+            <div class="demo-body">
+              <span class="demo-badge moss">Real Franka · Standard Tabletop (9/10 = 90%)</span>
+              <h3>Cluttered Tabletop Pick-and-Place: Carrot → Woven Basket (4×)</h3>
+              <p>Zero real-robot fine-tuning on a multi-distractor tabletop: localizes the carrot across external + wrist RGB-D cameras and places it into the basket in <strong>7 physical actions</strong> (14 model calls, 153s).</p>
+              <div class="demo-meta">DROID Franka · Zero Real-Robot Fine-Tuning · 4× Speed</div>
             </div>
           </article>
 
-          <!-- Demo 2: Franka OOD Chips -->
-          <article class="video-card demo-item" data-demo-category="franka-ood">
+          <!-- Demo 4: Franka OOD Chips -->
+          <article class="demo-card" data-demo-category="franka-ood">
             <video controls preload="metadata" playsinline poster="static/images/eta0/demo2_chips_poster.jpg">
               <source src="static/videos/eta0/demo2_chips_ood_5x_promo.mp4" type="video/mp4">
-              Your browser does not support the embedded video.
             </video>
-            <div class="video-copy">
-              <div class="status ood">DROID Franka · Unseen OOD (3/5)</div>
-              <h3 class="title is-5">Unseen Everyday Object: Chip Canister → Woven Basket (5×)</h3>
-              <p>Zero-shot manipulation of a cylindrical potato chip canister completely absent from training data. The model adjusts grasp pose across external &amp; wrist cameras and places it cleanly into the basket in <strong>7 physical actions</strong>.</p>
-              <code>OOD Zero-Shot · Cylindrical Canister · 5× Speed</code>
+            <div class="demo-body">
+              <span class="demo-badge ours">Real Franka · Unseen OOD (3/5 = 60%)</span>
+              <h3>Unseen Everyday Object: Chip Canister → Woven Basket (5×)</h3>
+              <p>Zero-shot manipulation of a cylindrical potato chip canister completely absent from training data—adjusts grasp pose cleanly and completes placement in <strong>7 physical actions</strong>.</p>
+              <div class="demo-meta">OOD Zero-Shot · Cylindrical Canister · 5× Speed</div>
             </div>
           </article>
 
-          <!-- Demo 3: Franka OOD Upright Can -->
-          <article class="video-card demo-item" data-demo-category="franka-ood">
+          <!-- Demo 5: Franka OOD Upright Can -->
+          <article class="demo-card" data-demo-category="franka-ood">
             <video controls preload="metadata" playsinline poster="static/images/eta0/demo3_can_poster.jpg">
               <source src="static/videos/eta0/demo3_can_upright_8x_promo.mp4" type="video/mp4">
-              Your browser does not support the embedded video.
             </video>
-            <div class="video-copy">
-              <div class="status ood">DROID Franka · Unseen OOD Fine Placement</div>
-              <h3 class="title is-5">Spatial Disambiguation &amp; Upright Placement: Energy Can → Blue Plate (8×)</h3>
-              <p>Given a relational instruction ("the narrow upright silver can next to the green medicine box"), ETA0-preview-27B disambiguates adjacent objects, fine-adjusts grasp verticality, and stands the can upright on the blue plate.</p>
-              <code>OOD Zero-Shot · Relational Grounding + Upright Release · 8× Speed</code>
+            <div class="demo-body">
+              <span class="demo-badge ours">Real Franka · Unseen OOD Relational Grounding</span>
+              <h3>Spatial Disambiguation &amp; Upright Release: Energy Can → Blue Plate (8×)</h3>
+              <p>Disambiguates "the narrow upright silver can next to the green medicine box", adjusts vertical grasp orientation, and sets the can standing upright on the blue plate.</p>
+              <div class="demo-meta">OOD Zero-Shot · Relational Grounding + Upright Release · 8× Speed</div>
             </div>
           </article>
 
-          <!-- Demo 4: Piper Dual-Arm Bone -->
-          <article class="video-card demo-item piper-card" data-demo-category="piper">
+          <!-- Demo 6: Piper Bone -->
+          <article class="demo-card is-square" data-demo-category="piper">
             <video controls preload="metadata" playsinline poster="static/images/eta0/piper_bone_plate_poster.jpg">
               <source src="static/videos/eta0/piper_bone_plate.mp4" type="video/mp4">
-              Your browser does not support the embedded video.
             </video>
-            <div class="video-copy">
-              <div class="status piper">Songling Piper · Dual-Arm Cross-Embodiment</div>
-              <h3 class="title is-5">Dual-Arm Cooking Subtask: Bone → Metal Plate (Keyframe Replay)</h3>
-              <p>Zero-shot single-system transfer onto a Songling Piper dual-arm station (<code>Robot04</code>, <code>feat/piper-eta0-eval-text-compact</code>). Successfully grasps the bone prop and places it onto the silver cooking plate.</p>
-              <code>Songling Piper Dual-Arm · Zero-Shot Cross-Embodiment · Confirmed Success</code>
+            <div class="demo-body">
+              <span class="demo-badge teal">Songling Piper · Dual-Arm Cross-Embodiment</span>
+              <h3>Dual-Arm Cooking Subtask: Bone → Metal Plate</h3>
+              <p>Direct zero-shot transfer of the same model and minimalist control protocol onto a Songling Piper dual-arm station, grasping and placing the bone onto the silver plate.</p>
+              <div class="demo-meta">Songling Piper Dual-Arm · Zero-Shot Cross-Embodiment</div>
             </div>
           </article>
 
-          <!-- Demo 5: Piper Dual-Arm Eggplant -->
-          <article class="video-card demo-item piper-card" data-demo-category="piper">
+          <!-- Demo 7: Piper Eggplant -->
+          <article class="demo-card is-square" data-demo-category="piper">
             <video controls preload="metadata" playsinline poster="static/images/eta0/piper_eggplant_plate_poster.jpg">
               <source src="static/videos/eta0/piper_eggplant_plate.mp4" type="video/mp4">
-              Your browser does not support the embedded video.
             </video>
-            <div class="video-copy">
-              <div class="status piper">Songling Piper · Dual-Arm Cross-Embodiment</div>
-              <h3 class="title is-5">Dual-Arm Cooking Subtask: Eggplant → Metal Plate (Keyframe Replay)</h3>
-              <p>Second confirmed cooking subtask on the same dual-arm Piper workspace: localizes and transfers the eggplant onto the target plate alongside already-placed ingredients under closed-loop wrist + fixed camera feedback.</p>
-              <code>Songling Piper Dual-Arm · Zero-Shot Cross-Embodiment · Confirmed Success</code>
+            <div class="demo-body">
+              <span class="demo-badge teal">Songling Piper · Dual-Arm Cross-Embodiment</span>
+              <h3>Dual-Arm Cooking Subtask: Eggplant → Metal Plate</h3>
+              <p>Second confirmed cooking subtask on the dual-arm Piper workspace: localizes and transfers the eggplant onto the target plate under closed-loop multi-view feedback.</p>
+              <div class="demo-meta">Songling Piper Dual-Arm · Zero-Shot Cross-Embodiment</div>
             </div>
           </article>
         </div>
 
-        <div class="evidence-note">
-          <strong>Real-Robot Audit Note.</strong> All 7 demos above are audited, human-verified successful executions (unconfirmed or hardware-limited trials on Piper, such as drawer-handle grounding and rice scooping, are intentionally excluded from this showcase and tracked internally for dual-system iteration). Franka &amp; Piper recordings shown here were captured on the preliminary <code>Fullmix Step2500</code> checkpoint; updated stabilized-release real-robot trials will be appended upon checkpoint freeze.
+        <!-- Bright Real-Robot Summary Table -->
+        <div class="chart-card" style="margin-top:24px;">
+          <div class="chart-head" style="margin-bottom:10px;">
+            <div>
+              <h3>Cross-Embodiment Real-Robot Evaluation Summary (Zero Real-Robot Fine-Tuning)</h3>
+              <p>Evaluated directly under the minimalist <code>cartesian-effectors</code> protocol shared with simulation.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>Platform &amp; Evaluation Group</th>
+                  <th>Task &amp; Object Coverage</th>
+                  <th class="col-ours">Measured Result</th>
+                  <th>Closed-Loop Execution Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-ours">
+                  <td>DROID Franka Single-Arm<span class="cell-sub">Standard Tabletop PnP (10 trials)</span></td>
+                  <td style="text-align:left; font-weight:400;">Cluttered multi-material pick-and-place: carrot, cucumber, eggplant, potato, sponge, colored/wooden blocks → basket or plate</td>
+                  <td class="val-ours">9 / 10 (90.0%)</td>
+                  <td style="text-align:left; font-weight:400;">Typical success takes 6–8 physical actions (103–166s); autonomously detects slips and re-grasps via dual views.</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>DROID Franka Single-Arm<span class="cell-sub">Unseen OOD Everyday Objects (5 trials)</span></td>
+                  <td style="text-align:left; font-weight:400;">Objects absent from training: cylindrical chip canister, medicine box, narrow upright silver energy can, thin marker</td>
+                  <td class="val-ours">3 / 5 (60.0%)</td>
+                  <td style="text-align:left; font-weight:400;">Zero-shot success on chip canister, medicine box, and relational upright energy can; thin slippery marker remains challenging.</td>
+                </tr>
+                <tr>
+                  <td>DROID Franka Single-Arm<span class="cell-sub">1-Shot ICL Deformable Manipulation</span></td>
+                  <td style="text-align:left;">Live yellow sunflower lying on table → narrow dark-blue vase (1 real demo in prompt, zero coordinate hints)</td>
+                  <td class="val-ours">Single-Run Success</td>
+                  <td style="text-align:left;">181s continuous closed loop (16 model calls, 10 motions): stem grasp → 90° upright flip → 3D depth alignment → insertion.</td>
+                </tr>
+                <tr>
+                  <td>Songling Piper Dual-Arm<span class="cell-sub">Zero-Shot Cross-Embodiment Cooking</span></td>
+                  <td style="text-align:left;">Direct zero-shot transfer to a dual-arm cooking workspace for multi-view ingredient plating subtasks</td>
+                  <td><span class="badge-keep">Bone &amp; Eggplant Confirmed</span></td>
+                  <td style="text-align:left;">Validates same-model, same-protocol portability across distinct single-arm and dual-arm hardware kinematics.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== ETA0-PREVIEW-27B RELEASE OVERVIEW ==================== -->
-    <section class="section" id="eta0-release">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">Latest Release · ETA0-preview-27B</p>
-        <h2 class="title is-2">Breaking the "Closed, Huge, Slow" Bottleneck of Frontier LLMs in Robotics.</h2>
-        <p class="lead">
-          Frontier closed-source models such as GPT-6 Astra and Claude have demonstrated impressive open-world generalization in embodied agent loops, yet remain closed, massive, expensive, and low-frequency for physical control. <strong>ETA0-preview-27B</strong> brings native embodied agent control to an open-weight 27B reasoning VLM (based on <code>Qwen3.8-27B</code>) using high-efficiency multi-source full-parameter SFT—outperforming pure on-policy RL across all three simulation benchmarks at roughly an order-of-magnitude lower training compute.
+    <!-- ==================== 03. ANIMATED INTERACTIVE ETA WORKFLOW ==================== -->
+    <section class="band" id="workflow">
+      <div class="wrap">
+        <div class="sec-kicker"><span class="num-badge">03</span> How ETA Works</div>
+        <h2 class="sec-title">Interactive Closed-Loop Workflow: Minimalist Primitives &amp; Dual-System ICL.</h2>
+        <p class="sec-lead">
+          Just like digital Computer-Use agents observe screens and issue bounded actions, <strong>ETA0-preview-27B</strong> turns multi-view physical observations directly into structured Cartesian control actions—removing brittle hand-coded state machines. Click any stage below or toggle <strong>Dual-System 1-Shot ICL</strong> to inspect the live loop:
         </p>
 
-        <div class="feature-grid">
-          <div class="feature-card">
-            <span class="feature-tag">High-Efficiency Full-Param SFT</span>
-            <h3>Beats MIT PEAR Across All 3 Benchmarks (+6.5 to +10.0 pp) at ~1/10 Compute</h3>
-            <p>Under the <strong>exact same <code>harness-v2</code></strong> (1,640 aligned episodes, byte-identical prompts, 147 identical source files), our stabilized 6,000-step balanced multi-source SFT (<code>theme4-balanced-27b-step6000</code>, 11.37B tokens) achieves <strong>64.27%</strong> (1,054/1,640)—beating pure on-policy RL MIT PEAR (<strong>56.59%</strong>) by <strong>+7.68 pp</strong> (+126 tasks; <strong>+8.52 pp</strong> on 1,421 zero-recovery tasks) with <strong>7.72% lower average active time</strong> and <strong>0.18 pp</strong> repeat-run stability.</p>
+        <div class="workflow-shell">
+          <div class="wf-toolbar">
+            <div class="wf-mode-group">
+              <button class="wf-btn is-active" data-wf-mode="single">Single-System Autonomous Loop</button>
+              <button class="wf-btn is-red" data-wf-mode="icl">+ Dual-System In-Context Demo (ICL)</button>
+            </div>
+            <div class="wf-play-group">
+              <button class="wf-btn is-active" id="wf-play-btn">⏸ Pause Animation</button>
+            </div>
           </div>
-          <div class="feature-card">
-            <span class="feature-tag teal">Dual-System Collaboration</span>
-            <h3>In-Context Demonstration Guidance (ICL)</h3>
-            <p>Without retraining weights, an upper-level frontier model or human operator can prepend concise task demonstrations directly into the 27B task prompt. This in-context demonstration mechanism simultaneously boosts task success rates and compresses redundant reasoning latency.</p>
-          </div>
-          <div class="feature-card">
-            <span class="feature-tag orange">Flexible Two-Tier Deployment</span>
-            <h3>vLLM 2×H200 TP2 Eval × Single RTX 5090 Local</h3>
-            <p>All 1,640-task flagship evaluations run on full-precision <strong>vLLM 2×H200 (TP2) + DFlash2</strong> (avg <strong>206.14 tps/TP2</strong>, median 177.80 tps/TP2 under live simulation load). For accessible local experimentation, OpenETA Harness also supports a <strong>single consumer RTX 5090 with DFlash2 speculative decoding</strong> (~220 tps), with an expected moderate accuracy drop relative to the 2×H200 TP2 serving setup.</p>
-          </div>
-          <div class="feature-card">
-            <span class="feature-tag">Preserved General Intelligence</span>
-            <h3>Embodied Capability Without Destroying the VLM Brain</h3>
-            <p>Unlike conventional VLA training that overwrites general language and reasoning skills, our structured JSON agent SFT preserves core coding and software-engineering ability with zero coding replay (<strong>SWE-bench Pro V2: 90.81%</strong>; <strong>LiveCodeBench v6: 79.53%</strong>). See the full 6-benchmark appendix below.</p>
-          </div>
-        </div>
 
-        <div class="columns is-variable is-5" style="margin-top: 1.8rem;">
-          <div class="column is-6">
-            <figure class="figure-card">
-              <img loading="lazy" src="static/images/eta0/fig1_pear_vs_eta0.png" alt="ETA0-preview-27B vs MIT PEAR strict same-harness-v2 1,640-task paired comparison">
-              <figcaption><strong>Strict Same-Harness 1,640-Task Paired Comparison vs. MIT PEAR.</strong> Under identical <code>harness-v2</code>, stabilized Step-6000 pure SFT outperforms MIT PEAR across LIBERO (+6.50 pp), LIBERO-Pro (+7.60 pp), and RoboCasa (+10.00 pp), achieving 64.27% vs. 56.59% (+8.52 pp on 1,421 zero-recovery tasks; 0.18 pp independent repeat stability).</figcaption>
-            </figure>
-          </div>
-          <div class="column is-6">
-            <figure class="figure-card">
-              <img loading="lazy" src="static/images/eta0/fig2_data_mixture.png" alt="Balanced 5-category multi-source robot SFT data mixture for ETA0-preview-27B Step-6000">
-              <figcaption><strong>Balanced Multi-Source Robot SFT Data Mixture.</strong> 6,000-step full-parameter SFT over 9 pools / 17 robot sources (11.37B input tokens, 3.92M deduplicated samples) balancing real-robot trajectories, simulation trajectories, waypoints, planning, and 2D grounding.</figcaption>
-            </figure>
+          <div class="wf-stage-grid">
+            <div class="wf-diagram-wrap">
+              <svg class="wf-svg" viewBox="0 0 620 350" role="img" aria-label="Animated ETA Closed-Loop Workflow">
+                <defs>
+                  <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+                  </marker>
+                  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e63946"/>
+                  </marker>
+                  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0a5bf5"/>
+                  </marker>
+                </defs>
+
+                <!-- Optional Dual-System ICL Injection Branch -->
+                <g id="wf-node-icl" style="transition:opacity .25s ease; opacity:0.35;">
+                  <rect x="358" y="10" width="240" height="50" rx="10" fill="#ebf3ff" stroke="#0a5bf5" stroke-width="1.6" stroke-dasharray="4 3"/>
+                  <text x="478" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#0741b8">Dual-System In-Context Demo (ICL)</text>
+                  <text x="478" y="48" text-anchor="middle" font-size="10.5" fill="#334155">1-Shot Human / Frontier Model Guidance</text>
+                </g>
+                <path id="wf-path-icl" class="wf-path" d="M 478 60 L 478 92" marker-end="url(#arr-blue)"/>
+
+                <!-- Closed Loop Flow Paths -->
+                <!-- 0 -> 1 (Observe -> Decide) -->
+                <path class="wf-path" data-wf-path="0" d="M 262 140 L 352 140" marker-end="url(#arr-red)"/>
+                <!-- 1 -> 2 (Decide -> Act) -->
+                <path class="wf-path" data-wf-path="1" d="M 478 190 L 478 242" marker-end="url(#arr-red)"/>
+                <!-- 2 -> 3 (Act -> Verify) -->
+                <path class="wf-path" data-wf-path="2" d="M 352 290 L 262 290" marker-end="url(#arr-red)"/>
+                <!-- 3 -> 0 (Verify -> Observe) -->
+                <path class="wf-path" data-wf-path="3" d="M 140 242 L 140 190" marker-end="url(#arr-red)"/>
+
+                <!-- Center Loop Label -->
+                <circle cx="308" cy="215" r="34" fill="#f3f7ff" stroke="#bfd3f2" stroke-width="1.5"/>
+                <text x="308" y="212" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0a5bf5">ETA</text>
+                <text x="308" y="227" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">Closed Loop</text>
+
+                <!-- Node 0: Observe -->
+                <g class="wf-node" data-wf-step="0">
+                  <rect x="20" y="96" width="240" height="88" rx="13" fill="#ffffff" stroke="#bfd3f2" stroke-width="1.8"/>
+                  <text x="38" y="122" font-size="11" font-weight="800" fill="#0a5bf5">01 · OBSERVE</text>
+                  <text x="38" y="144" font-size="14.5" font-weight="800" fill="#0f1d3a">Physical World State</text>
+                  <text x="38" y="164" font-size="11.5" fill="#64748b">External + Wrist RGB-D · TCP Pose</text>
+                </g>
+
+                <!-- Node 1: Decide -->
+                <g class="wf-node" data-wf-step="1">
+                  <rect x="358" y="96" width="240" height="88" rx="13" fill="#ffffff" stroke="#bfd3f2" stroke-width="1.8"/>
+                  <text x="376" y="122" font-size="11" font-weight="800" fill="#e63946">02 · DECIDE</text>
+                  <text x="376" y="144" font-size="14.5" font-weight="800" fill="#0f1d3a">ETA0-preview-27B</text>
+                  <text x="376" y="164" font-size="11.5" fill="#64748b">3D Spatial CoT · 262K Context</text>
+                </g>
+
+                <!-- Node 2: Act -->
+                <g class="wf-node" data-wf-step="2">
+                  <rect x="358" y="246" width="240" height="88" rx="13" fill="#ffffff" stroke="#bfd3f2" stroke-width="1.8"/>
+                  <text x="376" y="272" font-size="11" font-weight="800" fill="#0a5bf5">03 · ACT</text>
+                  <text x="376" y="294" font-size="14.5" font-weight="800" fill="#0f1d3a">Minimalist JSON Action</text>
+                  <text x="376" y="314" font-size="11.5" fill="#64748b">mark_point · bbox · move · finish</text>
+                </g>
+
+                <!-- Node 3: Verify -->
+                <g class="wf-node" data-wf-step="3">
+                  <rect x="20" y="246" width="240" height="88" rx="13" fill="#ffffff" stroke="#bfd3f2" stroke-width="1.8"/>
+                  <text x="38" y="272" font-size="11" font-weight="800" fill="#0d9488">04 · VERIFY</text>
+                  <text x="38" y="294" font-size="14.5" font-weight="800" fill="#0f1d3a">Execute &amp; Trusted Receipt</text>
+                  <text x="38" y="314" font-size="11.5" fill="#64748b">Safe Control · Visual Self-Correction</text>
+                </g>
+              </svg>
+
+              <div class="wf-step-dots">
+                <button class="wf-dot-btn is-active" data-wf-step="0">01 Observe</button>
+                <button class="wf-dot-btn" data-wf-step="1">02 Decide</button>
+                <button class="wf-dot-btn" data-wf-step="2">03 Act</button>
+                <button class="wf-dot-btn" data-wf-step="3">04 Verify</button>
+              </div>
+            </div>
+
+            <div class="wf-inspector">
+              <div class="wf-step-pill" id="wf-pill">STEP 01 · OBSERVE</div>
+              <h3 id="wf-title">Multi-View Physical Perception &amp; Proprioception</h3>
+              <p id="wf-desc">Loading step details…</p>
+              <pre class="wf-code" id="wf-code"></pre>
+              <div class="wf-icl-note" id="wf-icl-note"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== BENCHMARKS & FULL 6-BENCHMARK GENERAL APPENDIX ==================== -->
-    <section class="section dark-section" id="eta0-benchmarks">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">Benchmarks &amp; Full Evaluation Appendix</p>
-        <h2 class="title is-2 has-text-white">Simulation Progression &amp; Complete General Capability Audit</h2>
-        <p class="section-intro">
-          Below we report both our strict same-<code>harness-v2</code> 1,640-task paired benchmarks (vLLM 2×H200 TP2 + DFlash2) and the <strong>complete, unedited 6-benchmark general capability table</strong> (deterministic official graders, zero external API judges, zero coding/VQA replay data during SFT) referenced in our release blog.
+    <!-- ==================== 04. INTERACTIVE BENCHMARKS (BRIGHT CRIMSON OURS!) ==================== -->
+    <section class="band soft" id="eta0-benchmarks">
+      <div class="wrap">
+        <div class="sec-kicker"><span class="num-badge">04</span> Interactive Evaluations</div>
+        <h2 class="sec-title">1,640-Task Same-Harness Paired Evaluation &amp; Frontier Reference.</h2>
+        <p class="sec-lead">
+          To eliminate evaluation-protocol mismatch, we aligned all <strong>1,640 episode IDs</strong> (LIBERO 400, LIBERO-Pro 1,000, RoboCasa 240), initial states, system prompts (byte-identical), and 147 native source files between <strong>ETA0-preview-27B</strong> and <strong>MIT PEAR</strong> (H200 BF16 TP2, 60-min active budget, dynamic 262K output, DFlash2 K=7). Switch metrics below or hover any bar for exact numbers:
         </p>
 
-        <div class="columns is-variable is-5" style="margin-top: 1.2rem;">
-          <div class="column is-6">
-            <div class="result-card">
-              <h3 class="title is-5 has-text-white" style="margin-bottom: .9rem;">Strict Same-<code>harness-v2</code> 1,640-Task Paired Comparison</h3>
-              <table class="table is-fullwidth result-table">
-                <thead>
-                  <tr><th>Benchmark (N)</th><th>MIT PEAR<br><small>harness-v2</small></th><th>ETA0-preview-27B<br><small>Ours · H200</small></th><th>Gain</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td><code>LIBERO</code> (400)</td><td>65.25%<br><small>31.44m · 250 tps</small></td><td><strong>71.75%</strong><br><small>28.54m · 206 tps</small></td><td><strong>+6.50 pp</strong><br><small>-9.2% time</small></td></tr>
-                  <tr><td><code>LIBERO-Pro</code> (1,000)</td><td>59.60%<br><small>33.77m · 257 tps</small></td><td><strong>67.20%</strong><br><small>31.30m · 207 tps</small></td><td><strong>+7.60 pp</strong><br><small>-7.3% time</small></td></tr>
-                  <tr><td><code>RoboCasa</code> (240)</td><td>29.58%<br><small>49.92m · 240 tps</small></td><td><strong>39.58%</strong><br><small>46.30m · 205 tps</small></td><td><strong>+10.00 pp</strong><br><small>-7.3% time</small></td></tr>
-                  <tr class="total-row"><td>1,640 Total</td><td>56.59%<br><small>35.57m · 262 tps</small></td><td>64.27%<br><small>32.82m · 206 tps</small></td><td>+7.68 pp<br><small>-7.7% time</small></td></tr>
-                </tbody>
-              </table>
-              <p class="microcopy">
-                <strong>Strict alignment &amp; boundaries:</strong> All 1,640 episode IDs, initial states, system prompts (byte-identical), and 147 harness source files match identically (H200 BF16 TP2, 60-min active budget, dynamic 262K output, DFlash2 K=7). Excluding any episode with snapshot recovery yields <strong>1,421 clean tasks</strong> where ETA0 leads by <strong>+8.52 pp</strong> (68.12% vs. 59.61%). Across <strong>727 zero-recovery co-solved tasks</strong>, mean active times are comparable (15.94m vs. 15.42m; ETA0 is <strong>16.79% faster on RoboCasa</strong>, 20.03m vs. 24.08m). Unified ~10s vLLM non-zero TP2 throughput is higher for PEAR + official <code>PEAR-DFlash2</code> (240–257 tps) than ETA0 + preliminary <code>fullmix-step2500</code> draft (205–207 tps), underscoring that ETA0's +126-task advantage stems from superior decision efficiency rather than raw decoding speed.
-              </p>
+        <!-- INTERACTIVE CHART 1: Strict Same-Harness 1,640-Task Paired Comparison -->
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Strict Same-Harness 1,640-Task Paired Evaluation</h3>
+              <p id="paired-sub">Switch tabs to inspect success rate, active time, zero-recovery sensitivity, co-solved time, and serving TPS.</p>
+            </div>
+            <div class="tab-bar" role="tablist">
+              <button class="tab-btn is-active" data-paired-tab="success">Success Rate (%)</button>
+              <button class="tab-btn" data-paired-tab="time">Avg Time (min ↓)</button>
+              <button class="tab-btn" data-paired-tab="clean">1,421 Clean Subset</button>
+              <button class="tab-btn" data-paired-tab="cosolved">727 Co-Solved Time</button>
+              <button class="tab-btn" data-paired-tab="tps">10s vLLM TPS</button>
             </div>
           </div>
-          <div class="column is-6">
-            <figure class="figure-card" style="margin-top: 1.5rem;">
-              <img loading="lazy" src="static/images/eta0/fig3_sim_real_eval.png" alt="ETA0-preview-27B same-harness active time, unified 10s vLLM TPS, and real-robot evaluation">
-              <figcaption>Same-<code>harness-v2</code> 1,640-task average active time &amp; 727 co-solved zero-recovery time, unified ~10s vLLM TP2 throughput, and zero-shot Franka DROID real-robot success rates.</figcaption>
-            </figure>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="legend-swatch" style="background:var(--ours)"></i><strong style="color:var(--ours)">ETA0-preview-27B (Ours · Pure SFT)</strong></span>
+            <span class="legend-item"><i class="legend-swatch" style="background:#94a3b8"></i>MIT PEAR + Official DFlash2 (Pure On-Policy RL · Same Harness)</span>
+          </div>
+
+          <div class="vbar-chart" id="paired-chart"></div>
+
+          <!-- Crisp Bright Academic Booktabs Table -->
+          <div class="table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>Benchmark (Scale)</th>
+                  <th>MIT PEAR + Official DFlash2</th>
+                  <th class="col-ours">ETA0-preview-27B (Ours)</th>
+                  <th>Net Advantage (ETA0 vs. PEAR)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>LIBERO <span class="cell-sub">400 tasks</span></td>
+                  <td>65.25% (261/400)<span class="cell-sub">Avg 31.44m · TPS 250.05</span></td>
+                  <td class="val-ours">71.75% (287/400)<span class="cell-sub">Avg 28.54m · TPS 206.42</span></td>
+                  <td><span class="badge-gain">+6.50 pp</span><span class="cell-sub">-9.23% active time</span></td>
+                </tr>
+                <tr>
+                  <td>LIBERO-Pro <span class="cell-sub">1,000 tasks (5D perturbations)</span></td>
+                  <td>59.60% (596/1,000)<span class="cell-sub">Avg 33.77m · TPS 256.81</span></td>
+                  <td class="val-ours">67.20% (672/1,000)<span class="cell-sub">Avg 31.30m · TPS 206.79</span></td>
+                  <td><span class="badge-gain">+7.60 pp</span><span class="cell-sub">-7.32% active time</span></td>
+                </tr>
+                <tr>
+                  <td>RoboCasa <span class="cell-sub">240 open kitchen tasks</span></td>
+                  <td>29.58% (71/240)<span class="cell-sub">Avg 49.92m · TPS 240.29</span></td>
+                  <td class="val-ours">39.58% (95/240)<span class="cell-sub">Avg 46.30m · TPS 204.66</span></td>
+                  <td><span class="badge-gain">+10.00 pp</span><span class="cell-sub">-7.25% active time</span></td>
+                </tr>
+                <tr class="row-total">
+                  <td>1,640-Task Full Suite</td>
+                  <td>56.59% (928/1,640)<span class="cell-sub">Avg 35.57m · TPS 261.66</span></td>
+                  <td class="val-ours" style="font-size:15.5px;">64.27% (1,054/1,640)<span class="cell-sub">Avg 32.82m · TPS 206.14</span></td>
+                  <td><span class="badge-gain">+7.68 pp (+126 tasks)</span><span class="cell-sub">-7.72% active time</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout-note is-red">
+            <strong>Reproducibility &amp; Objective Boundaries:</strong> An independent repeat of the full 1,640-task suite confirmed ultra-low variance (<strong>0.18 pp</strong> run-to-run delta). Excluding any episode that triggered snapshot recovery leaves <strong>1,421 strictly clean paired tasks</strong> where ETA0 leads by <strong>+8.52 pp</strong> (68.12% vs. 59.61%). Under unified ~10s vLLM serving logs, PEAR + official <code>PEAR-DFlash2</code> achieves ~20% higher raw token throughput than ETA0's current draft pairing—underscoring that ETA0 solves +126 more tasks in less average time thanks to <strong>superior closed-loop decision efficiency</strong>, not raw decoding speed.
           </div>
         </div>
 
-        <!-- Complete 6-Benchmark General Capability Appendix -->
-        <div class="appendix-table-card" id="general-appendix">
-          <p class="section-kicker" style="margin-bottom: .4rem;">Full Public Appendix · Zero Coding / VQA Replay</p>
-          <h3 class="title is-4" style="color: var(--ink); margin-bottom: .6rem;">Complete 6-Benchmark General Coding &amp; Multimodal Evaluation</h3>
-          <p style="color: var(--muted); font-size: .92rem; margin-bottom: 1rem;">
-            Evaluated identically on SGLang 0.5.19 (BF16, 262K context, seed 42, official deterministic graders, no external LLM judge) comparing preliminary <code>Fullmix Step2500</code> against base <code>Qwen3.8-27B</code>. Core software engineering &amp; competitive coding capabilities remain intact without any coding replay data; expected shifts on fine-grained VQA and multimodal SWE will be systematically analyzed in our forthcoming technical report.
-          </p>
-          <table class="table is-fullwidth is-striped is-hoverable appendix-table">
-            <thead>
-              <tr>
-                <th>Benchmark</th>
-                <th>Category</th>
-                <th>Items</th>
-                <th>ETA0-preview-27B (Step2500)</th>
-                <th>Base Qwen3.8-27B</th>
-                <th>Delta</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>SWE-bench Pro V2</strong></td>
-                <td>Long-horizon multi-file SWE (Pass@1)</td>
-                <td>642</td>
-                <td><strong>90.81%</strong> (583/642)</td>
-                <td>91.43% (587/642)</td>
-                <td class="delta-flat">-0.62% (Preserved)</td>
-              </tr>
-              <tr>
-                <td><strong>LiveCodeBench v6</strong></td>
-                <td>Competitive programming (Pass@1)</td>
-                <td>1,055</td>
-                <td><strong>79.53%</strong> (839/1,055)</td>
-                <td>78.96% (833/1,055)</td>
-                <td class="delta-good">+0.57% (Improved)</td>
-              </tr>
-              <tr>
-                <td><strong>RealWorldQA</strong></td>
-                <td>Real-world spatial VQA</td>
-                <td>765</td>
-                <td>74.64% (571/765)</td>
-                <td>81.70% (625/765)</td>
-                <td class="delta-drop">-7.06%</td>
-              </tr>
-              <tr>
-                <td><strong>ERQA</strong></td>
-                <td>Embodied multi-image reasoning</td>
-                <td>400</td>
-                <td>53.75% (215/400)</td>
-                <td>63.25% (253/400)</td>
-                <td class="delta-drop">-9.50%</td>
-              </tr>
-              <tr>
-                <td><strong>SWE-bench Multimodal</strong></td>
-                <td>Image-grounded JS repo repair</td>
-                <td>99</td>
-                <td>18.18% (18/99)</td>
-                <td>24.24% (24/99)</td>
-                <td class="delta-drop">-6.06%</td>
-              </tr>
-              <tr>
-                <td><strong>DeepSWE 1.1</strong></td>
-                <td>Multi-language long-horizon SWE</td>
-                <td>113</td>
-                <td>22.12% (25/113)</td>
-                <td>40.71% (46/113)</td>
-                <td class="delta-drop">-18.59%</td>
-              </tr>
-            </tbody>
-          </table>
-          <figure class="figure-card" style="margin-top: 1.2rem; box-shadow: none;">
-            <img loading="lazy" src="static/images/eta0/fig4_general_benchmarks.png" alt="6-benchmark general coding and multimodal preservation chart">
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== DIVIDER TO OPENETA V1 FRAMEWORK ==================== -->
-    <div class="section-divider">
-      <div class="container is-max-desktop">
-        <h2 class="title is-4 has-text-white" style="margin-bottom: .25rem;">OpenETA v1 Framework Archive (arXiv:2608.03924)</h2>
-        <p>The sections below preserve our original August 2026 OpenETA closed-loop framework, evidence chain, descriptive baseline, and UR5e qualitative demonstrations.</p>
-      </div>
-    </div>
-
-    <!-- ==================== ORIGINAL OPENETA V1 SECTIONS (PRESERVED) ==================== -->
-    <section class="section" id="abstract">
-      <div class="container is-max-desktop narrow-copy">
-        <p class="section-kicker">Why OpenETA (v1 Framework)</p>
-        <h2 class="title is-2">Task intelligence needs a trustworthy loop.</h2>
-        <p class="lead">Action prediction alone does not tell an embodied agent whether a grasp succeeded, whether an object remains attached, or whether a timed-out request changed the world. OpenETA transfers the digital-agent loop—understand, invoke a Tool, inspect feedback, and decide again—into simulators and robots.</p>
-        <p>OpenETA separates cognition from execution authority across three roles: the <strong>Agent</strong> proposes structured intent, the <strong>Interface</strong> validates contracts and gates side effects, and the <strong>World</strong> returns trusted state evidence. World-changing actions create a fresh-observation obligation before another state-dependent decision.</p>
-        <div class="glass-card" style="box-shadow: 0 16px 40px rgba(16,35,56,.12); border: 1px solid var(--line);">
-          <img loading="lazy" src="static/images/openeta-overview.png" alt="OpenETA closed-loop framework overview">
-        </div>
-      </div>
-    </section>
-
-    <section class="section alt-section" id="approach">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">Approach</p>
-        <h2 class="title is-2">Closed-loop Tool use, not a one-shot control program.</h2>
-        <div class="columns is-variable is-6 is-vcentered">
-          <div class="column is-5">
-            <div class="loop-list">
-              <div class="loop-step"><span>01</span><div><strong>Observe</strong><p>Normalize multimodal state and provenance.</p></div></div>
-              <div class="loop-step"><span>02</span><div><strong>Decide</strong><p>Select one bounded Tool from current evidence.</p></div></div>
-              <div class="loop-step"><span>03</span><div><strong>Act</strong><p>Validate authority, safety gates, and side effects.</p></div></div>
-              <div class="loop-step"><span>04</span><div><strong>Verify</strong><p>Read a trusted receipt and observe the changed world.</p></div></div>
+        <!-- INTERACTIVE CHART 2: Frontier Model Reference (Astra & Sol from PEAR Blog + Qwen/Kimi slots) -->
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Cross-Paradigm Reference on LIBERO: Open-Weight 27B vs. Closed Frontier Models</h3>
+              <p>Hover any bar for suite-level details. Closed-source GPT-6 Astra &amp; GPT-6.1 Sol reference scores are cited from the MIT PEAR blog.</p>
             </div>
           </div>
-          <div class="column is-7">
-            <figure class="figure-card">
-              <img loading="lazy" src="static/images/paradigm-comparison.png" alt="Comparison of VLA, WAM, code-policy, and OpenETA control loops">
-              <figcaption>OpenETA re-enters the Agent after every bounded Tool call, increasing feedback frequency and localizing failures to a specific stage.</figcaption>
-            </figure>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="legend-swatch" style="background:var(--ours)"></i><strong style="color:var(--ours)">ETA0-preview-27B (Ours · Same Harness)</strong></span>
+            <span class="legend-item"><i class="legend-swatch" style="background:#94a3b8"></i>MIT PEAR (Same Harness)</span>
+            <span class="legend-item"><i class="legend-swatch" style="background:#60a5fa"></i>Closed Frontier (Medium Effort*)</span>
+            <span class="legend-item"><i class="legend-swatch" style="background:#1d4ed8"></i>Closed Frontier (Max Effort*)</span>
+          </div>
+
+          <div class="hbar-list" id="frontier-chart"></div>
+
+          <div class="callout-note">
+            <strong>*Evaluation Setting Disclaimer:</strong> <code>ETA0-preview-27B</code> (71.75%), <code>MIT PEAR</code> (65.25%), and <code>Qwen3.8-27B Base</code> (17.75%) are evaluated strictly under our unified 400-episode LIBERO harness (H200 BF16 TP2, 60-min budget, dynamic 262K output). <code>GPT-6.1 Sol</code> (48.1% medium / 76.2% max) and <code>GPT-6 Astra</code> (49.3% medium / 80.6% max) are cited directly from the <a href="https://mit-han-lab.github.io/pear-blog/" target="_blank" rel="noopener">MIT PEAR blog</a> zero-shot evaluation setting (2,000 episodes, PEAR prompt/harness; PEAR itself reports 74.4% at xhigh under its own setting). Because harnesses, episode counts, and reasoning budgets differ, closed-model numbers serve as cross-paradigm reference only. Same-harness evaluations for latest <strong>Qwen</strong> &amp; <strong>Kimi</strong> models are underway and will populate this chart once verified.
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="section" id="evidence">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">Evidence Chain</p>
-        <h2 class="title is-2">A successful API call is not task success.</h2>
-        <figure class="figure-card wide-figure">
-          <img loading="lazy" src="static/images/evidence-chain.png" alt="OpenETA evidence chain from target selection to task checker">
-          <figcaption>OpenETA separates call acceptance, motion completion, physical state change, and task-level verification. Receipts and observations remain replayable.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section dark-section" id="evaluation">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">OpenETA v1 Simulation Baseline</p>
-        <h2 class="title is-2 has-text-white">A complete 40-task × 10-seed LIBERO baseline.</h2>
-        <p class="section-intro">The frozen v1 descriptive baseline runs without task-specific policy training. Official LIBERO reward is the only success signal; human and agent assistance are zero for all 56 successful episodes.</p>
-        <div class="columns is-variable is-5">
-          <div class="column is-6">
-            <div class="result-card">
-              <table class="table is-fullwidth result-table">
-                <thead><tr><th>Suite</th><th>Successes</th><th>Rate</th></tr></thead>
-                <tbody>
-                  <tr><td>LIBERO Spatial</td><td>8 / 100</td><td>8%</td></tr>
-                  <tr><td>LIBERO Object</td><td>26 / 100</td><td>26%</td></tr>
-                  <tr><td>LIBERO Goal</td><td>21 / 100</td><td>21%</td></tr>
-                  <tr><td>LIBERO-10</td><td>1 / 100</td><td>1%</td></tr>
-                  <tr class="total-row"><td>Overall</td><td>56 / 400</td><td>14.0%</td></tr>
-                </tbody>
-              </table>
-              <p class="microcopy">18/40 tasks succeed at least once. Three LIBERO-10 cells were affected by simulator-TTL expiration and remain counted as zero, so this is descriptive rather than infrastructure-clean confirmatory evidence.</p>
+        <!-- INTERACTIVE CHART 3: Multi-Source Balanced SFT Data Mixture -->
+        <div class="chart-card" id="data-mixture">
+          <div class="chart-head">
+            <div>
+              <h3>Balanced Multi-Source Full-Parameter SFT Data Mixture (6,000 Steps)</h3>
+              <p>Hover or click any slice or category below to explore the 9 data pools / 17 robot sources (11.37B input tokens · 3.45B supervised tokens · 3.92M deduplicated samples · 0.86× epoch).</p>
             </div>
           </div>
-          <div class="column is-6">
-            <div class="result-card failure-card">
-              <h3 class="title is-5 has-text-white">Dominant terminal outcomes</h3>
-              <div class="failure-row"><span>Episode timeout</span><div><i style="width:100%"></i></div><b>215</b></div>
-              <div class="failure-row"><span>Unattended ask_human</span><div><i style="width:31%"></i></div><b>66</b></div>
-              <div class="failure-row"><span>Max turns</span><div><i style="width:16%"></i></div><b>35</b></div>
-              <div class="failure-row"><span>Status without reward</span><div><i style="width:11%"></i></div><b>24</b></div>
-              <div class="failure-row"><span>Simulator TTL</span><div><i style="width:3%"></i></div><b>3</b></div>
-              <div class="failure-row"><span>Remote termination</span><div><i style="width:2%"></i></div><b>1</b></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="section" id="robot-v1">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">OpenETA v1 Real Robot</p>
-        <h2 class="title is-2">Qualitative UR5e demonstrations.</h2>
-        <p class="section-intro dark-copy">These retained v1 recordings demonstrate hardware execution stages, not a trial denominator or success rate. Formal primitive- and task-validation remain pending a frozen, trial-level evidence batch.</p>
-        <figure class="figure-card wide-figure">
-          <img loading="lazy" src="static/images/real-robot-sponge-keyframes.jpg" alt="Four stages of a UR5e sponge-to-tray manipulation demonstration">
-          <figcaption>One retained sponge-to-tray recording: contact approach, lift-probe verification, multi-waypoint transport, and final placement.</figcaption>
-        </figure>
-        <div class="columns is-variable is-5 video-grid">
-          <div class="column is-6">
-            <article class="video-card">
-              <video controls preload="metadata" playsinline poster="static/images/real-robot-sponge-keyframes.jpg">
-                <source src="static/videos/sponge-demo.webm" type="video/webm">
-                Your browser does not support the embedded video.
-              </video>
-              <div class="video-copy">
-                <div class="status supported">Complete qualitative example</div>
-                <h3 class="title is-5">Sponge block → tray</h3>
-                <p>The retained view visibly supports contact, attachment verification, transport, and placement.</p>
-                <code title="Original MP4 SHA-256">d23664831877…961785c</code>
+          <div class="mix-grid">
+            <div class="donut-wrap">
+              <!-- Circumference r=105 => C = 2*pi*105 = 659.73 -->
+              <svg class="donut-svg" viewBox="0 0 260 260" aria-label="Interactive SFT Data Mixture Donut">
+                <circle class="donut-seg" data-mix="0" cx="130" cy="130" r="105" stroke="#0a5bf5" stroke-dasharray="195 660" stroke-dashoffset="0"/>
+                <circle class="donut-seg" data-mix="1" cx="130" cy="130" r="105" stroke="#18a8fb" stroke-dasharray="195 660" stroke-dashoffset="-198"/>
+                <circle class="donut-seg" data-mix="2" cx="130" cy="130" r="105" stroke="#e63946" stroke-dasharray="162 660" stroke-dashoffset="-396"/>
+                <circle class="donut-seg" data-mix="3" cx="130" cy="130" r="105" stroke="#f97316" stroke-dasharray="63 660" stroke-dashoffset="-561"/>
+                <circle class="donut-seg" data-mix="4" cx="130" cy="130" r="105" stroke="#64748b" stroke-dasharray="30 660" stroke-dashoffset="-627"/>
+              </svg>
+              <div class="donut-center">
+                <div class="dc-val" id="dc-val">11.37B</div>
+                <div class="dc-lab" id="dc-lab">Input Tokens</div>
+                <div class="dc-sub" id="dc-sub">9 Pools · 17 Sources · 0.86× Epoch</div>
               </div>
-            </article>
-          </div>
-          <div class="column is-6">
-            <article class="video-card">
-              <video controls preload="metadata" playsinline poster="static/images/pepper-poster.jpg">
-                <source src="static/videos/pepper-demo.webm" type="video/webm">
-                Your browser does not support the embedded video.
-              </video>
-              <div class="video-copy">
-                <div class="status bounded">Bounded visual claim</div>
-                <h3 class="title is-5">Bell pepper → basket</h3>
-                <p>Grasp, lift, and transport are visible. The archived view does not support a final in-basket relation, so this is not presented as complete task success.</p>
-                <code title="Original MP4 SHA-256">90f53fa34971…e19064</code>
+            </div>
+
+            <div class="mix-list">
+              <div class="mix-item" data-mix="0">
+                <div class="mix-pct" style="background:#0a5bf5;">30%</div>
+                <div><h4>Real-Robot Manipulation Trajectories</h4><p>AgiBot dual-arm &amp; single-arm real physical interactions (18.7K trajectories) injecting realistic lighting and contact priors.</p></div>
               </div>
-            </article>
-          </div>
-        </div>
-        <div class="evidence-note">
-          <strong>Evidence boundary.</strong> The webpage videos are lower-resolution, silent previews derived from the retained MP4 files. Their hashes identify the originals; selected successful recordings cannot estimate reliability or replace complete success-and-failure trial coverage.
-        </div>
-      </div>
-    </section>
-
-    <section class="section alt-section" id="evolution">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">Self-Evolution</p>
-        <h2 class="title is-2">Experience is proposed locally and promoted conservatively.</h2>
-        <div class="columns is-variable is-6 is-vcentered">
-          <div class="column is-5 content">
-            <p>OpenETA turns traces into candidate strategies, then requires paired replay, non-regression checks, and held-out validation before a candidate can affect future execution.</p>
-            <p>In the v1 exploratory study, no candidate passed the promotion gate. This supports the safety mechanism—not a performance-improvement claim—and motivates more identifiable, stage-local operators in the second phase.</p>
-          </div>
-          <div class="column is-7">
-            <figure class="figure-card"><img loading="lazy" src="static/images/roadmap.png" alt="OpenETA research roadmap"><figcaption>Only verified experience is eligible to re-enter the deployment loop.</figcaption></figure>
+              <div class="mix-item" data-mix="1">
+                <div class="mix-pct" style="background:#18a8fb;">30%</div>
+                <div><h4>Multi-Source Simulation Trajectories</h4><p>8 simulation sources (LIBERO, LIBERO-Pro, RLBench, VLABench &amp; exploratory rollouts) teaching multi-step recovery.</p></div>
+              </div>
+              <div class="mix-item" data-mix="2">
+                <div class="mix-pct" style="background:#e63946;">25%</div>
+                <div><h4>3D Action Waypoints &amp; End-Effector Poses</h4><p><code>abc_waypoint</code> (1.23M samples) grounding continuous 3D spatial trajectories and gripper alignments.</p></div>
+              </div>
+              <div class="mix-item" data-mix="3">
+                <div class="mix-pct" style="background:#f97316;">10%</div>
+                <div><h4>High-Level Multi-Step Task Planning</h4><p><code>abc_planning</code> (1.31M samples) strengthening long-horizon subgoal decomposition and phase tracking.</p></div>
+              </div>
+              <div class="mix-item" data-mix="4">
+                <div class="mix-pct" style="background:#64748b;">5%</div>
+                <div><h4>2D Visual Grounding &amp; PointQA</h4><p>BBox, Point, Trace, and PointQA samples calibrating pixel-accurate visual referring and spatial disambiguation.</p></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section citation-section" id="citation">
-      <div class="container is-max-desktop">
-        <p class="section-kicker">Resources</p>
-        <h2 class="title is-2">Read, use, and cite OpenETA.</h2>
-        <div class="buttons resource-buttons">
-          <a class="button is-cta is-rounded" href="https://huggingface.co/collections/OpenMOSS-Team/openeta" target="_blank" rel="noopener">HuggingFace Collection (Main &amp; DFlash2)</a>
-          <a class="button is-link is-rounded" href="https://github.com/OpenMOSS/OpenETA" target="_blank" rel="noopener">GitHub Repository</a>
-          <a class="button is-light is-rounded" href="static/pdfs/openeta-technical-report.pdf">Download v1 Report</a>
-          <a class="button is-light is-rounded" href="static/examples/openeta-lite-example.html">OpenETA Working Trace</a>
+    <!-- ==================== 05. GENERAL INTELLIGENCE AUDIT (#general-appendix) ==================== -->
+    <section class="band" id="general-appendix">
+      <div class="wrap">
+        <div class="sec-kicker"><span class="num-badge">05</span> General Capability Preservation</div>
+        <h2 class="sec-title">Embodied Capability Without Destroying the Foundation Brain.</h2>
+        <p class="sec-lead">
+          Unlike conventional VLA fine-tuning that overwrites general language and reasoning ability, ETA0-preview-27B trains on structured JSON trajectories and Chain-of-Thought with <strong>zero coding or VQA replay data</strong>—preserving core software-engineering and competitive coding intelligence. Below is the complete, unedited 6-benchmark deterministic audit (SGLang 0.5.19, BF16, 262K context, seed 42, official graders, no LLM judge):
+        </p>
+
+        <div class="chart-card">
+          <div class="legend-row">
+            <span class="legend-item"><i class="legend-swatch" style="background:#cbd5e1"></i>Base Qwen3.8-27B</span>
+            <span class="legend-item"><i class="legend-swatch" style="background:var(--ours)"></i><strong style="color:var(--ours)">ETA0-preview-27B (Core Coding Preserved / Improved)</strong></span>
+            <span class="legend-item"><i class="legend-swatch" style="background:#60a5fa"></i>ETA0-preview-27B (Expected Shift Without VQA Replay)</span>
+          </div>
+
+          <div class="hbar-list" id="general-chart"></div>
+
+          <div class="table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>Benchmark</th>
+                  <th>Category</th>
+                  <th>Items</th>
+                  <th>Base Qwen3.8-27B</th>
+                  <th class="col-ours">ETA0-preview-27B</th>
+                  <th>Delta</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-ours">
+                  <td>SWE-bench Pro V2</td>
+                  <td style="text-align:left; font-weight:400;">Long-horizon multi-file SWE (Pass@1)</td>
+                  <td>642</td>
+                  <td>91.43% (587/642)</td>
+                  <td class="val-ours">90.81% (583/642)</td>
+                  <td><span class="badge-keep">-0.62% (Preserved)</span></td>
+                </tr>
+                <tr class="row-ours">
+                  <td>LiveCodeBench v6</td>
+                  <td style="text-align:left; font-weight:400;">Competitive programming (Pass@1)</td>
+                  <td>1,055</td>
+                  <td>78.96% (833/1,055)</td>
+                  <td class="val-ours">79.53% (839/1,055)</td>
+                  <td><span class="badge-gain">+0.57% (Improved)</span></td>
+                </tr>
+                <tr>
+                  <td>RealWorldQA</td>
+                  <td style="text-align:left;">Real-world spatial VQA</td>
+                  <td>765</td>
+                  <td>81.70% (625/765)</td>
+                  <td>74.64% (571/765)</td>
+                  <td>-7.06%</td>
+                </tr>
+                <tr>
+                  <td>ERQA</td>
+                  <td style="text-align:left;">Embodied multi-image reasoning</td>
+                  <td>400</td>
+                  <td>63.25% (253/400)</td>
+                  <td>53.75% (215/400)</td>
+                  <td>-9.50%</td>
+                </tr>
+                <tr>
+                  <td>SWE-bench Multimodal</td>
+                  <td style="text-align:left;">Image-grounded JS repo repair</td>
+                  <td>99</td>
+                  <td>24.24% (24/99)</td>
+                  <td>18.18% (18/99)</td>
+                  <td>-6.06%</td>
+                </tr>
+                <tr>
+                  <td>DeepSWE 1.1</td>
+                  <td style="text-align:left;">Multi-language long-horizon SWE</td>
+                  <td>113</td>
+                  <td>40.71% (46/113)</td>
+                  <td>22.12% (25/113)</td>
+                  <td>-18.59%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-note">
+            <strong>Transparency Note:</strong> Expected shifts on fine-grained VQA and multimodal SWE stem from training this preview checkpoint purely on embodied trajectories without general VQA/multimodal replay. Systematic attribution and mixed-replay schedules will be detailed in our forthcoming technical report.
+          </div>
         </div>
-        <div class="has-text-centered" style="margin-top: 2rem;">
-          <figure class="image" style="width: 200px; margin: 0 auto;">
-            <img src="https://raw.githubusercontent.com/SII-ZhangYiFei/group-qr/main/group.png" alt="OpenETA WeChat community group QR code">
-          </figure>
-          <p class="microcopy" style="margin-top: 0.75rem;">Join the OpenETA WeChat community（微信技术交流群）.</p>
+      </div>
+    </section>
+
+    <!-- ==================== 06. DEPLOYMENT & OPEN-SOURCE ASSETS ==================== -->
+    <section class="band soft" id="deployment">
+      <div class="wrap">
+        <div class="sec-kicker"><span class="num-badge">06</span> Deployment &amp; Open-Source Release</div>
+        <h2 class="sec-title">Accessible Two-Tier Deployment &amp; Full Open-Source Stack.</h2>
+        <div class="card-grid-2">
+          <div class="info-card">
+            <span class="demo-badge moss">Standard Benchmark Serving</span>
+            <h3>vLLM 2×H200 (TP2) + DFlash2 Full-Precision</h3>
+            <p>All 1,640-task paired simulation benchmarks and real-robot evaluations run on full-precision <strong>BF16 2×H200 (TP2)</strong> with DFlash2, averaging <strong>206.14 tokens/s per TP2</strong> (median 177.80 tps) under live multi-turn simulation load with full 262K context retention.</p>
+          </div>
+          <div class="info-card">
+            <span class="demo-badge ours">Lightweight Consumer Local Option</span>
+            <h3>Single RTX 5090 + DFlash2 (~220 tps)</h3>
+            <p>To lower lab and developer reproduction barriers, OpenETA Harness natively supports running a <strong>DFlash2 speculative decoding configuration on a single consumer RTX 5090 (~220 tps)</strong>—noting an expected moderate accuracy tradeoff compared to 2×H200 TP2 serving.</p>
+          </div>
         </div>
-        <div class="bibtex-wrap">
-          <button class="copy-button" data-copy-target="bibtex" aria-label="Copy BibTeX">Copy BibTeX</button>
+      </div>
+    </section>
+
+    <!-- ==================== 07. CITATION & COMMUNITY ==================== -->
+    <section class="band" id="citation">
+      <div class="wrap narrow">
+        <div class="sec-kicker"><span class="num-badge">07</span> Open-Source &amp; Citation</div>
+        <h2 class="sec-title">Use, Reproduce, and Build With OpenETA.</h2>
+        <div class="pill-bar" style="justify-content:flex-start; margin-top:16px;">
+          <a class="pill-btn crimson" href="https://huggingface.co/collections/OpenMOSS-Team/openeta" target="_blank" rel="noopener">
+            <i class="fas fa-cubes"></i> HuggingFace Collection (Main &amp; DFlash2)
+          </a>
+          <a class="pill-btn primary" href="https://github.com/OpenMOSS/OpenETA" target="_blank" rel="noopener">
+            <i class="fab fa-github"></i> GitHub Repository
+          </a>
+          <a class="pill-btn" href="v1.html">
+            <i class="fas fa-layer-group"></i> OpenETA v1 Archive Page ↗
+          </a>
+          <a class="pill-btn" href="static/pdfs/openeta-technical-report.pdf">
+            <i class="fas fa-file-pdf"></i> OpenETA v1 Report (PDF)
+          </a>
+        </div>
+
+        <div class="bibtex-box">
+          <button class="copy-btn" data-copy-target="bibtex">Copy BibTeX</button>
           <pre id="bibtex"><code>@misc{chen2026etanewagenticparadigm,
-      title={ETA: A New Agentic Paradigm for Embodied Tasks}, 
-      author={Yitong Chen and Zezheng Huai and Sixian Li and Yubang Wang and Haozhe Zhang and Yifei Zhang and Hechang Chen and Jingjing Gong and Yu-Gang Jiang and Xipeng Qiu},
-      year={2026},
-      eprint={2608.03924},
-      archivePrefix={arXiv},
-      primaryClass={cs.RO},
-      url={https://arxiv.org/abs/2608.03924}, 
-}
-  </code></pre>
+  title         = {ETA: A New Agentic Paradigm for Embodied Tasks},
+  author        = {Yitong Chen and Zezheng Huai and Sixian Li and Yubang Wang and Haozhe Zhang and Yifei Zhang and Hechang Chen and Jingjing Gong and Yu-Gang Jiang and Xipeng Qiu},
+  year          = {2026},
+  eprint        = {2608.03924},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2608.03924}
+}</code></pre>
         </div>
-        <p class="microcopy citation-note">The author list is provisional and will be updated with the frozen release metadata.</p>
+
+        <div class="qr-block">
+          <img src="https://raw.githubusercontent.com/SII-ZhangYiFei/group-qr/main/group.png" alt="OpenETA WeChat community QR code">
+          <p style="margin-top:8px; font-size:13.5px; color:var(--mute);">Join the OpenETA WeChat Technical Community（微信技术交流群）</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer openeta-footer">
-    <div class="content has-text-centered">
-      <p><strong>OpenETA</strong> · Open-source embodied task agents · Shanghai Innovation Institute (OpenMOSS).</p>
-      <p class="template-credit">Page design adapted from the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>, licensed under CC BY-SA 4.0.</p>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>OpenETA</strong> · Open-Weight Embodied Agentic Models · Shanghai Innovation Institute (OpenMOSS)</p>
+      <p style="margin-top:4px;">Phase 1 Framework Archive: <a href="v1.html">OpenETA v1 (Aug 2026)</a> · Code: <a href="https://github.com/OpenMOSS/OpenETA" target="_blank" rel="noopener">GitHub</a> · Models: <a href="https://huggingface.co/collections/OpenMOSS-Team/openeta" target="_blank" rel="noopener">HuggingFace</a></p>
     </div>
   </footer>
 </body>

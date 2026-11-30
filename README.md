@@ -4,10 +4,11 @@
   <img src="docs/assets/openeta-header-eta-clear.png" alt="OpenETA — Embodied Task Agent" width="100%">
 </p>
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [📄 Paper](https://arxiv.org/abs/2608.03924) ·
 [🌐 Project Page](https://openmoss.ai/OpenETA/) ·
+[🤗 Models (HuggingFace)](https://huggingface.co/collections/OpenMOSS-Team/openeta) ·
 [💻 GitHub](https://github.com/OpenMOSS/OpenETA)
 
 > **A new agentic paradigm for moving intelligence from the digital world into the physical world.**
@@ -25,12 +26,27 @@ the world's causal chain so that perception, action, verification, and learning 
 process. Intelligence moves beyond processing digital information and begins to understand and
 change reality.
 
-[Architecture](docs/architecture.md) ·
-[Action Pipeline](docs/agent-action-pipeline.md) ·
-[Parallel Evaluation](docs/parallel-simulator-evaluation.md) ·
-[Real-robot Deployment](real/README.md)
+Building on this paradigm, the current `main` branch ships **ETA0 System** — the lightweight
+request-level workbench and inference runtime built around our open-weights **ETA0-27B** embodied
+model. ETA0-27B receives a complete user goal and autonomously observes, plans, queries native
+environment progress (`check_task_completion`), and executes continuous actions within an attempt.
+An optional upper multimodal model operates strictly at attempt boundaries to clarify genuine
+ambiguity, ground instructions, select a verified demonstration or read-only skill card, and revise
+handoffs after budget exhaustion. The previous Stage 2 multi-tool harness is preserved on the
+[`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) branch.
+
+[27B Serving Guide (vLLM / DFlash2)](docs/serving.md) · [Request Harness & Paired Evaluation](docs/request-harness.md) · [Progress Query Ablation](docs/progress-query-ablation.md) · [Legacy Supervision Strategy](docs/executor-led.md) · [Base Harness Guide](README.base.md)
 
 ## What's New
+
+- **2026-11-30** — **ETA0-27B & ETA0 System (New `main`):** We open-source **ETA0-27B** and its
+  companion **DFlash2** speculative decoding draft weights (supporting fast local single-GPU
+  **RTX 5090** deployment) alongside the streamlined request-boundary workbench: portable
+  `deploy/serve_vllm.py` (standard vLLM & DFlash2), adaptive context compaction, an interactive
+  browser **GUI Gate** with live dual-camera monitoring and safe stop, declarative task profiles
+  with SHA-256 read-only skill cards, and hardware-agnostic one-prompt deployment for coding agents.
+  The previous Stage 2 multi-tool harness is archived on
+  [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2).
 
 - **2026-10-16** — **RoboDojo + human-assisted harness RSI:** The
   [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) branch
@@ -41,284 +57,145 @@ change reality.
   These are cross-version, human-assisted results; unfinished/unfilled attempts
   count as no success in this provisional curve, not final fixed-version pass@k.
   [Setup](https://github.com/OpenMOSS/OpenETA/blob/robodojo-v112/docs/robodojo-v112.md)
-  · [Protocol and per-task results](docs/robodojo-rsi-results.md)
+  · [Protocol and per-task results](https://github.com/OpenMOSS/OpenETA/blob/harness-stage2/docs/robodojo-rsi-results.md)
 
   ![RoboDojo interim RSI cumulative success coverage](docs/assets/robodojo-rsi-progress-20261016.png)
 
-- **2026-09-06** — **Stage 2 Agent Harness:** We publish the Stage 2 closed-loop
-  embodiment harness, adding 35 verified tool contracts, bounded
-  multimodal context with durable rollouts, a universal evaluation entry point,
-  reachability- and collision-aware motion, and a Human VLM operator console. 
-  We have canceled state machine in host, which once led to limited exploration and intelligence of agents.
-- **2026-08-03** — **OpenETA for Codex:** We released the
-  [`openeta-light`](https://github.com/OpenMOSS/OpenETA/tree/openeta-light)
-  branch, which connects the Codex TUI to LIBERO through six typed tools and a
-  versioned Operator context. With `gpt-5.6-sol` at medium reasoning effort,
-  Codex + OpenETA reaches **70.8% Pass@1** and **90.0% Pass@5** across
-  all 130 LIBERO tasks.
-- **2026-07-27** — **Real-Robot Deployment:** We released the
+- **2026-09-06** — **Stage 2 Agent Harness:** Published the Stage 2 closed-loop embodiment harness
+  (now archived on [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2)),
+  adding 35 verified tool contracts, bounded multimodal context with durable rollouts, a universal
+  evaluation entry point, reachability- and collision-aware motion, and a Human VLM operator
+  console.
+
+- **2026-08-03** — **OpenETA for Codex:** Released the
+  [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) branch,
+  connecting the Codex TUI to LIBERO through six typed tools and a versioned Operator context. With
+  `gpt-5.6-sol` at medium reasoning effort, Codex + OpenETA reaches **70.8% Pass@1** and
+  **90.0% Pass@5** across all 130 LIBERO tasks.
+
+- **2026-07-27** — **Real-Robot Deployment:** Released the
   [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment)
   branch with the real-robot deployment stack, hardware interfaces, and physical-agent tooling.
+
 - **2026-07-25** — **Physical Hello World:** OpenETA's first public release, extending the agentic
   loop from the digital domain into the physical world.
 
-## Core Features
+## Model Weights & Inference Serving ([HuggingFace Collection](https://huggingface.co/collections/OpenMOSS-Team/openeta))
 
-| Capability | OpenETA system boundary |
-| --- | --- |
-| Causal closed loop | Every world-changing action creates a fresh-observation obligation before reasoning, recovery, or completion can continue. |
-| Replaceable Planner | Different LLMs and VLMs connect through an OpenAI-compatible interface with primary and fallback endpoints. |
-| Composable physical capabilities | Perception, grasping, placement, motion, and future native policies compose through stable Tool and MCP interfaces. |
-| Tool / Skill separation | Tools are host-owned atomic capabilities; Skills are readable and reviewable experience, never hidden execution. |
-| Host-owned supervision | Schemas, provenance, safety gates, approval modes, and reviewers remain outside the Agent's authority. |
-| Auditable Memory and Rollouts | Session working memory and immutable evidence are stored separately so success, failure, and uncertainty can be replayed. |
-| Unified sim-to-real boundary | Simulators and robots share observation, action, result, and MCP lifecycle contracts. |
-| Verifiable experience evolution | Experience begins as a session-local candidate and advances only after review, canary, and holdout validation. |
+| Weights | Purpose | HuggingFace Repository |
+|---|---|---|
+| **ETA0-preview-27B** | Main embodied executor (BF16, Qwen3.8-27B derivative, supports standard vLLM and DFlash2) | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
+| **ETA0-preview-27B-DFlash2** | Companion DFlash2 speculative decoding draft weights (~1.92B BF16, **fast single-GPU RTX 5090 local deployment**) | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
 
-The core loop is:
-
-```text
-observe -> reason -> act -> verify world change -> observe again -> adapt
-```
-
-## Architecture
-
-<p align="center">
-  <img src="docs/assets/openeta-framework-black.png" alt="OpenETA framework: agentic intelligence crossing the host interface into simulators and robots, with world feedback closing the causal loop" width="100%">
-</p>
-
-Three boundaries constrain the system:
-
-- **Cognition / execution boundary**: the Agent proposes intent, the Host decides whether to execute
-  it, and the Simulator or Robot retains authority over environment truth.
-- **Action boundary**: read-only capabilities may run in parallel, while world-mutating AtomActions
-  execute one at a time and must satisfy the fresh-observation obligation before the next action.
-- **Evidence boundary**: Tool completion, world-state change, and task success are distinct claims.
-  Only trusted environment receipts, rewards, termination signals, or checkers can establish task
-  completion.
-
-## Feature Matrix
-
-<table>
-  <thead>
-    <tr>
-      <th>Agentic Planner</th>
-      <th>Tools</th>
-      <th>Simulator</th>
-      <th>Real World</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td valign="top">
-        <ul>
-          <li>OpenAI-compatible LLM / VLM ✅</li>
-          <li>Custom Planner ✅</li>
-          <li>Primary / fallback endpoint ✅</li>
-        </ul>
-      </td>
-      <td valign="top">
-        <ul>
-          <li><strong>Semantic Tools</strong>
-            <ul>
-              <li><strong>Perception</strong>
-                <ul>
-                  <li>SAM 3 ✅</li>
-                  <li>UniDepth V2 ✅</li>
-                  <li>MolmoPoint-8B ✅</li>
-                </ul>
-              </li>
-              <li><strong>Grasp &amp; Placement</strong>
-                <ul>
-                  <li>AnyGrasp ✅</li>
-                  <li>GraspGenX ✅</li>
-                  <li>AnyPlace ✅</li>
-                  <li>Contact-GraspNet</li>
-                </ul>
-              </li>
-            </ul>
-          </li>
-          <li><strong>Control Tools</strong>
-            <ul>
-              <li><strong>Policy Adapters</strong>
-                <ul>
-                  <li>OpenVLA</li>
-                  <li>OpenVLA-OFT</li>
-                  <li>openpi</li>
-                  <li>GR00T N1.6 / N1.7</li>
-                </ul>
-              </li>
-              <li><strong>Controllers &amp; Safety</strong>
-                <ul>
-                  <li>robosuite <code>OSC_POSE</code> ✅</li>
-                  <li>cuRobo ✅</li>
-                </ul>
-              </li>
-            </ul>
-          </li>
-        </ul>
-      </td>
-      <td valign="top">
-        <ul>
-          <li><strong>Manipulation Environments</strong>
-            <ul>
-              <li>MetaWorld / Sawyer ✅</li>
-              <li>ManiSkill / multiple robots ✅</li>
-              <li>LIBERO / Franka Panda ✅</li>
-              <li>RoboCasa365 / PandaOmron ✅</li>
-              <li>BEHAVIOR-1K / R1Pro ✅</li>
-              <li>Genesis / Franka ✅</li>
-            </ul>
-          </li>
-        </ul>
-      </td>
-      <td valign="top">
-        <ul>
-          <li><strong>Observation</strong>
-            <ul>
-              <li>RealSense D400 / L515 ✅</li>
-              <li>Webcam / RTSP ✅</li>
-              <li>UR5e state ✅</li>
-            </ul>
-          </li>
-          <li><strong>Motion</strong>
-            <ul>
-              <li>UR5e ✅</li>
-              <li>Franka</li>
-            </ul>
-          </li>
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-✅ Adapted. Unmarked items are not yet adapted. Simulator backends use isolated venvs; see
-[Simulation Layer](sim/README.md) for installation, environment counts, and action spaces.
-
-## Quick Start
-
-### Install and Run
-
-Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/).
+This repository ships a portable, cluster-agnostic launcher [deploy/serve_vllm.py](deploy/serve_vllm.py) that detects local NVIDIA GPUs and VRAM, selects tensor parallelism and context length automatically, verifies multimodal inference with a 512×512 visual canary, and writes a private `client.json`:
 
 ```bash
-uv sync --extra dev
-uv run openeta
+# Option 1: Standard vLLM (auto TP and context length based on detected GPUs)
+python3 deploy/serve_vllm.py --model OpenMOSS-Team/ETA0-preview-27B
+
+# Option 2: vLLM + DFlash2 speculative decoding (e.g. fast local single-GPU RTX 5090)
+python3 deploy/serve_vllm.py \
+  --model OpenMOSS-Team/ETA0-preview-27B \
+  --draft OpenMOSS-Team/ETA0-preview-27B-DFlash2
 ```
 
-Use `/provider` in the TUI to configure an OpenAI-compatible Planner, then enter a task directly.
-Common commands include `/tools`, `/memory`, `/approvement`, `/run`, `/sessions`, and `/resume`.
+See the [27B Serving Guide](docs/serving.md) for single-RTX-5090 / multi-GPU profiles, quantization options, `--dry-run` inspection, and remote access.
 
-For a bounded single-task run:
+## One-Prompt Deployment for Coding Agents
+
+Send this prompt directly to any coding agent with terminal access (Claude Code, Codex, Cursor, Antigravity, etc.):
+
+> Clone `OpenMOSS/OpenETA` and follow the README to deploy and verify ETA0 System on my machine: first inspect my OS, GPU/VRAM, Python, and rendering environment without assuming any specific hardware or serving stack; then based on my actual 27B setup (reusing an existing OpenAI-compatible endpoint, launching 27B locally or remotely with `deploy/serve_vllm.py` using standard vLLM or DFlash2, or verifying with the offline interactive demo if no 27B server is ready yet), ask me only for the missing required configuration, complete setup, run one end-to-end request (preferring `--gate` browser handoff review when available), and report back the detected environment, deployment path, enabled features, native benchmark goal, success flag, and receipt path.
+
+### Coding Agent Deployment Decision Matrix (Hardware-Agnostic)
+
+After inspecting the host (`uname`, `nvidia-smi` / Apple Silicon, Python / `uv`, network access, and existing endpoints), choose the matching path:
+
+| Scenario | Host & Prerequisites | Recommended Path |
+|---|---|---|
+| **A. Existing reachable 27B service** | Any Linux / macOS machine with access to a local, LAN, or cloud 27B endpoint | Point `ETA0_EXECUTOR_CLIENT` to a private `client.json` and run `python3 deploy/first_run.py --gate 8765` |
+| **B. Deploy 27B on your own GPU(s) (vLLM / DFlash2)** | Single RTX 5090, single 80 GB GPU, or multi-GPU NVIDIA workstation/server | Launch [deploy/serve_vllm.py](deploy/serve_vllm.py) (see [Serving Guide](docs/serving.md)) to auto-configure GPU settings and emit `client.json`; the runner adapts to the served context length (falling back to local token estimation if `/tokenize` is absent; add `--strict-serving-profile` to enforce pinned `262144`), then follow Path A |
+| **C. No 27B server yet / laptop preview** | macOS / Linux / CPU-only machine, or verifying install & GUI flow first | Run the offline interactive workflow below: `examples/request_demo.py --gate 8765` |
+
+### First Real LIBERO Request
+
+Requires a reachable 27B OpenAI Chat Completions endpoint (exact token accounting via vLLM `/tokenize` when available, automatic conservative local estimation otherwise), Git, and `uv`. Offscreen rendering depends on platform:
+- **Headless Linux**: defaults to Mesa offscreen rendering (`MUJOCO_GL=osmesa`; on Ubuntu install `libosmesa6` and `libgl1`), or set `MUJOCO_GL=egl` on GPU hosts.
+- **macOS**: uses native OpenGL; Mesa is not required.
+
+Run from the repository root (browse the built-in 40 LIBERO tasks with `--list-tasks` or preview the resolved command with `--dry-run`; see [examples/client.example.json](examples/client.example.json) and [examples/upper.example.json](examples/upper.example.json) for config schemas, and protect private files with `chmod 600`):
 
 ```bash
-uv run openeta --once "inspect the current scene" --max-turns 8
+# Browse built-in tasks or preview a declarative run profile
+python3 deploy/first_run.py --list-tasks --suite libero_goal
+python3 deploy/first_run.py --profile configs/profiles/libero_goal_drawer.json --dry-run
+
+# Run a real LIBERO request
+export ETA0_EXECUTOR_CLIENT=/path/to/private/client.json
+python3 deploy/first_run.py --profile configs/profiles/libero_object_default.json --gate 8765
 ```
 
-### Interfaces
+The launcher creates a cached Python 3.11 environment, caches simulation package installation by dependency fingerprint (subsequent runs start offline without reinstalling; pass `--reinstall` to refresh), and fetches the pinned LIBERO revision. First-time setup requires access to GitHub and Python package indexes (Linux automatically uses the PyTorch CPU index). Set `ETA0_SIM_PYTHON` and `ETA0_LIBERO_ROOT` to reuse existing installations, and `ETA0_CACHE` to customize the cache root. Defaults to `libero_object` task 0, initial state 5, writing to a fresh `outputs/first-request-*` directory.
 
-| Entry point | Purpose |
-| --- | --- |
-| `uv run openeta` | Interactive Agent TUI for provider setup, Tool inspection, execution, and session recovery |
-| `uv run openeta --once "..."` | Single-task execution with a bounded turn count |
-| `uv run openeta-batch --manifest ...` | Parallel evaluation with isolated episodes and human recovery |
-| `uv run openeta --command preflight/run/iterate/inspect ...` | Unattended experiments and experience iteration |
-| `uv run openeta-replay EPISODE_DIR --output replay.mp4` | Reconstruct a timeline and video from episode logs |
-| `uv run python -m sim.mcp_server` | Simulator MCP, REST API, and Web Dashboard |
-| `uv run openeta-robocasa-benchmark ...` | RoboCasa365 manifests, task suites, and benchmark utilities |
+| Private Configuration | Enabled Capabilities |
+|---|---|
+| `ETA0_EXECUTOR_CLIENT` | Autonomous 27B execution; JSON with `base_url`, `model`, `api_key`, optional `max_model_len`, `api_style` (`"vllm"` or `"openai"`) |
+| Add `ETA0_UPPER_CONFIG` (or `ETA0_UPPER_BASE_URL`/`MODEL`/`API_KEY`) | Visual upper-layer clarification & goal grounding; JSON may set `allowed_returned_models` |
+| Add `ETA0_DEMO_LIBRARY` | Retrieval of verified successful demonstrations; path to `library.json` |
+| Optional `--profile` / `--skills-dir` / `--skill` | Declarative task profiles & SHA-256 verified read-only Markdown skill cards (see [skills/](skills/), keeping strict Tool/Skill separation) |
 
-See `uv run openeta --help`, `uv run openeta-batch --help`, and each subcommand's `--help` for the
-complete CLI reference.
+**Visual GUI Gate**: Run `python3 deploy/first_run.py --gate 8765` and open the full session URL (including the `#<token>` fragment) printed in the terminal. On remote hosts, forward the port first via `ssh -N -L 8765:127.0.0.1:8765 <ssh-alias>`. The console provides a 5-stage pipeline stepper, aligned dual-camera viewports with click-to-zoom lightbox, scene telemetry, clarification thread, instruction diff badge with one-click restore, demo example toggle, **live execution camera updates with a safe stop button**, and copyable verification receipts. Omit `--gate` for direct headless execution.
 
-### Simulator and Dashboard
+## Local Offline Preview
 
-Install one simulator backend, then start the MCP service and live Dashboard:
+Requires Python 3.10+. The offline example pairs a scripted upper model with a two-step simulated robot (attempt 1 executes one step; attempt 2 continues from the resulting state). Inspect `RESULT.json` and `events.jsonl` in the output directory.
 
 ```bash
-bash scripts/setup_envs.sh libero
-uv run python -m sim.mcp_server
-# Open http://localhost:8765/
+uv venv --python 3.12
+uv pip install -e '.[dev]'
+.venv/bin/python examples/request_demo.py --output outputs/first-request
+# Optional: answer clarification and review handoff in the browser GUI
+.venv/bin/python examples/request_demo.py --gate 8765 --output outputs/gui-demo
+.venv/bin/python -m pytest -q
 ```
 
-### Evaluation
+## Repository Branches & Ecosystem
 
-Validate a parallel-evaluation manifest without connecting to a model or MCP service:
+| Branch / Repo | Scope |
+|---|---|
+| `main` (current) | **ETA0-27B & ETA0 System**: request-boundary workbench, vLLM/DFlash2 serving, GUI Gate, LIBERO evaluation, profiles & read-only skill cards |
+| [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) | Archived Stage 2 general multi-tool Agent Harness (35 MCP tool contracts, TUI, MetaWorld/ManiSkill/RoboCasa/BEHAVIOR/Genesis) |
+| [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) | RoboDojo Codex CLI harness and RSI experiment branch |
+| [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) | Lightweight Codex TUI integration for LIBERO |
+| [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment) | Real-robot deployment stack and hardware interfaces (UR5e / RealSense) |
+| [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | Sibling multi-embodiment & real Franka/DROID repository (`readback → preview → execute`, PiPER, Galaxea R1 Pro); shares the pluggable `harness.py` loop |
+
+## Advanced CLI & Multi-Mode Evaluation
+
+To invoke the LIBERO runner directly (e.g., 27B-only `base` mode or legacy `teacher` / `judge` advisory modes), pass any private `client.json` produced by [deploy/serve_vllm.py](deploy/serve_vllm.py) or your own OpenAI-compatible 27B endpoint:
 
 ```bash
-uv run openeta-batch \
-  --manifest examples/parallel_libero_eval.json \
-  --validate-only
+export ETA0_EXECUTOR_CLIENT=/path/to/private/client.json
+python3 deploy/run_libero.py --executor-client "$ETA0_EXECUTOR_CLIENT" \
+  --mode base --suite libero_10 --task 3 --initial-index 0 --output /tmp/eta0-bowl-base
 ```
 
-The repository includes LIBERO canary, train, holdout, and full-evaluation manifests. After
-connecting a Planner and the required MCP services, run isolated episodes in parallel:
+For upper multimodal models via environment variables, provide `ETA0_UPPER_BASE_URL` (ending in `/v1`), `ETA0_UPPER_MODEL`, and `ETA0_UPPER_API_KEY` (or pass `--boyue-config /path/to/upper.json` matching [examples/upper.example.json](examples/upper.example.json)). Transient upper-API failures (timeouts, disconnects, HTTP 408/429/5xx) retry up to 4 times on the exact same frames while the robot remains stationary:
 
 ```bash
-uv run openeta-batch \
-  --manifest examples/parallel_libero_eval.json \
-  --concurrency 10 \
-  --approvement reviewed_autonomy \
-  --output outputs/parallel-libero.json
+python3 deploy/run_libero.py --executor-client "$ETA0_EXECUTOR_CLIENT" \
+  --mode teacher --suite libero_10 --task 3 --initial-index 0 --output /tmp/eta0-bowl-teacher
 ```
 
-Unattended experiments follow four stages: `preflight -> run -> iterate -> inspect`.
-
-```bash
-uv run openeta --command preflight \
-  --manifest examples/parallel_libero_eval.json
-
-uv run openeta --command iterate \
-  --train-manifest examples/parallel_libero_six_train.json \
-  --validation-manifest examples/parallel_libero_six_holdout.json \
-  --experiment-id libero-skill-v1 \
-  --rounds 3 \
-  --approvement reviewed_autonomy \
-  --on-need-human fail
-
-uv run openeta --command inspect \
-  --experiment-id libero-skill-v1
-```
-
-Process completion does not imply task success. Final outcomes are established by trusted
-environment receipts, rewards, checkers, and retained rollout evidence.
-
-## Roadmap
-
-
-
-## Documentation
-
-| Document | Scope |
-| --- | --- |
-| [Architecture](docs/architecture.md) | Boundaries across the Agent, Adapter, Simulator, and MCP layers |
-| [Agent command pipeline](docs/agent-action-pipeline.md) | Command schemas, Tool contracts, AtomActions, and safety gates |
-| [Simulation layer](sim/README.md) | Installation, environment registry, MCP, REST, and Dashboard |
-| [Parallel simulator evaluation](docs/parallel-simulator-evaluation.md) | Concurrency, budgets, human recovery, and experience promotion |
-| [Rollout data contract](docs/rollout-data-contract.md) | Session data layers and immutable evidence |
-| [Code policy runtime](docs/code-policy-runtime.md) | Bounded code backends and sandbox boundaries |
-| [Calibration lifecycle](docs/calibration-lifecycle.md) | Calibration proposal, review, and publication |
-| [Real-robot deployment](real/README.md) | Cameras, robot arms, real-environment MCP, and safety boundaries |
-
-## Contributing
-
-OpenETA remains under active research and development. New Planners, Tools, simulators, robots, and
-Skills should preserve the existing observation, command, and result contracts and include tests for
-side effects, failure semantics, and resource cleanup. Changes to schemas, Tool contracts, task
-success semantics, or safety gates must update the corresponding design documents.
-
-```bash
-uv sync --extra dev
-uv run pytest
-```
+Use `--planner`, `--supervisor`, `--teacher` (and `--no-*`) to compose legacy advisory roles, `--instruction` to override wording, and `--recover-length` to attempt one direct generation after truncated thinking. See [docs/executor-led.md](docs/executor-led.md), [docs/libero40.md](docs/libero40.md), and [docs/attempt-design-2026-11-24.md](docs/attempt-design-2026-11-24.md) for architecture details and paired 40-task evaluation. Other benchmarks can integrate directly via `harness.run(benchmark, policy, ...)`.
 
 ## Acknowledgements
 
 OpenETA's initial simulator integrations were migrated and adapted from
-[RLinf](https://github.com/RLinf/RLinf). The project builds on the open-source robotics ecosystems
-around LIBERO, MetaWorld, ManiSkill, RoboCasa, BEHAVIOR, MuJoCo, SAPIEN, and OmniGibson. Its
-perception and manipulation capabilities benefit from SAM 3, UniDepth, AnyGrasp, AnyPlace,
-Contact-GraspNet, GraspGenX, and Molmo.
+[RLinf](https://github.com/RLinf/RLinf). The project builds on the open-source robotics and
+inference ecosystems around LIBERO, MuJoCo, robosuite, MetaWorld, ManiSkill, RoboCasa, BEHAVIOR,
+vLLM, DFlash2, and OpenETA-Benchmark, as well as upstream perception and manipulation tools such as
+SAM 3, UniDepth, AnyGrasp, AnyPlace, Contact-GraspNet, GraspGenX, and Molmo.
 
 ## Community
 
@@ -344,7 +221,5 @@ If you find OpenETA useful in your research, please cite:
 }
 ```
 
-OpenETA is licensed
-under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Third-party components
-and migrated code remain subject to their respective upstream licenses and retained source-file
-notices.
+OpenETA is licensed under the [Apache License 2.0](LICENSE). Third-party components and migrated
+code remain subject to their respective upstream licenses and retained source-file notices.

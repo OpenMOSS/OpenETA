@@ -1,61 +1,39 @@
-[project]
-name = "openeta"
-version = "0.1.0"
-description = "OpenETA embodied agent runtime and simulator integration."
-requires-python = ">=3.10"
-dependencies = [
-  "gymnasium>=1.0",
-  "imageio[ffmpeg]>=2.34",
-  "mcp>=1.0,<2",
-  "numpy>=1.26",
-  "Pillow>=10",
-  "prompt_toolkit>=3.0",
-  "tiktoken>=0.7",
-]
-
-[project.scripts]
-openeta = "agent.cli.openeta_cli:main"
-openeta-robocasa-benchmark = "scripts.robocasa_benchmark:main"
-openeta-batch = "agent.cli.batch_eval:main"
-openeta-eval = "agent.cli.eval:main"
-openeta-subagent-eval = "agent.cli.subagent_eval:main"
-openeta-visual-state-eval = "agent.cli.visual_state_eval:main"
-openeta-visual-history-eval = "agent.cli.visual_history_eval:main"
-openeta-visual-history-rollout-extract = "agent.cli.visual_history_rollout_extract:main"
-openeta-replay = "logger.replay:main"
-
-[project.optional-dependencies]
-dev = [
-  "pytest>=8",
-]
-# Real-robot deployment hardware SDKs. Imported lazily by real/ drivers so the
-# base agent runtime and unit tests do not require these to be installed.
-real = [
-  "pyrealsense2==2.54.1.5216",  # pinned: L515 support dropped after 2.54.1 (L515 EOL),
-  "ur_rtde>=1.5",
-  "opencv-python>=4.8,<5",
-]
-
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools.packages.find]
-include = ["adapter*", "agent*", "logger*", "real*", "scripts*", "sim*", "tools*"]
+[project]
+name = "minimal-robot-harness"
+version = "0.1.0"
+description = "Minimal multimodal robot rollout loop and calibrated TCP overlay"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23.5", "Pillow>=10"]
+
+[project.scripts]
+eta0-run = "eta0_run:main"
+
+[project.optional-dependencies]
+libero = ["openeta-bench @ git+https://github.com/OpenETA7/OpenETA-Benchmark.git@c39883cd94c3b413c19e048ab82317fc6e024fa1"]
+simulation = ["mujoco==2.3.7", "robosuite==1.4.1", "numpy==1.23.5", "scipy==1.10.1",
+    "numba==0.57.1", "opencv-python==4.8.1.78", "bddl==1.0.1", "gym==0.25.2",
+    "torch==2.6.0", "imageio[ffmpeg]", "easydict", "pyyaml", "h5py", "cloudpickle", "future", "matplotlib>=3.6,<3.9"]
+dev = ["pytest>=8", "ruff>=0.9"]
 
 [tool.setuptools.package-data]
-"agent.skills" = ["*.md"]
-"agent.prompts" = ["*.md"]
-"real" = ["*.md"]
-"tools" = ["*.html"]
+eta0_sim = ["actions.txt", "libero_catalog.json"]
+eta0_gate = ["*.html", "*.css", "*.js"]
 
-[tool.ruff]
-line-length = 100
-target-version = "py310"
+[tool.setuptools]
+packages = ["eta0_sim", "eta0_gate"]
+py-modules = ["harness", "tcp_overlay", "tcp_overlay_adapter", "visual_query", "rollout_context", "hierarchy", "executor_led", "libero_semantics", "request_harness", "preparation_relay", "skill_cards", "eta0_run", "rollout_libero_minimal"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = [
-  "agent/codex",
-  "third_party",
-]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

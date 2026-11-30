@@ -1,2 +1,0 @@
-"""OpenETA agent runtime package."""
-

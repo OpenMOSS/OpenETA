@@ -4,10 +4,11 @@
   <img src="docs/assets/openeta-header-eta-clear.png" alt="OpenETA — 具身任务智能体" width="100%">
 </p>
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · **简体中文** · [日本語](README.ja.md)
 
 [📄 论文](https://arxiv.org/abs/2608.03924) ·
 [🌐 项目主页](https://openmoss.ai/OpenETA/) ·
+[🤗 模型权重 (HuggingFace)](https://huggingface.co/collections/OpenMOSS-Team/openeta) ·
 [💻 GitHub](https://github.com/OpenMOSS/OpenETA)
 
 > **一种将智能从数字世界迁移到物理世界的全新智能体范式。**
@@ -16,12 +17,13 @@
 
 OpenETA 将从数字智能体（Digital Agent）到物理智能体（Physical Agent）的转变探索为一种新范式。它不把具身智能简化为单一的观测到动作模型，而是将智能体置于世界的因果链中，使感知、行动、验证与学习成为一个连续过程。智能由此超越对数字信息的处理，开始理解并改变现实。
 
-[架构](docs/architecture.md) ·
-[动作流水线](docs/agent-action-pipeline.md) ·
-[并行评估](docs/parallel-simulator-evaluation.md) ·
-[真机部署](real/README.md)
+在这一范式下，当前 `main` 分支发布 **ETA0 System**——围绕开源 **ETA0-27B** 具身模型打造的轻量请求级工作台与推理运行时。27B 接收用户完整目标，在一轮内自主观察、规划、调用原生进度查询（`check_task_completion`）并执行连续动作；可选上层多模态模型仅在轮次边界介入，负责必要澄清、指令改写、轨迹示例或只读 Skill 卡片选择及失败轮后修订。原 Stage 2 通用多工具框架已完整归档至 [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) 分支。
+
+[27B 模型部署（vLLM / DFlash2）](docs/serving.md) · [请求级运行与双系统对照](docs/request-harness.md) · [进度查询配对消融](docs/progress-query-ablation.md) · [旧版轮内监督策略](docs/executor-led.md) · [基座使用说明](README.base.md)
 
 ## 最新动态
+
+- **2026-11-30** — **ETA0-27B 与 ETA0 System（新 `main`）：** 正式开源 **ETA0-27B** 主模型及配套 **DFlash2** 投机解码草稿权重（支持**单卡 RTX 5090 本地高速开箱部署**），同步发布轻量化请求级交接工作台：通用启动器 `deploy/serve_vllm.py`（支持标准 vLLM 与 DFlash2）、自适应长程上下文压缩、带实时双视角画面与安全停止按钮的浏览器 **GUI Gate**、声明式任务 Profile 与 SHA-256 只读 Skill 卡片，以及不预设硬件的一句话 Coding Agent 部署方案。原 Stage 2 多工具框架已归档至 [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) 分支。
 
 - **2026-10-16** — **RoboDojo 测试与人类参与的 Harness RSI：** 发布
   [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) 分支，
@@ -31,264 +33,138 @@ OpenETA 将从数字智能体（Digital Agent）到物理智能体（Physical Ag
   这是人类参与、跨版本修订的累计结果；未完成及尚未补齐的尝试暂按未成功计入，
   不代表最终 RSI Pass@n 成功率或固定版本独立采样 pass@k。
   [使用指南](https://github.com/OpenMOSS/OpenETA/blob/robodojo-v112/docs/robodojo-v112.md)
-  · [统计口径与逐项结果](docs/robodojo-rsi-results.md)
+  · [统计口径与逐项结果](https://github.com/OpenMOSS/OpenETA/blob/harness-stage2/docs/robodojo-rsi-results.md)
 
   ![RoboDojo 阶段性 RSI 累计成功覆盖率](docs/assets/robodojo-rsi-progress-20261016.png)
 
-- **2026-09-06** — **Stage 2 Agent Harness：** 我们将 Stage 2 闭环具身智能体 Harness
-  合入 `main`，新增 35 个经过验证的工具契约、支持持久化 Rollout 的有界多模态上下文、
-  统一评测入口、具备可达性与碰撞感知的运动能力，以及 Human VLM 人工操作工作台。
-- **2026-08-03** — **OpenETA for Codex：** 我们发布了
-  [`openeta-light`](https://github.com/OpenMOSS/OpenETA/tree/openeta-light)
-  分支，通过六个类型化工具与版本化 Operator 上下文，将 Codex TUI 接入 LIBERO。使用
-  `gpt-5.6-sol`（medium reasoning effort），Codex + OpenETA 在全部 130 个 LIBERO 任务上
-  取得 **70.8% Pass@1** 和 **90.0% Pass@5**。
-- **2026-07-27** — **真机部署：** 我们发布了
+- **2026-09-06** — **Stage 2 Agent Harness：** 发布 Stage 2 闭环具身智能体 Harness（现归档于
+  [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) 分支），新增 35
+  个经过验证的工具契约、支持持久化 Rollout 的有界多模态上下文、统一评测入口、具备可达性与碰撞感知的运动能力，以及
+  Human VLM 人工操作工作台。
+
+- **2026-08-03** — **OpenETA for Codex：** 发布
+  [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) 分支，通过六个类型化工具与版本化
+  Operator 上下文将 Codex TUI 接入 LIBERO。使用 `gpt-5.6-sol`（medium reasoning effort），Codex + OpenETA
+  在全部 130 个 LIBERO 任务上取得 **70.8% Pass@1** 和 **90.0% Pass@5**。
+
+- **2026-07-27** — **真机部署：** 发布
   [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment)
   分支，其中包含真机部署栈、硬件接口和物理智能体工具。
+
 - **2026-07-25** — **物理世界 Hello World：** OpenETA 首次公开发布，将智能体循环从数字领域延伸至物理世界。
 
-## 核心特性
+## 模型权重与推理部署（[HuggingFace 合集](https://huggingface.co/collections/OpenMOSS-Team/openeta)）
 
-| 能力 | OpenETA 系统边界 |
-| --- | --- |
-| 因果闭环 | 每次改变世界的动作都会产生一次全新观测义务；在该义务完成前，不得继续推理、恢复或完成任务。 |
-| 可替换的 Planner | 不同的 LLM 和 VLM 通过兼容 OpenAI 的接口接入，并支持主端点和回退端点。 |
-| 可组合的物理能力 | 感知、抓取、放置、运动以及未来的原生策略通过稳定的 Tool 和 MCP 接口进行组合。 |
-| Tool / Skill 分离 | Tool 是由 Host 持有的原子能力；Skill 是可读、可审查的经验，绝不是隐藏执行。 |
-| Host 持有的监督权 | Schema、来源、安全门、审批模式和审查者均处于 Agent 的权限之外。 |
-| 可审计的 Memory 与 Rollout | Session 工作记忆与不可变证据分开存储，以便重放成功、失败和不确定性。 |
-| 统一的 sim-to-real 边界 | 模拟器和机器人共享观测、动作、结果及 MCP 生命周期契约。 |
-| 可验证的经验演进 | 经验最初是 session 局部的候选项，只有经过审查、金丝雀验证和留出集验证后才能晋级。 |
+| 权重 | 用途 | HuggingFace 仓库 |
+|---|---|---|
+| **ETA0-preview-27B** | 主执行模型（BF16，基于 Qwen3.8-27B 微调，支持标准 vLLM 与 DFlash2） | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
+| **ETA0-preview-27B-DFlash2** | 配套 DFlash2 投机解码草稿权重（~1.92B BF16，支持**单卡 RTX 5090 本地高速开箱部署**） | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
 
-核心循环为：
-
-```text
-observe -> reason -> act -> verify world change -> observe again -> adapt
-```
-
-## 架构
-
-<p align="center">
-  <img src="docs/assets/openeta-framework-black.png" alt="OpenETA 框架：智能体智能跨越 Host 接口进入模拟器和机器人，并由世界反馈闭合因果循环" width="100%">
-</p>
-
-系统受到三重边界约束：
-
-- **认知 / 执行边界**：Agent 提出意图，Host 决定是否执行，而 Simulator 或 Robot 保留对环境真实状态的决定权。
-- **动作边界**：只读能力可以并行运行，而会改变世界的 AtomAction 每次只能执行一个，并且必须先满足全新观测义务，才能执行下一个动作。
-- **证据边界**：Tool 完成、世界状态变化和任务成功是三个不同的主张。只有可信的环境回执、奖励、终止信号或检查器才能确认任务完成。
-
-## 功能矩阵
-
-<table>
-  <thead>
-    <tr>
-      <th>智能体 Planner</th>
-      <th>Tools</th>
-      <th>模拟器</th>
-      <th>真实世界</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td valign="top">
-        <ul>
-          <li>兼容 OpenAI 的 LLM / VLM ✅</li>
-          <li>自定义 Planner ✅</li>
-          <li>主 / 回退端点 ✅</li>
-        </ul>
-      </td>
-      <td valign="top">
-        <ul>
-          <li><strong>语义 Tools</strong>
-            <ul>
-              <li><strong>感知</strong>
-                <ul>
-                  <li>SAM 3 ✅</li>
-                  <li>UniDepth V2 ✅</li>
-                  <li>MolmoPoint-8B ✅</li>
-                </ul>
-              </li>
-              <li><strong>抓取与放置</strong>
-                <ul>
-                  <li>AnyGrasp ✅</li>
-                  <li>GraspGenX ✅</li>
-                  <li>AnyPlace ✅</li>
-                  <li>Contact-GraspNet</li>
-                </ul>
-              </li>
-            </ul>
-          </li>
-          <li><strong>控制 Tools</strong>
-            <ul>
-              <li><strong>策略适配器</strong>
-                <ul>
-                  <li>OpenVLA</li>
-                  <li>OpenVLA-OFT</li>
-                  <li>openpi</li>
-                  <li>GR00T N1.6 / N1.7</li>
-                </ul>
-              </li>
-              <li><strong>控制器与安全</strong>
-                <ul>
-                  <li>robosuite <code>OSC_POSE</code> ✅</li>
-                  <li>cuRobo ✅</li>
-                </ul>
-              </li>
-            </ul>
-          </li>
-        </ul>
-      </td>
-      <td valign="top">
-        <ul>
-          <li><strong>操作环境</strong>
-            <ul>
-              <li>MetaWorld / Sawyer ✅</li>
-              <li>ManiSkill / 多种机器人 ✅</li>
-              <li>LIBERO / Franka Panda ✅</li>
-              <li>RoboCasa365 / PandaOmron ✅</li>
-              <li>BEHAVIOR-1K / R1Pro ✅</li>
-              <li>Genesis / Franka ✅</li>
-            </ul>
-          </li>
-        </ul>
-      </td>
-      <td valign="top">
-        <ul>
-          <li><strong>观测</strong>
-            <ul>
-              <li>RealSense D400 / L515 ✅</li>
-              <li>Webcam / RTSP ✅</li>
-              <li>UR5e 状态 ✅</li>
-            </ul>
-          </li>
-          <li><strong>运动</strong>
-            <ul>
-              <li>UR5e ✅</li>
-              <li>Franka</li>
-            </ul>
-          </li>
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-✅ 已适配。未标记的项目尚未适配。模拟器后端使用隔离的 venv；安装方法、环境数量和动作空间请参阅[模拟层](sim/README.md)。
-
-## 快速开始
-
-### 安装与运行
-
-需要 Python 3.10+ 和 [uv](https://docs.astral.sh/uv/)。
+本仓库提供无内网路径硬编码的通用启动脚本 [deploy/serve_vllm.py](deploy/serve_vllm.py)，自动按本地 GPU 数量与显存配置 TP 和上下文长度、完成 512×512 视觉验收并生成 `client.json`：
 
 ```bash
-uv sync --extra dev
-uv run openeta
+# 方案 1：标准 vLLM（自动按卡数配置 TP 与上下文）
+python3 deploy/serve_vllm.py --model OpenMOSS-Team/ETA0-preview-27B
+
+# 方案 2：vLLM + DFlash2 投机解码（如单卡 RTX 5090 本地高速部署）
+python3 deploy/serve_vllm.py \
+  --model OpenMOSS-Team/ETA0-preview-27B \
+  --draft OpenMOSS-Team/ETA0-preview-27B-DFlash2
 ```
 
-在 TUI 中使用 `/provider` 配置兼容 OpenAI 的 Planner，然后直接输入任务。常用命令包括 `/tools`、`/memory`、`/approvement`、`/run`、`/sessions` 和 `/resume`。
+更多单卡 RTX 5090 / 多卡参数、量化选项、`--dry-run` 预览与跨机访问说明见[27B 模型部署指南](docs/serving.md)。
 
-如需运行有明确边界的单项任务：
+## 给 coding agent 的部署提示词
+
+把下面这句话直接发给任意有终端权限的 coding agent（如 Claude Code、Codex、Cursor、Antigravity 等）：
+
+> 请克隆 OpenMOSS/OpenETA 并按 README 帮我部署和跑通 ETA0 System：先检测我当前设备的系统、GPU/显存、Python 与渲染环境，不要假定我使用哪类设备或推理框架；再根据我实际的 27B 模型条件（复用已有 OpenAI 兼容服务、使用 deploy/serve_vllm.py 在本地或远程 GPU 上以标准 vLLM 或 DFlash2 启动 27B，或暂未部署 27B 时先用离线演示验证）只向我询问缺失的必要配置，完成安装后跑通一次完整请求（优先开启 `--gate` 浏览器交接界面），最后向我汇报检测到的环境、部署路径、实际启用的功能、环境验证目标、成功标记和回执路径。
+
+### Coding Agent 部署路径决策（不预设硬件）
+
+Agent 读取本节后，应先执行环境探测（OS、`nvidia-smi` / Apple Silicon、Python / `uv`、网络连通性及已有端点），再按用户实际情况选择对应路径：
+
+| 场景 | 适用设备与前提 | 推荐执行路径 |
+|---|---|---|
+| **A. 已有可访问的 27B 服务** | 任意 Linux / macOS 机器，能访问本机、局域网或云端 27B 端点 | 将端点写入私有 `client.json`，运行 `python3 deploy/first_run.py --gate 8765` |
+| **B. 在自有 GPU 上部署 27B（标准 vLLM / DFlash2）** | 单卡 RTX 5090、单卡 80 GB 或多卡 NVIDIA GPU 工作站/云主机 | 运行 [deploy/serve_vllm.py](deploy/serve_vllm.py)（见[部署指南](docs/serving.md)），自动探测 GPU 并输出 `client.json`；执行器自动适配上下文长度（无 `/tokenize` 时回退本地估算，科研复现可加 `--strict-serving-profile`），再按路径 A 运行 |
+| **C. 暂无 27B 服务 / 笔记本尝鲜** | macOS / Linux / 纯 CPU 环境，或先验证安装与 GUI 交互 | 运行下方「本地体验」中的离线工作流 `examples/request_demo.py --gate 8765` |
+
+### 首个真实 LIBERO 请求
+
+需要可访问的 27B OpenAI Chat Completions 服务（有 vLLM `/tokenize` 时精确计费压缩，无该接口时自动启用本地保守估算）、Git 和 `uv`。渲染依赖按平台区分：
+- **Linux 无头仿真机**：默认使用 Mesa 离屏渲染（`MUJOCO_GL=osmesa`，Ubuntu 需安装 `libosmesa6`、`libgl1`）；若有可用 GPU 也可显式设置 `MUJOCO_GL=egl`。
+- **macOS**：使用系统原生图形框架，无需安装 Mesa。
+
+从仓库根目录运行（可先用 `--list-tasks` 浏览 40 个内置 LIBERO 任务，或用 `--dry-run` 预览完整命令而不启动仿真；配置格式参考 [examples/client.example.json](examples/client.example.json) 与 [examples/upper.example.json](examples/upper.example.json)，私有文件建议 `chmod 600`）：
 
 ```bash
-uv run openeta --once "inspect the current scene" --max-turns 8
+# 查看任务列表或通过声明式 Profile 预览
+python3 deploy/first_run.py --list-tasks --suite libero_goal
+python3 deploy/first_run.py --profile configs/profiles/libero_goal_drawer.json --dry-run
+
+# 执行真实 LIBERO 请求
+export ETA0_EXECUTOR_CLIENT=/path/to/private/client.json
+python3 deploy/first_run.py --profile configs/profiles/libero_object_default.json --gate 8765
 ```
 
-### 接口
+启动器在用户缓存中创建 Python 3.11 环境、按依赖指纹缓存安装仿真依赖（后续运行无需重复联网，加 `--reinstall` 可强制刷新）并拉取固定版本的 LIBERO 资产。首次安装需要访问 GitHub 与 Python 包源（Linux 下自动使用 PyTorch CPU 源）。设置 `ETA0_SIM_PYTHON`、`ETA0_LIBERO_ROOT` 可复用已有的解释器和固定版本资产；缓存目录可用 `ETA0_CACHE` 指定。默认使用 LIBERO-Object 的第 0 个任务、初态 5，每次写入新的 `outputs/first-request-*`，任务未完成也会报告原因。
 
-| 入口 | 用途 |
-| --- | --- |
-| `uv run openeta` | 用于配置 provider、检查 Tool、执行任务和恢复 session 的交互式 Agent TUI |
-| `uv run openeta --once "..."` | 具有有限轮次的单项任务执行 |
-| `uv run openeta-batch --manifest ...` | 采用隔离 episode 和人工恢复的并行评估 |
-| `uv run openeta --command preflight/run/iterate/inspect ...` | 无人值守的实验与经验迭代 |
-| `uv run openeta-replay EPISODE_DIR --output replay.mp4` | 根据 episode 日志重建时间线和视频 |
-| `uv run python -m sim.mcp_server` | 模拟器 MCP、REST API 和 Web Dashboard |
-| `uv run openeta-robocasa-benchmark ...` | RoboCasa365 manifest、任务套件和基准测试实用工具 |
+| 私有配置 | 启用的功能 |
+|---|---|
+| `ETA0_EXECUTOR_CLIENT` | 27B 自主执行；JSON 含 `base_url`、`model`、`api_key`，可选 `max_model_len`、`api_style`（`"vllm"` 或 `"openai"`） |
+| 再提供 `ETA0_UPPER_CONFIG`（或 `ETA0_UPPER_BASE_URL`/`MODEL`/`API_KEY`） | 视觉上层澄清和改写；JSON 可指定 `allowed_returned_models` |
+| 再提供 `ETA0_DEMO_LIBRARY` | 从成功轨迹库选择示例；值为 `library.json` 路径 |
+| 可选 `--profile` / `--skills-dir` / `--skill` | 加载声明式任务配置与 SHA-256 校验的只读 Markdown Skill 操作卡（如 [skills/](skills/)，遵循 Tool/Skill 严格分离原则） |
 
-完整的 CLI 参考请参阅 `uv run openeta --help`、`uv run openeta-batch --help` 以及各子命令的 `--help`。
+**打开可视化 GUI Gate**：运行 `python3 deploy/first_run.py --gate 8765`，在浏览器打开终端打印的完整会话链接（含 `#` 后的会话令牌）。若在远程机器运行，先在本地电脑执行 `ssh -N -L 8765:127.0.0.1:8765 <远程机器 SSH 别名>`。界面提供 5 阶段流程进度条、等高双相机放大检视、场景遥测信息、多轮澄清对话、指令改写对比与一键恢复、轨迹示例开关、**运行期实时双相机画面与安全停止按钮**以及可一键复制的验收回执。省略 `--gate` 即可直接执行；带上层且无交互终端时，待答澄清会随回执返回。
 
-### 模拟器与 Dashboard
+## 本地体验
 
-安装一个模拟器后端，然后启动 MCP 服务和实时 Dashboard：
+需要 Python 3.10 或以上版本。下面的离线示例使用脚本模型与两步模拟机器人。第一轮只够执行一个动作，第二轮从上次位置续做。打开输出目录的 `RESULT.json` 和 `events.jsonl` 可查看澄清、轮次、终止原因与调用数。
 
 ```bash
-bash scripts/setup_envs.sh libero
-uv run python -m sim.mcp_server
-# Open http://localhost:8765/
+uv venv --python 3.12
+uv pip install -e '.[dev]'
+.venv/bin/python examples/request_demo.py --output outputs/first-request
+# 可选，在浏览器中回答脚本问题并审阅这次交接
+.venv/bin/python examples/request_demo.py --gate 8765 --output outputs/gui-demo
+.venv/bin/python -m pytest -q
 ```
 
-### 评估
+## 仓库分支与生态导航
 
-在不连接模型或 MCP 服务的情况下验证并行评估 manifest：
+| 分支 / 仓库 | 定位与内容 |
+|---|---|
+| `main`（当前） | **ETA0-27B 与 ETA0 System**：请求级工作台、vLLM/DFlash2 推理启动器、GUI Gate、LIBERO 评测、声明式 Profile 与只读 Skill 卡片 |
+| [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) | 归档的 Stage 2 通用多工具框架（35 个 MCP 工具契约、TUI、MetaWorld / ManiSkill / RoboCasa / BEHAVIOR / Genesis） |
+| [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) | RoboDojo Codex CLI 评测与 RSI 实验分支 |
+| [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) | 轻量 Codex TUI 接入 LIBERO 分支 |
+| [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment) | 真机部署栈与硬件接口（UR5e / RealSense） |
+| [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | 同源多机型与 Franka/DROID 真机兄弟仓库（`readback → preview → execute`、PiPER、Galaxea R1 Pro），共享可插拔 `harness.py` 主循环 |
+
+## 进阶 CLI 与多模式评测
+
+如需直接调用底层 LIBERO 运行入口（例如纯 27B 的 `--mode base`，或旧版 `--mode teacher` / `--mode judge` 监督模式），可传入 [deploy/serve_vllm.py](deploy/serve_vllm.py) 生成或手动准备的私有 `client.json`：
 
 ```bash
-uv run openeta-batch \
-  --manifest examples/parallel_libero_eval.json \
-  --validate-only
+export ETA0_EXECUTOR_CLIENT=/path/to/private/client.json
+python3 deploy/run_libero.py --executor-client "$ETA0_EXECUTOR_CLIENT" \
+  --mode base --suite libero_10 --task 3 --initial-index 0 --output /tmp/eta0-bowl-base
 ```
 
-仓库包含 LIBERO 金丝雀集、训练集、留出集和完整评估 manifest。连接 Planner 和所需 MCP 服务后，并行运行相互隔离的 episode：
+使用多图商用/开源上层端点时，可通过环境变量提供 `ETA0_UPPER_BASE_URL`（以 `/v1` 结尾）、`ETA0_UPPER_MODEL` 和 `ETA0_UPPER_API_KEY`（或通过 JSON 配置文件指定，格式见 [examples/upper.example.json](examples/upper.example.json)）。上层 API 遇到超时、临时断连、限流或网关故障（HTTP 408/429/5xx）时会在同一组帧上最多重试 4 次（含首次共 5 次），等待期间机器人保持静止：
 
 ```bash
-uv run openeta-batch \
-  --manifest examples/parallel_libero_eval.json \
-  --concurrency 10 \
-  --approvement reviewed_autonomy \
-  --output outputs/parallel-libero.json
+python3 deploy/run_libero.py --executor-client "$ETA0_EXECUTOR_CLIENT" \
+  --mode teacher --suite libero_10 --task 3 --initial-index 0 --output /tmp/eta0-bowl-teacher
 ```
 
-无人值守实验分为四个阶段：`preflight -> run -> iterate -> inspect`。
-
-```bash
-uv run openeta --command preflight \
-  --manifest examples/parallel_libero_eval.json
-
-uv run openeta --command iterate \
-  --train-manifest examples/parallel_libero_six_train.json \
-  --validation-manifest examples/parallel_libero_six_holdout.json \
-  --experiment-id libero-skill-v1 \
-  --rounds 3 \
-  --approvement reviewed_autonomy \
-  --on-need-human fail
-
-uv run openeta --command inspect \
-  --experiment-id libero-skill-v1
-```
-
-进程完成并不代表任务成功。最终结果由可信的环境回执、奖励、检查器和保留的 rollout 证据确定。
-
-## 路线图
-
-
-
-## 文档
-
-| 文档 | 范围 |
-| --- | --- |
-| [架构](docs/architecture.md) | Agent、Adapter、Simulator 和 MCP 各层之间的边界 |
-| [Agent 命令流水线](docs/agent-action-pipeline.md) | 命令 schema、Tool 契约、AtomAction 和安全门 |
-| [模拟层](sim/README.md) | 安装、环境注册表、MCP、REST 和 Dashboard |
-| [并行模拟器评估](docs/parallel-simulator-evaluation.md) | 并发、预算、人工恢复和经验晋级 |
-| [Rollout 数据契约](docs/rollout-data-contract.md) | Session 数据层与不可变证据 |
-| [代码策略运行时](docs/code-policy-runtime.md) | 有边界的代码后端与沙箱边界 |
-| [标定生命周期](docs/calibration-lifecycle.md) | 标定提案、审查和发布 |
-| [真机部署](real/README.md) | 相机、机械臂、真实环境 MCP 和安全边界 |
-
-## 贡献
-
-OpenETA 仍处于积极研究和开发阶段。新的 Planner、Tool、模拟器、机器人和 Skill 应保留现有的观测、命令与结果契约，并包含针对副作用、失败语义和资源清理的测试。对 schema、Tool 契约、任务成功语义或安全门的更改必须同步更新相应的设计文档。
-
-```bash
-uv sync --extra dev
-uv run pytest
-```
+显式选择旧版 `--mode judge` 会开启长任务规划和停滞监督。使用 `--mode base --teacher` 可单独评估停滞后的示范；`--planner`、`--supervisor`、`--teacher` 及各自的 `--no-*` 可自由组合。`--instruction` 可覆盖用户措辞，`--recover-length` 可在思考被截断后尝试一次直接生成。新版默认加载 0.3.2 revised 指令并启用原生完成度查询。仿真环境接入、40 任务配对评测方法与历史设计提案见[接入说明](docs/executor-led.md)、[配对评测说明](docs/libero40.md)与[11 月 24 日设计提案](docs/attempt-design-2026-11-24.md)。其他 benchmark 可直接通过 `harness.run(benchmark, policy, ...)` 接入。
 
 ## 致谢
 
-OpenETA 最初的模拟器集成迁移并改编自 [RLinf](https://github.com/RLinf/RLinf)。本项目建立在 LIBERO、MetaWorld、ManiSkill、RoboCasa、BEHAVIOR、MuJoCo、SAPIEN 和 OmniGibson 等开源机器人生态系统之上。其感知和操作能力受益于 SAM 3、UniDepth、AnyGrasp、AnyPlace、Contact-GraspNet、GraspGenX 和 Molmo。
+OpenETA 最初的模拟器集成迁移并改编自 [RLinf](https://github.com/RLinf/RLinf)。本项目建立在 LIBERO、MuJoCo、robosuite、MetaWorld、ManiSkill、RoboCasa、BEHAVIOR、vLLM、DFlash2 和 OpenETA-Benchmark 等开源机器人与推理生态系统之上，感知与操作能力同时受益于 SAM 3、UniDepth、AnyGrasp、AnyPlace、Contact-GraspNet、GraspGenX 和 Molmo 等项目。
 
 ## 社区
 
@@ -314,4 +190,4 @@ OpenETA 最初的模拟器集成迁移并改编自 [RLinf](https://github.com/RL
 }
 ```
 
-OpenETA 采用 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) 许可。第三方组件和迁移的代码仍受各自上游许可证及保留的源文件声明约束。
+OpenETA 采用 [Apache License 2.0](LICENSE) 许可。第三方组件和迁移的代码仍受各自上游许可证及保留的源文件声明约束。

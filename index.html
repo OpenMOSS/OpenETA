@@ -171,15 +171,44 @@
         </p>
 
         <div class="demo-filters" role="group" aria-label="Filter real-robot demos by platform">
-          <button class="filter-btn is-active" data-demo-filter="all">All Verified Demos (5)</button>
-          <button class="filter-btn" data-demo-filter="franka-std">DROID Franka · Tabletop (9/10)</button>
-          <button class="filter-btn" data-demo-filter="franka-ood">DROID Franka · Unseen OOD (3/5)</button>
+          <button class="filter-btn is-active" data-demo-filter="all">All Verified Demos (7)</button>
+          <button class="filter-btn" data-demo-filter="featured">Flagship Highlights (2)</button>
+          <button class="filter-btn" data-demo-filter="franka-std">DROID Franka · Tabletop</button>
+          <button class="filter-btn" data-demo-filter="franka-ood">DROID Franka · Unseen OOD</button>
           <button class="filter-btn" data-demo-filter="piper">Songling Piper · Dual-Arm</button>
         </div>
 
         <div class="demo-gallery-grid">
-          <!-- Demo 1: Featured Franka Carrot -->
-          <article class="video-card demo-item is-featured" data-demo-category="franka-std">
+          <!-- Flagship Demo 1: Real Franka Flexible Flower Arranging (1-Shot ICL) -->
+          <article class="video-card demo-item is-featured" data-demo-category="featured franka-std">
+            <video controls preload="metadata" playsinline poster="static/images/eta0/hero_flower_poster.jpg">
+              <source src="static/videos/eta0/ETA0_Franka_Flower_DualView_12x.mp4" type="video/mp4">
+              Your browser does not support the embedded video.
+            </video>
+            <div class="video-copy">
+              <div class="status supported">FLAGSHIP · Real Franka 1-Shot In-Context Demonstration</div>
+              <h3 class="title is-5">Deformable Flower Arranging: Live Sunflower → Narrow Vase (12× Uncut)</h3>
+              <p>Given only <strong>1 real-robot demonstration in prompt</strong> and zero coordinate hints, ETA0-preview-27B completes a single continuous closed-loop rollout (<strong>181s · 16 model calls · 10 physical motions</strong>): grasping the thin flexible stem, reorienting 90° upright, aligning across side &amp; front depth views, vertically inserting into the narrow vase, and retreating cleanly.</p>
+              <code>Franka Panda + Robotiq 2F-85 · 1-Shot ICL · Single-Run Continuous 12× Speed</code>
+            </div>
+          </article>
+
+          <!-- Flagship Demo 2: Sim Vision-to-Math Reasoning & Long-Horizon Handwriting -->
+          <article class="video-card demo-item is-featured" data-demo-category="featured">
+            <video controls preload="metadata" playsinline poster="static/images/eta0/hero_math_poster.jpg">
+              <source src="static/videos/eta0/ETA0_Sim_Arithmetic_Writing_7x.mp4" type="video/mp4">
+              Your browser does not support the embedded video.
+            </video>
+            <div class="video-copy">
+              <div class="status piper">FLAGSHIP · Vision + General Reasoning + Long-Horizon Stroke Control</div>
+              <h3 class="title is-5">Visual Arithmetic Solving &amp; Robotic Handwriting: 2+3=5 → 5×6=30 (7×)</h3>
+              <p>End-to-end demonstration of preserved general intelligence + precise embodied control: reading equations visually across external and <strong>180°-inverted wrist views</strong>, mentally solving the arithmetic, and autonomously planning multi-stroke trajectories to write upright <code>2+3=5</code> followed by two-digit <code>5×6=30</code> with pen-lift digit switching.</p>
+              <code>Visual Math Reasoning · 180° Inverted Wrist Camera · Multi-Digit Stroke Planning · 7× Speed</code>
+            </div>
+          </article>
+
+          <!-- Demo 3: Franka Carrot -->
+          <article class="video-card demo-item" data-demo-category="franka-std">
             <video controls preload="metadata" playsinline poster="static/images/eta0/demo1_carrot_poster.jpg">
               <source src="static/videos/eta0/demo1_carrot_4x_promo.mp4" type="video/mp4">
               Your browser does not support the embedded video.

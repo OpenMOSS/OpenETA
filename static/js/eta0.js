@@ -395,11 +395,11 @@ descending vertically.
 
   /* ==================== 8. INTERACTIVE 10×10 WAFFLE DATA MIXTURE ==================== */
   const mixData = [
-    { pct: 30, label: "Real-Robot Trajectories", sub: "AgiBot dual/single-arm · 18.7K trajectories", color: "#1565d8" },
-    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench & VLABench", color: "#5b9cf0" },
-    { pct: 25, label: "3D Waypoints & Poses", sub: "abc_waypoint · 1.23M trajectories", color: "#c84b31" },
-    { pct: 10, label: "Multi-Step Task Planning", sub: "abc_planning · 1.31M multi-step plans", color: "#475569" },
-    { pct: 5,  label: "2D Grounding & PointQA", sub: "BBox / Point / Trace / PointQA localization", color: "#94a3b8" }
+    { pct: 30, label: "Real-Robot Trajectories", sub: "AgiBot dual/single-arm · 18.7K trajectories", color: "#3b8047" },
+    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench & VLABench", color: "#93bf65" },
+    { pct: 25, label: "3D Waypoints & Poses", sub: "abc_waypoint · 1.23M trajectories", color: "#1565d8" },
+    { pct: 10, label: "Multi-Step Task Planning", sub: "abc_planning · 1.31M multi-step plans", color: "#5b9cf0" },
+    { pct: 5,  label: "2D Grounding & PointQA", sub: "BBox / Point / Trace / PointQA localization", color: "#a3a399" }
   ];
 
   const waffleGrid = document.getElementById("waffle-grid");
@@ -485,12 +485,12 @@ descending vertically.
 
   /* ==================== 9. 6-BENCHMARK GENERAL CAPABILITY AUDIT ==================== */
   const genData = [
-    { name: "SWE-bench Pro V2", sub: "642 multi-file SWE (Pass@1)", base: 91.43, ours: 90.81, delta: "-0.62%", keep: true },
-    { name: "LiveCodeBench v6", sub: "1,055 competitive coding", base: 78.96, ours: 79.53, delta: "+0.57%", keep: true },
-    { name: "RealWorldQA", sub: "765 real-world VQA", base: 81.70, ours: 74.64, delta: "-7.06%", keep: false },
-    { name: "ERQA", sub: "400 embodied spatial QA", base: 63.25, ours: 53.75, delta: "-9.50%", keep: false },
-    { name: "SWE-bench Multimodal", sub: "99 image-grounded JS repair", base: 24.24, ours: 18.18, delta: "-6.06%", keep: false },
-    { name: "DeepSWE 1.1", sub: "113 multi-language SWE", base: 40.71, ours: 22.12, delta: "-18.59%", keep: false }
+    { name: "SWE-bench Pro V2", sub: "642 multi-file SWE (Pass@1)", base: 91.43, ours: 90.81, delta: "-0.62%", keep: true, tone: "is-ours" },
+    { name: "LiveCodeBench v6", sub: "1,055 competitive coding", base: 78.96, ours: 79.53, delta: "+0.57%", keep: true, tone: "is-ours-light" },
+    { name: "RealWorldQA", sub: "765 real-world VQA", base: 81.70, ours: 74.64, delta: "-7.06%", keep: false, tone: "is-med" },
+    { name: "ERQA", sub: "400 embodied spatial QA", base: 63.25, ours: 53.75, delta: "-9.50%", keep: false, tone: "is-med" },
+    { name: "SWE-bench Multimodal", sub: "99 image-grounded JS repair", base: 24.24, ours: 18.18, delta: "-6.06%", keep: false, tone: "is-med" },
+    { name: "DeepSWE 1.1", sub: "113 multi-language SWE", base: 40.71, ours: 22.12, delta: "-18.59%", keep: false, tone: "is-med" }
   ];
 
   const genChart = document.getElementById("general-chart");
@@ -504,10 +504,10 @@ descending vertically.
               <div class="hbar-fill is-base" style="width:${g.base}%" data-tip="Base Qwen3.8-27B on ${g.name}: ${g.base.toFixed(2)}%"></div>
             </div>
             <div class="hbar-track" style="height:14px;">
-              <div class="hbar-fill ${g.keep ? "is-ours" : "is-med"}" style="width:${g.ours}%" data-tip="<strong>ETA0-preview-27B</strong> on ${g.name}: ${g.ours.toFixed(2)}% (${g.delta} vs. base)"></div>
+              <div class="hbar-fill ${g.tone}" style="width:${g.ours}%" data-tip="<strong>ETA0-preview-27B</strong> on ${g.name}: ${g.ours.toFixed(2)}% (${g.delta} vs. base)"></div>
             </div>
           </div>
-          <div class="hbar-score">${g.ours.toFixed(2)}%<small style="display:block;font-size:11px;color:${g.keep ? "#9f3822" : "#6b7280"}">${g.delta}</small></div>
+          <div class="hbar-score">${g.ours.toFixed(2)}%<small style="display:block;font-size:11px;color:${g.keep ? "#2a5f34" : "#6b6b62"}">${g.delta}</small></div>
         </div>`)
       .join("");
     bindTooltips(genChart);

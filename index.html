@@ -18,12 +18,12 @@
   <meta name="twitter:title" content="ETA0-preview-27B: An Open-Weight Embodied Agentic Model">
   <meta name="twitter:description" content="Beats pure RL across 1,640 same-harness tasks (+6.5 to +10.0 pp), transfers zero-shot to Franka & Piper real robots, and preserves 90.81% on SWE-bench Pro V2.">
   <meta name="twitter:image" content="https://openmoss.ai/OpenETA/static/images/eta0/hero_flower_poster.jpg">
-  <meta name="theme-color" content="#1565d8">
+  <meta name="theme-color" content="#f5f4ed">
   <link rel="canonical" href="https://openmoss.ai/OpenETA/">
   <link rel="icon" type="image/png" href="static/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/eta0.css">
   <script defer src="static/js/eta0.js"></script>
   <title>ETA0-preview-27B | Open-Weight Embodied Agentic Model — OpenETA</title>
@@ -262,7 +262,7 @@
                 <strong>Franka Single-Arm</strong>
                 <span>Unseen Everyday OOD Objects</span>
               </div>
-              <div class="dot-track" data-dots-hit="3" data-dots-total="5" data-dots-tone="ours" aria-label="3 out of 5 succeeded"></div>
+              <div class="dot-track" data-dots-hit="3" data-dots-total="5" data-dots-tone="ours-light" aria-label="3 out of 5 succeeded"></div>
               <div class="dot-score is-ours">3 / 5</div>
             </div>
             <div class="dot-row">
@@ -270,8 +270,8 @@
                 <strong>Songling Piper Dual-Arm</strong>
                 <span>Cooking Station &middot; Bone &amp; Eggplant Plating</span>
               </div>
-              <div class="dot-track" data-dots-hit="2" data-dots-total="2" data-dots-tone="brand" aria-label="2 out of 2 confirmed"></div>
-              <div class="dot-score is-brand">2 Confirmed</div>
+              <div class="dot-track" data-dots-hit="2" data-dots-total="2" data-dots-tone="ours" aria-label="2 out of 2 confirmed"></div>
+              <div class="dot-score is-ours">2 Confirmed</div>
             </div>
           </div>
 
@@ -349,10 +349,10 @@
                 </defs>
 
                 <!-- Optional Dual-System ICL Branch -->
-                <g id="wf-node-icl" style="transition:opacity .2s ease; opacity:0.3;">
-                  <rect x="358" y="10" width="240" height="50" rx="8" fill="#f8fafc" stroke="#1565d8" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <g id="wf-node-icl" style="transition:opacity .2s ease; opacity:0.35;">
+                  <rect x="358" y="10" width="240" height="50" rx="8" fill="#f5f4ed" stroke="#1565d8" stroke-width="1.4" stroke-dasharray="4 3"/>
                   <text x="478" y="31" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1565d8">Dual-System In-Context Demo (ICL)</text>
-                  <text x="478" y="47" text-anchor="middle" font-size="10.5" fill="#6b7280">1-Shot Human / Frontier Guidance</text>
+                  <text x="478" y="47" text-anchor="middle" font-size="10.5" fill="#6b6b62">1-Shot Human / Frontier Guidance</text>
                 </g>
                 <path id="wf-path-icl" class="wf-path" d="M 478 60 L 478 92" marker-end="url(#arr-brand)"/>
 
@@ -363,40 +363,40 @@
                 <path class="wf-path" data-wf-path="3" d="M 140 242 L 140 190" marker-end="url(#arr-brand)"/>
 
                 <!-- Center Loop Label -->
-                <circle cx="308" cy="215" r="32" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.2"/>
+                <circle cx="308" cy="215" r="32" fill="#f5f4ed" stroke="#dedbd0" stroke-width="1.2"/>
                 <text x="308" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#1565d8">ETA</text>
-                <text x="308" y="226" text-anchor="middle" font-size="9.5" font-weight="500" fill="#6b7280">Closed Loop</text>
+                <text x="308" y="226" text-anchor="middle" font-size="9.5" font-weight="500" fill="#6b6b62">Closed Loop</text>
 
                 <!-- Node 0: Observe -->
                 <g class="wf-node" data-wf-step="0">
-                  <rect x="20" y="96" width="240" height="88" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
-                  <text x="36" y="120" font-size="10.5" font-weight="600" fill="#6b7280">1 &middot; OBSERVE</text>
-                  <text x="36" y="143" font-size="14" font-weight="700" fill="#111827">Physical World State</text>
-                  <text x="36" y="164" font-size="11.5" fill="#6b7280">External + Wrist RGB-D &middot; TCP Pose</text>
+                  <rect x="20" y="96" width="240" height="88" rx="8" fill="#fbfaf6" stroke="#ccc8ba" stroke-width="1.4"/>
+                  <text x="36" y="120" font-size="10.5" font-weight="600" fill="#6b6b62">1 &middot; OBSERVE</text>
+                  <text x="36" y="143" font-size="14" font-weight="600" fill="#1c1d1a">Physical World State</text>
+                  <text x="36" y="164" font-size="11.5" fill="#6b6b62">External + Wrist RGB-D &middot; TCP Pose</text>
                 </g>
 
                 <!-- Node 1: Decide -->
                 <g class="wf-node" data-wf-step="1">
-                  <rect x="358" y="96" width="240" height="88" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
-                  <text x="374" y="120" font-size="10.5" font-weight="600" fill="#6b7280">2 &middot; DECIDE</text>
-                  <text x="374" y="143" font-size="14" font-weight="700" fill="#111827">ETA0-preview-27B</text>
-                  <text x="374" y="164" font-size="11.5" fill="#6b7280">3D Spatial CoT &middot; 262K Context</text>
+                  <rect x="358" y="96" width="240" height="88" rx="8" fill="#fbfaf6" stroke="#ccc8ba" stroke-width="1.4"/>
+                  <text x="374" y="120" font-size="10.5" font-weight="600" fill="#6b6b62">2 &middot; DECIDE</text>
+                  <text x="374" y="143" font-size="14" font-weight="600" fill="#1c1d1a">ETA0-preview-27B</text>
+                  <text x="374" y="164" font-size="11.5" fill="#6b6b62">3D Spatial CoT &middot; 262K Context</text>
                 </g>
 
                 <!-- Node 2: Act -->
                 <g class="wf-node" data-wf-step="2">
-                  <rect x="358" y="246" width="240" height="88" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
-                  <text x="374" y="270" font-size="10.5" font-weight="600" fill="#6b7280">3 &middot; ACT</text>
-                  <text x="374" y="293" font-size="14" font-weight="700" fill="#111827">Structured JSON Action</text>
-                  <text x="374" y="314" font-size="11.5" fill="#6b7280">mark_point &middot; bbox &middot; move &middot; finish</text>
+                  <rect x="358" y="246" width="240" height="88" rx="8" fill="#fbfaf6" stroke="#ccc8ba" stroke-width="1.4"/>
+                  <text x="374" y="270" font-size="10.5" font-weight="600" fill="#6b6b62">3 &middot; ACT</text>
+                  <text x="374" y="293" font-size="14" font-weight="600" fill="#1c1d1a">Structured JSON Action</text>
+                  <text x="374" y="314" font-size="11.5" fill="#6b6b62">mark_point &middot; bbox &middot; move &middot; finish</text>
                 </g>
 
                 <!-- Node 3: Verify -->
                 <g class="wf-node" data-wf-step="3">
-                  <rect x="20" y="246" width="240" height="88" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
-                  <text x="36" y="270" font-size="10.5" font-weight="600" fill="#6b7280">4 &middot; VERIFY</text>
-                  <text x="36" y="293" font-size="14" font-weight="700" fill="#111827">Execute &amp; Receipt</text>
-                  <text x="36" y="314" font-size="11.5" fill="#6b7280">Low-Level Control &middot; Self-Correction</text>
+                  <rect x="20" y="246" width="240" height="88" rx="8" fill="#fbfaf6" stroke="#ccc8ba" stroke-width="1.4"/>
+                  <text x="36" y="270" font-size="10.5" font-weight="600" fill="#6b6b62">4 &middot; VERIFY</text>
+                  <text x="36" y="293" font-size="14" font-weight="600" fill="#1c1d1a">Execute &amp; Receipt</text>
+                  <text x="36" y="314" font-size="11.5" fill="#6b6b62">Low-Level Control &middot; Self-Correction</text>
                 </g>
               </svg>
 
@@ -610,7 +610,7 @@
 
             <div class="mix-list">
               <div class="mix-item" data-mix="0">
-                <span class="mix-swatch" style="background:#1565d8;"></span>
+                <span class="mix-swatch" style="background:#3b8047;"></span>
                 <div class="mix-text">
                   <h4>Real-Robot Manipulation Trajectories</h4>
                   <p>AgiBot dual-arm &amp; single-arm interactions (18.7K trajectories) injecting realistic lighting and physical contact priors.</p>
@@ -618,7 +618,7 @@
                 <span class="mix-pct">30%</span>
               </div>
               <div class="mix-item" data-mix="1">
-                <span class="mix-swatch" style="background:#5b9cf0;"></span>
+                <span class="mix-swatch" style="background:#93bf65;"></span>
                 <div class="mix-text">
                   <h4>Multi-Source Simulation Trajectories</h4>
                   <p>8 simulation sources (LIBERO, LIBERO-Pro, RLBench, VLABench &amp; exploratory rollouts) teaching multi-step recovery.</p>
@@ -626,7 +626,7 @@
                 <span class="mix-pct">30%</span>
               </div>
               <div class="mix-item" data-mix="2">
-                <span class="mix-swatch" style="background:#c84b31;"></span>
+                <span class="mix-swatch" style="background:#1565d8;"></span>
                 <div class="mix-text">
                   <h4>3D Action Waypoints &amp; End-Effector Poses</h4>
                   <p><code>abc_waypoint</code> (1.23M samples) grounding continuous 3D spatial trajectories and gripper alignments.</p>
@@ -634,7 +634,7 @@
                 <span class="mix-pct">25%</span>
               </div>
               <div class="mix-item" data-mix="3">
-                <span class="mix-swatch" style="background:#475569;"></span>
+                <span class="mix-swatch" style="background:#5b9cf0;"></span>
                 <div class="mix-text">
                   <h4>High-Level Multi-Step Task Planning</h4>
                   <p><code>abc_planning</code> (1.31M samples) strengthening long-horizon subgoal decomposition and phase tracking.</p>
@@ -642,7 +642,7 @@
                 <span class="mix-pct">10%</span>
               </div>
               <div class="mix-item" data-mix="4">
-                <span class="mix-swatch" style="background:#94a3b8;"></span>
+                <span class="mix-swatch" style="background:#a3a399;"></span>
                 <div class="mix-text">
                   <h4>2D Visual Grounding &amp; PointQA</h4>
                   <p>BBox, Point, Trace, and PointQA calibrating pixel-accurate referring and spatial disambiguation.</p>

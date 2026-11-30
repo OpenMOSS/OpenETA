@@ -1,42 +1,44 @@
 /* ==========================================================================
-   OpenETA Phase 2 — Clean Research Blog Stylesheet
-   Palette: Crisp White (#ffffff) + Cool Paper (#f8fafc) + Deep Ink (#111827)
+   OpenETA Phase 2 — Warm Editorial Research Blog Stylesheet
+   Paper Canvas: Warm Ivory (#f5f4ed) + Subtle Elevated Paper (#fbfaf6)
    Brand Accent: OpenETA Blue (#1565d8)
-   Data Accent (Charts & Tables "Ours" ONLY): Academic Terracotta (#c84b31)
-   Type: IBM Plex Sans + IBM Plex Mono
+   Data Accent (Charts & Tables "Ours"): Forest & Sage Green (#3b8047 / #93bf65)
+   Type: DM Sans + JetBrains Mono (inspired by pi.website/blog/pi0)
    ========================================================================== */
 
 :root {
-  --bg: #ffffff;
-  --bg-soft: #f8fafc;
-  --bg-subtle: #f1f5f9;
+  --bg: #f5f4ed;
+  --bg-elevated: #fbfaf6;
+  --bg-soft: #eeece3;
+  --bg-subtle: #e7e4d8;
 
-  --ink: #111827;
-  --ink-2: #374151;
-  --mute: #6b7280;
-  --line: #e5e7eb;
-  --line-strong: #d1d5db;
+  --ink: #1c1d1a;
+  --ink-2: #3d3e38;
+  --mute: #6b6b62;
+  --line: #dedbd0;
+  --line-strong: #ccc8ba;
 
-  /* Single Brand Accent matching openeta-wordmark.png */
+  /* Brand Accent matching transparent openeta-wordmark.png */
   --brand: #1565d8;
   --brand-hover: #0f4fb0;
-  --brand-tint: #eff5ff;
-  --brand-border: #bfdbfe;
+  --brand-tint: #eaf1fb;
+  --brand-border: #bfd4f5;
 
-  /* Data Visualization & Table Accent ONLY (Ours = ETA0-preview-27B) */
-  --ours: #c84b31;
-  --ours-dark: #9f3822;
-  --ours-tint: #fdf4f2;
-  --ours-border: #f1c6bc;
+  /* Data Visualization & Table Accent ONLY (Ours = Physical Intelligence Greens) */
+  --ours: #3b8047;
+  --ours-light: #93bf65;
+  --ours-dark: #2a5f34;
+  --ours-tint: #ebf3e9;
+  --ours-border: #bdd6b9;
 
   /* Neutral & Comparative Data Series */
-  --series-peer: #9ca3af;
-  --series-base: #cbd5e1;
-  --series-med: #6b8cae;
-  --series-max: #2b4c7e;
+  --series-peer: #a3a399;
+  --series-base: #ccc9be;
+  --series-med: #6e8fad;
+  --series-max: #2f5278;
 
-  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius: 8px;
   --radius-sm: 6px;
@@ -105,9 +107,8 @@ code {
 }
 .nav-brand:hover { text-decoration: none; }
 .nav-brand img {
-  height: 30px;
+  height: 32px;
   width: auto;
-  mix-blend-mode: multiply;
 }
 .nav-links {
   display: flex;
@@ -165,10 +166,10 @@ code {
   margin-bottom: 14px;
 }
 .hero-title {
-  font-size: clamp(2.35rem, 4.4vw, 3.25rem);
-  font-weight: 700;
+  font-size: clamp(2.4rem, 4.4vw, 3.3rem);
+  font-weight: 600;
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 .hero-subtitle {
@@ -210,7 +211,7 @@ code {
   font-size: 14px;
   font-weight: 600;
   border: 1px solid var(--line-strong);
-  background: var(--bg);
+  background: var(--bg-elevated);
   color: var(--ink);
   text-decoration: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
@@ -292,7 +293,7 @@ code {
 }
 .sec-title {
   font-size: clamp(1.55rem, 2.6vw, 2rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -414,7 +415,7 @@ code {
   padding: 7px 13px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line-strong);
-  background: var(--bg);
+  background: var(--bg-elevated);
   color: var(--ink-2);
   font-family: var(--sans);
   font-size: 13.5px;
@@ -440,7 +441,7 @@ code {
   gap: 20px;
 }
 .demo-item {
-  background: var(--bg);
+  background: var(--bg-elevated);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
@@ -533,6 +534,10 @@ code {
   background: var(--ours);
   border-color: var(--ours);
 }
+.dot-unit.is-hit.is-ours-light {
+  background: var(--ours-light);
+  border-color: var(--ours);
+}
 .dot-unit.is-hit.is-brand {
   background: var(--brand);
   border-color: var(--brand);
@@ -552,7 +557,7 @@ code {
   margin-top: 26px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--bg-elevated);
   padding: 20px 22px 22px;
 }
 .wf-toolbar {
@@ -812,7 +817,7 @@ code {
 /* ==================== CHARTS & VISUALIZATION PANELS ==================== */
 .viz-panel {
   margin-top: 26px;
-  background: var(--bg);
+  background: var(--bg-elevated);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 24px 26px;
@@ -890,7 +895,7 @@ code {
   font-family: var(--mono);
   font-size: 11px;
   color: var(--mute);
-  background: var(--bg);
+  background: var(--bg-elevated);
   padding-right: 6px;
 }
 .vbar-group {
@@ -1019,6 +1024,7 @@ code {
 }
 .hbar-fill:hover { opacity: 0.88; }
 .hbar-fill.is-ours { background: var(--ours); }
+.hbar-fill.is-ours-light { background: var(--ours-light); }
 .hbar-fill.is-peer { background: var(--series-peer); }
 .hbar-fill.is-base { background: var(--series-base); }
 .hbar-fill.is-med  { background: var(--series-med); }
@@ -1331,7 +1337,7 @@ code {
   max-width: 280px;
 }
 .eta-tooltip.is-show { opacity: 1; }
-.eta-tooltip strong { color: #f6b3a4; font-weight: 600; }
+.eta-tooltip strong { color: #b5de8b; font-weight: 600; }
 
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 900px) {

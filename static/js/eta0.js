@@ -16,15 +16,15 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         await navigator.clipboard.writeText(target.innerText);
         const orig = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => (btn.textContent = orig), 1600);
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = orig), 1500);
       } catch (_) {
         btn.textContent = "Select & Copy";
       }
     });
   });
 
-  /* ==================== 2. SHARED FLOATING TOOLTIP ==================== */
+  /* ==================== 2. SHARED TOOLTIP ==================== */
   const tooltip = document.createElement("div");
   tooltip.className = "eta-tooltip";
   document.body.appendChild(tooltip);
@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   function moveTip(e) {
-    const pad = 14;
+    const pad = 12;
     let x = e.clientX + pad;
     let y = e.clientY + pad;
     const rect = tooltip.getBoundingClientRect();
@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tooltip.style.top = `${y}px`;
   }
 
-  /* ==================== 3. DEMO GALLERY FILTERS ==================== */
+  /* ==================== 3. DEMO FILTERS ==================== */
   const filterBtns = document.querySelectorAll("[data-demo-filter]");
   const demoCards = document.querySelectorAll("[data-demo-category]");
   filterBtns.forEach((btn) => {
@@ -65,36 +65,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* ==================== 4. ANIMATED INTERACTIVE ETA WORKFLOW ==================== */
+  /* ==================== 4. INTERACTIVE ETA CLOSED-LOOP WORKFLOW ==================== */
   const wfSteps = [
     {
-      pill: "STEP 01 · OBSERVE",
+      pill: "Step 1 · Observe",
       title: "Multi-View Physical Perception & Proprioception",
-      desc: "At every turn, the environment streams synchronized external + wrist RGB-D views and the robot's current Cartesian pose & gripper state directly into the model context—no hand-crafted vision pipeline required.",
+      desc: "Each turn streams synchronized external and wrist RGB-D views together with current Cartesian pose and gripper state directly into context—removing bespoke vision pipelines.",
       code: `{
   "observation_id": "obs_007",
   "views": ["external_rgbd_512", "wrist_rgbd_512"],
   "tcp_pose_mm": [412.4, -38.1, 248.0],
   "gripper_state": "closed_holding_stem"
 }`,
-      iclNote: "Dual-System ICL Active: 1 concise real-robot demonstration (keyframes + reference trajectory) is prepended into the task prompt without retraining weights."
+      iclNote: "Dual-System ICL active: 1 real-robot demonstration (keyframes + reference trajectory) is prepended in context without weight updates."
     },
     {
-      pill: "STEP 02 · DECIDE",
+      pill: "Step 2 · Decide",
       title: "Visual Grounding & Chain-of-Thought Spatial Planning",
-      desc: "ETA0-preview-27B reasons over 3D geometry, depth alignment, and contact constraints in natural Chain-of-Thought—distinguishing true 3D rim alignment from misleading 2D image overlap before proposing the next action.",
+      desc: "ETA0-preview-27B reasons over 3D geometry, depth alignment, and contact constraints in Chain-of-Thought—separating true 3D rim alignment from misleading 2D image overlap before moving.",
       code: `<think>
-External view shows the flower stem is now upright (90° rotated),
-but front depth indicates the cut tip is still ~18 mm left of the
-dark blue vase opening. Let's align directly above rim center
-before descending vertically so the stem enters cleanly.
+External view shows the stem is now upright (90 deg rotated),
+but front depth indicates the cut tip is still ~18 mm left of
+the vase opening. Align directly above rim center before
+descending vertically.
 </think>`,
-      iclNote: "Dual-System ICL Boost: Upper-level frontier model or human demo anchors the 90° reorientation strategy, cutting redundant exploration turns."
+      iclNote: "Dual-System ICL active: 1-shot guidance anchors the 90-degree stem reorientation strategy, avoiding redundant turns."
     },
     {
-      pill: "STEP 03 · ACT",
-      title: "Minimalist Structured Control Primitives (cartesian-effectors)",
-      desc: "Instead of fragile task-specific scripts or skill libraries, the model emits one bounded JSON primitive from a unified 5-tool vocabulary shared identically across simulation and real robots (Franka & Piper).",
+      pill: "Step 3 · Act",
+      title: "Minimalist Structured Primitives (cartesian-effectors)",
+      desc: "Rather than task-specific scripts or skill libraries, the model emits one bounded JSON call from a 5-tool vocabulary shared identically across simulation, Franka, and Piper.",
       code: `{
   "tool": "move",
   "coordinate_frame": "franka_base",
@@ -102,19 +102,19 @@ before descending vertically so the stem enters cleanly.
   "rotation_vector_deg": [178.2, 4.1, -86.5],
   "gripper": "hold"
 }`,
-      iclNote: "Same 5 minimal primitives (mark_point, bbox, move, read_pose, finish)—zero extra APIs or fine-tuning required for ICL."
+      iclNote: "Same 5 primitives (mark_point, bbox, move, read_pose, finish)—no extra APIs or fine-tuning required."
     },
     {
-      pill: "STEP 04 · VERIFY",
-      title: "Physical Execution, Trusted Receipt & Self-Correction Loop",
-      desc: "The low-level controller executes the motion safely and returns a trusted receipt + fresh post-action views. If a grasp slips or alignment is off, the agent observes the discrepancy and autonomously recovers on the next turn.",
+      pill: "Step 4 · Verify",
+      title: "Physical Execution, Trusted Receipt & Self-Correction",
+      desc: "The low-level controller executes safely and returns a receipt plus fresh post-action views. If a grasp slips or misses alignment, the agent observes the error and recovers on the next turn.",
       code: `{
   "receipt": "motion_completed",
   "fresh_observation_required": true,
   "visual_check": "stem_inside_vase_and_self_supporting",
   "next_action": { "tool": "finish", "status": "success" }
 }`,
-      iclNote: "Closed-loop verification ensures the flower remains standing inside the vase after gripper release before calling finish."
+      iclNote: "Closed-loop verification confirms the flower stays upright inside the vase after release before calling finish."
     }
   ];
 
@@ -125,7 +125,7 @@ before descending vertically so the stem enters cleanly.
 
   const wfNodes = document.querySelectorAll(".wf-node");
   const wfPaths = document.querySelectorAll(".wf-path");
-  const wfDots = document.querySelectorAll(".wf-dot-btn");
+  const wfTabs = document.querySelectorAll(".wf-tab");
   const wfPill = document.getElementById("wf-pill");
   const wfTitle = document.getElementById("wf-title");
   const wfDesc = document.getElementById("wf-desc");
@@ -158,17 +158,17 @@ before descending vertically so the stem enters cleanly.
       if (Number.isNaN(pi)) return;
       p.classList.toggle("is-active", pi === wfIdx);
     });
-    wfDots.forEach((d) => {
-      d.classList.toggle("is-active", Number(d.dataset.wfStep) === wfIdx);
+    wfTabs.forEach((t) => {
+      t.classList.toggle("is-active", Number(t.dataset.wfStep) === wfIdx);
     });
-    if (wfIclPath) wfIclPath.classList.toggle("is-moss", wfIcl);
-    if (wfIclNode) wfIclNode.style.opacity = wfIcl ? "1" : "0.35";
+    if (wfIclPath) wfIclPath.classList.toggle("is-icl-on", wfIcl);
+    if (wfIclNode) wfIclNode.style.opacity = wfIcl ? "1" : "0.3";
   }
 
   function startWfLoop() {
     clearInterval(wfTimer);
     if (!wfPlaying) return;
-    wfTimer = setInterval(() => renderWorkflow(wfIdx + 1), 3400);
+    wfTimer = setInterval(() => renderWorkflow(wfIdx + 1), 3600);
   }
 
   wfNodes.forEach((n) => {
@@ -180,17 +180,16 @@ before descending vertically so the stem enters cleanly.
       });
     }
   });
-  wfDots.forEach((d) => {
-    d.addEventListener("click", () => {
-      renderWorkflow(Number(d.dataset.wfStep));
+  wfTabs.forEach((t) => {
+    t.addEventListener("click", () => {
+      renderWorkflow(Number(t.dataset.wfStep));
       startWfLoop();
     });
   });
   if (wfPlayBtn) {
     wfPlayBtn.addEventListener("click", () => {
       wfPlaying = !wfPlaying;
-      wfPlayBtn.textContent = wfPlaying ? "⏸ Pause Animation" : "▶ Auto-Play Loop";
-      wfPlayBtn.classList.toggle("is-active", wfPlaying);
+      wfPlayBtn.textContent = wfPlaying ? "Pause" : "Auto-Play";
       startWfLoop();
     });
   }
@@ -221,7 +220,7 @@ before descending vertically so the stem enters cleanly.
       ]
     },
     time: {
-      subtitle: "Cumulative active task time across all 1,640 tasks (including 60-min timeouts). Lower is faster.",
+      subtitle: "Average active task time across all 1,640 tasks (including 60-min timeouts). Lower is faster.",
       max: 60,
       ticks: [0, 15, 30, 45, 60],
       unit: "m",
@@ -233,29 +232,29 @@ before descending vertically so the stem enters cleanly.
       ]
     },
     clean: {
-      subtitle: "Sensitivity check excluding any episode with snapshot recovery (1,421 strictly clean paired tasks) vs. full 1,640 suite.",
+      subtitle: "Sensitivity check excluding any episode with snapshot recovery (1,421 clean paired tasks) vs. full 1,640 suite.",
       max: 85,
       ticks: [0, 20, 40, 60, 80],
       unit: "%",
       groups: [
         { label: "Full Suite", sub: "1,640 tasks", peer: 56.59, ours: 64.27, delta: "+7.68 pp", tipPeer: "MIT PEAR: 928 / 1,640 (56.59%)", tipOurs: "ETA0-preview-27B: 1,054 / 1,640 (64.27%)" },
-        { label: "Zero-Recovery Clean", sub: "1,421 aligned tasks", peer: 59.61, ours: 68.12, delta: "+8.52 pp", tipPeer: "MIT PEAR: 847 / 1,421 (59.61%)", tipOurs: "ETA0-preview-27B: 968 / 1,421 (68.12%) · Advantage widens to +8.52 pp!" }
+        { label: "Zero-Recovery Clean", sub: "1,421 aligned tasks", peer: 59.61, ours: 68.12, delta: "+8.52 pp", tipPeer: "MIT PEAR: 847 / 1,421 (59.61%)", tipOurs: "ETA0-preview-27B: 968 / 1,421 (68.12%) · Advantage widens to +8.52 pp" }
       ]
     },
     cosolved: {
-      subtitle: "Active time on the exact 727 zero-recovery tasks solved by BOTH models. Lower is faster (RoboCasa: ETA0 is 16.79% faster).",
+      subtitle: "Active time on the 727 zero-recovery tasks solved by both models. Lower is faster (RoboCasa: ETA0 is 16.79% faster).",
       max: 30,
       ticks: [0, 10, 20, 30],
       unit: "m",
       groups: [
-        { label: "LIBERO", sub: "210 co-solved", peer: 15.48, ours: 15.54, delta: "~Tie", tipPeer: "MIT PEAR: 15.48 min", tipOurs: "ETA0-preview-27B: 15.54 min (virtually tied)" },
-        { label: "LIBERO-Pro", sub: "477 co-solved", peer: 14.67, ours: 15.78, delta: "+7.0%", tipPeer: "MIT PEAR: 14.67 min (-7.04% shorter)", tipOurs: "ETA0-preview-27B: 15.78 min" },
-        { label: "RoboCasa", sub: "40 co-solved", peer: 24.08, ours: 20.03, delta: "-16.8%", tipPeer: "MIT PEAR: 24.08 min", tipOurs: "ETA0-preview-27B: 20.03 min (-16.79% faster!)" },
-        { label: "727 Total", sub: "All co-solved", peer: 15.42, ours: 15.94, delta: "+0.52m", tipPeer: "MIT PEAR: 15.42 min", tipOurs: "ETA0-preview-27B: 15.94 min (comparable)" }
+        { label: "LIBERO", sub: "210 co-solved", peer: 15.48, ours: 15.54, delta: "~Tie", tipPeer: "MIT PEAR: 15.48 min", tipOurs: "ETA0-preview-27B: 15.54 min" },
+        { label: "LIBERO-Pro", sub: "477 co-solved", peer: 14.67, ours: 15.78, delta: "+7.0%", tipPeer: "MIT PEAR: 14.67 min", tipOurs: "ETA0-preview-27B: 15.78 min" },
+        { label: "RoboCasa", sub: "40 co-solved", peer: 24.08, ours: 20.03, delta: "-16.8%", tipPeer: "MIT PEAR: 24.08 min", tipOurs: "ETA0-preview-27B: 20.03 min (-16.79% faster)" },
+        { label: "727 Total", sub: "All co-solved", peer: 15.42, ours: 15.94, delta: "+0.52m", tipPeer: "MIT PEAR: 15.42 min", tipOurs: "ETA0-preview-27B: 15.94 min" }
       ]
     },
     tps: {
-      subtitle: "Unified ~10s vLLM non-zero output throughput per TP2 replica (tokens/s). PEAR pairs official PEAR-DFlash2; ETA0 wins +126 tasks despite lower raw TPS.",
+      subtitle: "Unified ~10s vLLM non-zero output throughput per TP2 replica (tokens/s). ETA0 wins +126 tasks despite lower raw TPS.",
       max: 300,
       ticks: [0, 100, 200, 300],
       unit: "",
@@ -323,16 +322,16 @@ before descending vertically so the stem enters cleanly.
   });
   renderPairedChart("success");
 
-  /* ==================== 6. INTERACTIVE FRONTIER LIBERO COMPARISON ==================== */
+  /* ==================== 6. FRONTIER LIBERO REFERENCE ==================== */
   const frontierRows = [
     { name: "Qwen3.8-27B Base", sub: "Same harness · Zero-shot", val: 17.75, cls: "is-base", tip: "Base Qwen3.8-27B under our identical harness: 71 / 400 (17.75%)" },
-    { name: "GPT-6.1 Sol (medium)*", sub: "Closed frontier · PEAR blog ref", val: 48.10, cls: "is-med", tip: "GPT-6.1 Sol medium effort (zero-shot, cited from PEAR blog): 48.1% overall (Goal 22.8% · Object 69.2% · Spatial 58.2% · Long 42.2%)" },
-    { name: "GPT-6 Astra (medium)*", sub: "Closed frontier · PEAR blog ref", val: 49.30, cls: "is-med", tip: "GPT-6 Astra medium effort (zero-shot, cited from PEAR blog): 49.3% overall (Goal 26.0% · Object 67.0% · Spatial 59.4% · Long 44.6%)" },
+    { name: "GPT-6.1 Sol (medium)*", sub: "Closed frontier · PEAR blog ref", val: 48.10, cls: "is-med", tip: "GPT-6.1 Sol medium effort (cited from PEAR blog): 48.1% overall (Goal 22.8% · Object 69.2% · Spatial 58.2% · Long 42.2%)" },
+    { name: "GPT-6 Astra (medium)*", sub: "Closed frontier · PEAR blog ref", val: 49.30, cls: "is-med", tip: "GPT-6 Astra medium effort (cited from PEAR blog): 49.3% overall (Goal 26.0% · Object 67.0% · Spatial 59.4% · Long 44.6%)" },
     { name: "MIT PEAR (27B RL)", sub: "Same harness · 30k–50k GPU-h RL", val: 65.25, cls: "is-peer", tip: "MIT PEAR under our identical harness: 261 / 400 (65.25%). PEAR blog reports 74.4% under its own xhigh protocol." },
-    { name: "ETA0-preview-27B (Ours)", sub: "Open-Weight 27B SFT · Same harness", val: 71.75, cls: "is-ours", ours: true, tip: "<strong>ETA0-preview-27B (Ours)</strong>: 287 / 400 (71.75%) — beats PEAR same-harness by +6.50 pp and outperforms closed Sol/Astra medium by +22.5~23.7 pp!" },
-    { name: "GPT-6.1 Sol (max)*", sub: "Closed frontier · PEAR blog ref", val: 76.20, cls: "is-max", tip: "GPT-6.1 Sol max effort (zero-shot, cited from PEAR blog): 76.2% overall (Goal 78.8% · Object 83.4% · Spatial 76.8% · Long 65.8%)" },
-    { name: "GPT-6 Astra (max)*", sub: "Closed frontier · PEAR blog ref", val: 80.60, cls: "is-max", tip: "GPT-6 Astra max effort (zero-shot, cited from PEAR blog): 80.6% overall (Goal 82.6% · Object 82.2% · Spatial 80.2% · Long 77.4%)" },
-    { name: "Qwen / Kimi (Same Harness)", sub: "Same-setting API evals in progress", val: null, cls: "is-tbd", tip: "Same-harness evaluations for latest Qwen & Kimi models are currently being scheduled and will update here upon completion." }
+    { name: "ETA0-preview-27B (Ours)", sub: "Open-Weight 27B SFT · Same harness", val: 71.75, cls: "is-ours", ours: true, tip: "<strong>ETA0-preview-27B (Ours)</strong>: 287 / 400 (71.75%) — beats PEAR same-harness by +6.50 pp" },
+    { name: "GPT-6.1 Sol (max)*", sub: "Closed frontier · PEAR blog ref", val: 76.20, cls: "is-max", tip: "GPT-6.1 Sol max effort (cited from PEAR blog): 76.2% overall (Goal 78.8% · Object 83.4% · Spatial 76.8% · Long 65.8%)" },
+    { name: "GPT-6 Astra (max)*", sub: "Closed frontier · PEAR blog ref", val: 80.60, cls: "is-max", tip: "GPT-6 Astra max effort (cited from PEAR blog): 80.6% overall (Goal 82.6% · Object 82.2% · Spatial 80.2% · Long 77.4%)" },
+    { name: "Qwen / Kimi (Same Harness)", sub: "Same-setting API evals in progress", val: null, cls: "is-tbd", tip: "Same-harness evaluations for latest Qwen and Kimi models are underway and will populate here once verified." }
   ];
 
   const frontierRoot = document.getElementById("frontier-chart");
@@ -354,7 +353,7 @@ before descending vertically so the stem enters cleanly.
     bindTooltips(frontierRoot);
   }
 
-  /* ==================== 7. ANIMATED REAL-ROBOT DOT-MATRIX ==================== */
+  /* ==================== 7. REAL-ROBOT DOT-MATRIX ==================== */
   const dotTracks = document.querySelectorAll("[data-dots-total]");
   dotTracks.forEach((track) => {
     const hit = Number(track.dataset.dotsHit || 0);
@@ -364,7 +363,7 @@ before descending vertically so the stem enters cleanly.
     for (let i = 0; i < total; i++) {
       const dot = document.createElement("span");
       dot.className = `dot-unit ${i < hit ? `is-hit is-${tone}` : ""}`;
-      dot.style.transitionDelay = `${i * 55}ms`;
+      dot.style.transitionDelay = `${i * 25}ms`;
       dot.dataset.tip = i < hit
         ? `<strong>Trial ${i + 1}: Succeeded</strong> (Zero real-robot fine-tuning)`
         : `Trial ${i + 1}: Incomplete`;
@@ -396,11 +395,11 @@ before descending vertically so the stem enters cleanly.
 
   /* ==================== 8. INTERACTIVE 10×10 WAFFLE DATA MIXTURE ==================== */
   const mixData = [
-    { pct: 30, label: "Real-Robot Trajectories", sub: "AgiBot dual/single-arm · 18.7K trajectories", color: "#0a5bf5" },
-    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench & VLABench", color: "#18a8fb" },
-    { pct: 25, label: "3D Waypoints & Poses", sub: "abc_waypoint · 1.23M trajectories", color: "#e63946" },
-    { pct: 10, label: "Multi-Step Task Planning", sub: "abc_planning · 1.31M multi-step plans", color: "#0d9488" },
-    { pct: 5,  label: "2D Grounding & PointQA", sub: "BBox / Point / Trace / PointQA visual localization", color: "#64748b" }
+    { pct: 30, label: "Real-Robot Trajectories", sub: "AgiBot dual/single-arm · 18.7K trajectories", color: "#1565d8" },
+    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench & VLABench", color: "#5b9cf0" },
+    { pct: 25, label: "3D Waypoints & Poses", sub: "abc_waypoint · 1.23M trajectories", color: "#c84b31" },
+    { pct: 10, label: "Multi-Step Task Planning", sub: "abc_planning · 1.31M multi-step plans", color: "#475569" },
+    { pct: 5,  label: "2D Grounding & PointQA", sub: "BBox / Point / Trace / PointQA localization", color: "#94a3b8" }
   ];
 
   const waffleGrid = document.getElementById("waffle-grid");
@@ -411,7 +410,6 @@ before descending vertically so the stem enters cleanly.
   let waffleTiles = [];
 
   if (waffleGrid) {
-    // Column-major order (10 cols × 10 rows) matching clean vertical blocks: 30 / 30 / 25 / 10 / 5
     const colCat = [];
     mixData.forEach((m, idx) => {
       for (let k = 0; k < m.pct; k++) colCat.push(idx);
@@ -426,7 +424,7 @@ before descending vertically so the stem enters cleanly.
         tile.className = "waffle-tile";
         tile.dataset.mix = String(catIdx);
         tile.style.background = m.color;
-        tile.style.transitionDelay = `${(col * 3 + row) * 14}ms`;
+        tile.style.transitionDelay = `${(col * 2 + row) * 6}ms`;
         tile.dataset.tip = `<strong>${m.pct}% · ${m.label}</strong><br>${m.sub}`;
         frag.appendChild(tile);
       }
@@ -439,7 +437,7 @@ before descending vertically so the stem enters cleanly.
       waffleTiles.forEach((t) => t.classList.add("is-in"));
       setTimeout(() => {
         waffleTiles.forEach((t) => (t.style.transitionDelay = "0ms"));
-      }, 950);
+      }, 850);
     };
     if ("IntersectionObserver" in window) {
       const obsWaf = new IntersectionObserver(
@@ -462,12 +460,11 @@ before descending vertically so the stem enters cleanly.
     waffleTiles.forEach((t) => {
       const match = Number(t.dataset.mix) === idx;
       t.classList.toggle("is-dim", idx !== -1 && !match);
-      t.classList.toggle("is-pop", idx !== -1 && match);
     });
     if (idx === -1) {
       if (dcVal) dcVal.textContent = "100 Tiles";
-      if (dcLab) dcLab.textContent = "11.37B Input Tokens · 0.86× Epoch";
-      if (dcSub) dcSub.textContent = "Each square = 1% of SFT training tokens · Hover to inspect";
+      if (dcLab) dcLab.textContent = "1 tile = 1% training tokens";
+      if (dcSub) dcSub.textContent = "Hover or click any category to inspect";
       return;
     }
     const m = mixData[idx];
@@ -486,7 +483,7 @@ before descending vertically so the stem enters cleanly.
     mixSection.addEventListener("mouseleave", () => highlightMix(-1));
   }
 
-  /* ==================== 8. INTERACTIVE 6-BENCHMARK GENERAL AUDIT ==================== */
+  /* ==================== 9. 6-BENCHMARK GENERAL CAPABILITY AUDIT ==================== */
   const genData = [
     { name: "SWE-bench Pro V2", sub: "642 multi-file SWE (Pass@1)", base: 91.43, ours: 90.81, delta: "-0.62%", keep: true },
     { name: "LiveCodeBench v6", sub: "1,055 competitive coding", base: 78.96, ours: 79.53, delta: "+0.57%", keep: true },
@@ -502,15 +499,15 @@ before descending vertically so the stem enters cleanly.
       .map((g) => `
         <div class="hbar-row ${g.keep ? "is-ours-row" : ""}">
           <div class="hbar-name">${g.name}<small>${g.sub}</small></div>
-          <div style="display:flex;flex-direction:column;gap:5px;">
-            <div class="hbar-track" style="height:13px;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="hbar-track" style="height:12px;">
               <div class="hbar-fill is-base" style="width:${g.base}%" data-tip="Base Qwen3.8-27B on ${g.name}: ${g.base.toFixed(2)}%"></div>
             </div>
-            <div class="hbar-track" style="height:15px;">
+            <div class="hbar-track" style="height:14px;">
               <div class="hbar-fill ${g.keep ? "is-ours" : "is-med"}" style="width:${g.ours}%" data-tip="<strong>ETA0-preview-27B</strong> on ${g.name}: ${g.ours.toFixed(2)}% (${g.delta} vs. base)"></div>
             </div>
           </div>
-          <div class="hbar-score">${g.ours.toFixed(2)}%<small style="display:block;font-size:11px;color:${g.keep ? "#0f766e" : "#64748b"}">${g.delta}</small></div>
+          <div class="hbar-score">${g.ours.toFixed(2)}%<small style="display:block;font-size:11px;color:${g.keep ? "#9f3822" : "#6b7280"}">${g.delta}</small></div>
         </div>`)
       .join("");
     bindTooltips(genChart);

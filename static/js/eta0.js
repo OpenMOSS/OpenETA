@@ -723,10 +723,7 @@ descending vertically.
     }
 
     const tocLinks = Array.from(tocNav.querySelectorAll("a"));
-    const heroHeight = heroBand ? heroBand.getBoundingClientRect().height : 0;
-    const syncRailVisibility = () => {
-      tocNav.classList.toggle("is-visible", window.scrollY > heroHeight * 0.6);
-    };
+    const syncRailVisibility = () => {};
     let spyQueued = false;
     const updateSpy = () => {
       const line = window.innerHeight * 0.3;

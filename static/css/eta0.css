@@ -1589,18 +1589,14 @@ code {
   display: none;
   position: fixed;
   top: 96px;
-  left: max(24px, calc(50vw - 520px - 276px));
+  left: calc(50vw - 656px);
   width: 240px;
   max-height: calc(100vh - 130px);
   overflow: auto;
   padding: 6px 0 28px;
   scrollbar-width: none;
   z-index: 5;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 200ms ease, transform 200ms ease;
 }
-.toc.is-visible { opacity: 1; transform: none; }
 .toc::-webkit-scrollbar { display: none; }
 .toc-h {
   margin: 0 0 16px 16px;
@@ -1638,8 +1634,17 @@ code {
   border-left-color: var(--brand);
   font-weight: 600;
 }
-@media (min-width: 1600px) {
+/* Two-column page box: the rail takes a 272 px gutter to the left of the
+   1040 px text column instead of floating in whatever margin is left over. */
+@media (min-width: 1344px) {
+  .site-nav .wrap,
+  main .wrap,
+  .site-footer .wrap {
+    width: min(1312px, calc(100% - 40px));
+    padding-left: 272px;
+  }
   .toc[data-ready="1"] { display: block; }
+  .toc-m { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .toc { transition: none; }
@@ -1681,6 +1686,6 @@ code {
   font-size: 14.5px;
   text-decoration: none;
 }
-@media (max-width: 1599px) {
+@media (max-width: 1343px) {
   .toc-m { display: block; }
 }

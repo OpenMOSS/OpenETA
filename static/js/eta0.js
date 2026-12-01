@@ -342,30 +342,33 @@ descending vertically.
   const pairedViews = {
     success: {
       subtitle: "Strict identical harness · 1,640 aligned episodes (H200 BF16 TP2, 60-min budget, dynamic 262K output). Higher is better.",
+      showBase: true,
       max: 85,
       ticks: [0, 20, 40, 60, 80],
       unit: "%",
       groups: [
-        { label: "LIBERO", sub: "400 tasks", peer: 65.25, ours: 71.75, delta: "+6.50 pp", tipPeer: "MIT PEAR: 261 / 400 (65.25%)", tipOurs: "ETA0-preview-27B: 287 / 400 (71.75%) · +6.50 pp" },
-        { label: "LIBERO-Pro", sub: "1,000 tasks", peer: 59.60, ours: 67.20, delta: "+7.60 pp", tipPeer: "MIT PEAR: 596 / 1,000 (59.60%)", tipOurs: "ETA0-preview-27B: 672 / 1,000 (67.20%) · +7.60 pp" },
-        { label: "RoboCasa", sub: "240 tasks", peer: 29.58, ours: 39.58, delta: "+10.00 pp", tipPeer: "MIT PEAR: 71 / 240 (29.58%)", tipOurs: "ETA0-preview-27B: 95 / 240 (39.58%) · +10.00 pp" },
-        { label: "1,640 Total", sub: "Full suite", peer: 56.59, ours: 64.27, delta: "+7.68 pp", tipPeer: "MIT PEAR: 928 / 1,640 (56.59%)", tipOurs: "ETA0-preview-27B: 1,054 / 1,640 (64.27%) · +126 tasks" }
+        { label: "LIBERO", sub: "400 tasks", base: 18.25, peer: 65.25, ours: 71.75, delta: "+6.50 pp", tipBase: "Qwen3.8-27B Base: 73 / 400 (18.25%)", tipPeer: "MIT PEAR: 261 / 400 (65.25%)", tipOurs: "ETA0-preview-27B: 287 / 400 (71.75%) · +6.50 pp vs. PEAR · +53.50 pp vs. Base" },
+        { label: "LIBERO-Pro", sub: "1,000 tasks", base: 19.70, peer: 59.60, ours: 67.20, delta: "+7.60 pp", tipBase: "Qwen3.8-27B Base: 197 / 1,000 (19.70%)", tipPeer: "MIT PEAR: 596 / 1,000 (59.60%)", tipOurs: "ETA0-preview-27B: 672 / 1,000 (67.20%) · +7.60 pp vs. PEAR · +47.50 pp vs. Base" },
+        { label: "RoboCasa", sub: "240 tasks", base: 35.83, peer: 29.58, ours: 39.58, delta: "+10.00 pp", tipBase: "Qwen3.8-27B Base: 86 / 240 (35.83%)", tipPeer: "MIT PEAR: 71 / 240 (29.58%, -6.25 pp below Base)", tipOurs: "ETA0-preview-27B: 95 / 240 (39.58%) · +10.00 pp vs. PEAR · +3.75 pp vs. Base" },
+        { label: "1,640 Total", sub: "Full suite", base: 21.71, peer: 56.59, ours: 64.27, delta: "+7.68 pp", tipBase: "Qwen3.8-27B Base: 356 / 1,640 (21.71%)", tipPeer: "MIT PEAR: 928 / 1,640 (56.59%)", tipOurs: "ETA0-preview-27B: 1,054 / 1,640 (64.27%) · +7.68 pp vs. PEAR · +42.56 pp vs. Base" }
       ]
     },
     time: {
       subtitle: "Average active task time across all 1,640 tasks (including 60-min timeouts). Lower is faster.",
-      max: 60,
+      showBase: true,
+      max: 62,
       ticks: [0, 15, 30, 45, 60],
       unit: "m",
       groups: [
-        { label: "LIBERO", sub: "400 tasks", peer: 31.44, ours: 28.54, delta: "-9.23%", tipPeer: "MIT PEAR avg active time: 31.44 min", tipOurs: "ETA0-preview-27B avg active time: 28.54 min (-9.23% faster)" },
-        { label: "LIBERO-Pro", sub: "1,000 tasks", peer: 33.77, ours: 31.30, delta: "-7.32%", tipPeer: "MIT PEAR avg active time: 33.77 min", tipOurs: "ETA0-preview-27B avg active time: 31.30 min (-7.32% faster)" },
-        { label: "RoboCasa", sub: "240 tasks", peer: 49.92, ours: 46.30, delta: "-7.25%", tipPeer: "MIT PEAR avg active time: 49.92 min", tipOurs: "ETA0-preview-27B avg active time: 46.30 min (-7.25% faster)" },
-        { label: "1,640 Total", sub: "Full suite", peer: 35.57, ours: 32.82, delta: "-7.72%", tipPeer: "MIT PEAR overall avg: 35.57 min", tipOurs: "ETA0-preview-27B overall avg: 32.82 min (-7.72% faster)" }
+        { label: "LIBERO", sub: "400 tasks", base: 53.10, peer: 31.44, ours: 28.54, delta: "-9.2%", tipBase: "Qwen3.8-27B Base avg time: 53.1 min (327/400 timeouts)", tipPeer: "MIT PEAR avg active time: 31.44 min", tipOurs: "ETA0-preview-27B avg active time: 28.54 min (-9.2% vs. PEAR, -46.3% vs. Base)" },
+        { label: "LIBERO-Pro", sub: "1,000 tasks", base: 52.70, peer: 33.77, ours: 31.30, delta: "-7.3%", tipBase: "Qwen3.8-27B Base avg time: 52.7 min (803/1,000 timeouts)", tipPeer: "MIT PEAR avg active time: 33.77 min", tipOurs: "ETA0-preview-27B avg active time: 31.30 min (-7.3% vs. PEAR, -40.6% vs. Base)" },
+        { label: "RoboCasa", sub: "240 tasks", base: 46.40, peer: 49.92, ours: 46.30, delta: "-7.3%", tipBase: "Qwen3.8-27B Base avg time: 46.4 min (154/240 timeouts)", tipPeer: "MIT PEAR avg active time: 49.92 min (slower than Base)", tipOurs: "ETA0-preview-27B avg active time: 46.30 min (-7.3% vs. PEAR)" },
+        { label: "1,640 Total", sub: "Full suite", base: 51.88, peer: 35.57, ours: 32.82, delta: "-7.7%", tipBase: "Qwen3.8-27B Base weighted avg: 51.88 min", tipPeer: "MIT PEAR overall avg: 35.57 min", tipOurs: "ETA0-preview-27B overall avg: 32.82 min (-7.7% vs. PEAR, -36.7% vs. Base)" }
       ]
     },
     cosolved: {
-      subtitle: "Active time on the 727 zero-recovery tasks solved by both models. Lower is faster (RoboCasa: ETA0 is 16.79% faster).",
+      subtitle: "Active time on the 727 zero-recovery tasks solved by both PEAR and ETA0. Lower is faster (RoboCasa: ETA0 is 16.79% faster).",
+      showBase: false,
       max: 30,
       ticks: [0, 10, 20, 30],
       unit: "m",
@@ -378,6 +381,7 @@ descending vertically.
     },
     tps: {
       subtitle: "Unified ~10s vLLM non-zero output throughput per TP2 replica (tokens/s). ETA0 wins +126 tasks despite lower raw TPS.",
+      showBase: false,
       max: 300,
       ticks: [0, 100, 200, 300],
       unit: "",
@@ -431,11 +435,13 @@ descending vertically.
 
   const pairedRoot = document.getElementById("paired-chart");
   const pairedSub = document.getElementById("paired-sub");
+  const legBase = document.getElementById("leg-base");
 
   function renderPairedChart(key) {
     const cfg = pairedViews[key];
     if (!pairedRoot || !cfg) return;
     if (pairedSub) pairedSub.textContent = cfg.subtitle;
+    if (legBase) legBase.style.display = cfg.showBase ? "inline-flex" : "none";
 
     const hlines = cfg.ticks
       .map((t) => {
@@ -450,9 +456,19 @@ descending vertically.
         const ho = Math.min(100, (g.ours / cfg.max) * 100);
         const vp = cfg.unit === "" ? g.peer.toFixed(1) : `${g.peer.toFixed(2)}${cfg.unit}`;
         const vo = cfg.unit === "" ? g.ours.toFixed(1) : `${g.ours.toFixed(2)}${cfg.unit}`;
+        let baseCol = "";
+        if (cfg.showBase && typeof g.base === "number") {
+          const hb = Math.min(100, (g.base / cfg.max) * 100);
+          const vb = cfg.unit === "m" ? `${g.base.toFixed(1)}m` : `${g.base.toFixed(2)}${cfg.unit}`;
+          baseCol = `
+              <div class="vbar-col">
+                <span class="vbar-val is-base">${vb}</span>
+                <div class="vbar-bar is-base" style="height:${hb}%" data-tip="${g.tipBase}"></div>
+              </div>`;
+        }
         return `
           <div class="vbar-group">
-            <div class="vbar-pair">
+            <div class="vbar-pair">${baseCol}
               <div class="vbar-col">
                 <span class="vbar-val is-peer">${vp}</span>
                 <div class="vbar-bar is-peer" style="height:${hp}%" data-tip="${g.tipPeer}"></div>
@@ -487,7 +503,7 @@ descending vertically.
 
   /* ==================== 6. FRONTIER LIBERO REFERENCE ==================== */
   const frontierRows = [
-    { name: "Qwen3.8-27B Base", sub: "Same harness · Zero-shot", val: 17.75, cls: "is-base", tip: "Base Qwen3.8-27B under our identical harness: 71 / 400 (17.75%)" },
+    { name: "Qwen3.8-27B Base", sub: "Same harness · Zero-shot", val: 18.25, cls: "is-base", tip: "Base Qwen3.8-27B under our identical harness: 73 / 400 (18.25%)" },
     { name: "GPT-6.1 Sol (medium)*", sub: "Closed frontier · PEAR blog ref", val: 48.10, cls: "is-med", tip: "GPT-6.1 Sol medium effort (cited from PEAR blog): 48.1% overall (Goal 22.8% · Object 69.2% · Spatial 58.2% · Long 42.2%)" },
     { name: "GPT-6 Astra (medium)*", sub: "Closed frontier · PEAR blog ref", val: 49.30, cls: "is-med", tip: "GPT-6 Astra medium effort (cited from PEAR blog): 49.3% overall (Goal 26.0% · Object 67.0% · Spatial 59.4% · Long 44.6%)" },
     { name: "MIT PEAR (27B RL)", sub: "Same harness · 30k–50k GPU-h RL", val: 65.25, cls: "is-peer", tip: "MIT PEAR under our identical harness: 261 / 400 (65.25%). PEAR blog reports 74.4% under its own xhigh protocol." },

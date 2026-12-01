@@ -577,8 +577,8 @@ descending vertically.
   const mixData = [
     { pct: 30, label: "Real-Robot Trajectories", sub: "AgiBot dual/single-arm · 18.7K trajectories", color: "#3b8047" },
     { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench & VLABench", color: "#93bf65" },
-    { pct: 25, label: "3D Waypoints & Poses", sub: "abc_waypoint · 1.23M trajectories", color: "#1565d8" },
-    { pct: 10, label: "Multi-Step Task Planning", sub: "abc_planning · 1.31M multi-step plans", color: "#5b9cf0" },
+    { pct: 25, label: "3D Waypoints & Poses", sub: "Waypoint data · 1.23M trajectories", color: "#1565d8" },
+    { pct: 10, label: "Multi-Step Task Planning", sub: "Planning data · 1.31M multi-step plans", color: "#5b9cf0" },
     { pct: 5,  label: "2D Grounding & PointQA", sub: "BBox / Point / Trace / PointQA localization", color: "#a3a399" }
   ];
 

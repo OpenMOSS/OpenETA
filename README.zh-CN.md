@@ -1,7 +1,7 @@
 # OpenETA
 
 <p align="center">
-  <img src="docs/assets/openeta-header-libero-merged.png" alt="OpenETA — 具身任务智能体" width="70%">
+  <img src="docs/assets/openeta-header-libero-merged.png" alt="OpenETA — 具身任务智能体" width="100%">
 </p>
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md)

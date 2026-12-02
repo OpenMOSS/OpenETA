@@ -1,7 +1,7 @@
 # OpenETA
 
 <p align="center">
-  <img src="docs/assets/openeta-header-libero-merged.png" alt="OpenETA — Embodied Task Agent" width="70%">
+  <img src="docs/assets/openeta-header-libero-merged.png" alt="OpenETA — Embodied Task Agent" width="100%">
 </p>
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)

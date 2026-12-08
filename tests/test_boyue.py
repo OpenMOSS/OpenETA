@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from eta0_run import ChatEndpoint, upper_endpoint
+from eta0.run import ChatEndpoint, upper_endpoint
 
 
 def http_failure(status, code="rate_limit", headers=None):
@@ -76,9 +76,9 @@ def test_executor_timeout_is_not_replayed(transport):
 
 
 def test_teacher_recovers_at_subgoal_transition_without_replaying_action(transport, tmp_path):
+    from eta0.harness import run
+    from eta0.hierarchy import Hierarchy
     from examples.hierarchy_demo import TwoStageRobot, lower, upper
-    from harness import run
-    from hierarchy import Hierarchy
 
     endpoint, send, sleep = transport
     robot = TwoStageRobot()

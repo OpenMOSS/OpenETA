@@ -17,38 +17,40 @@
 
 OpenETA 将从数字智能体（Digital Agent）到物理智能体（Physical Agent）的转变探索为一种新范式。它不把具身智能简化为单一的观测到动作模型，而是将智能体置于世界的因果链中，使感知、行动、验证与学习成为一个连续过程。智能由此超越对数字信息的处理，开始理解并改变现实。
 
-在这一范式下，当前 `main` 分支发布 **ETA0 System**——围绕开源 **ETA0-27B** 具身模型打造的轻量请求级工作台与推理运行时。27B 接收用户完整目标，在一轮内自主观察、规划、调用原生进度查询（`check_task_completion`）并执行连续动作；可选上层多模态模型仅在轮次边界介入，负责必要澄清、指令改写、轨迹示例或只读 Skill 卡片选择及失败轮后修订。原 Stage 2 通用多工具框架已完整归档至 [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) 分支。
+在这一范式下，当前 `main` 分支发布 **ETA0 System**——围绕开源 **ETA0-27B** 具身模型打造的轻量请求级工作台与推理运行时。27B 接收用户完整目标，在一轮内自主观察、规划、调用原生进度查询（`check_task_completion`）并执行连续动作；可选上层多模态模型仅在轮次边界介入，负责必要澄清、指令改写、轨迹示例或只读 Skill 卡片选择及失败轮后修订。原 Stage 2 通用多工具框架已完整归档至 [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) 分支。
 
-[27B 模型部署（vLLM / DFlash2）](docs/serving.md) · [请求级运行与双系统对照](docs/request-harness.md) · [进度查询配对消融](docs/progress-query-ablation.md) · [旧版轮内监督策略](docs/executor-led.md) · [基座使用说明](README.base.md)
+[27B 模型部署（vLLM / DFlash2）](docs/serving.md) · [请求级运行与双系统对照](docs/request-harness.md) · [进度查询配对消融](docs/progress-query-ablation.md) · [旧版轮内监督策略](docs/executor-led.md) · [基座使用说明](docs/base-harness.md)
 
 ## 最新动态
 
-- **2026-11-30** — **ETA0-27B 与 ETA0 System（新 `main`）：** 正式开源 **ETA0-27B** 主模型及配套 **DFlash2** 投机解码草稿权重（支持**单卡 RTX 5090 本地高速开箱部署**），同步发布轻量化请求级交接工作台：通用启动器 `deploy/serve_vllm.py`（支持标准 vLLM 与 DFlash2）、自适应长程上下文压缩、带实时双视角画面与安全停止按钮的浏览器 **GUI Gate**、声明式任务 Profile 与 SHA-256 只读 Skill 卡片，以及不预设硬件的一句话 Coding Agent 部署方案。原 Stage 2 多工具框架已归档至 [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) 分支。
+- **2026-12-08** — **双系统 v2 与 `eta0/` 包结构整理（`main`）：** 完成代码仓库结构清理（核心模块归入 `eta0/` 包、辅助脚本归入 `scripts/`），并合入最新验证通过的双系统 v2 框架（`research/`）：包含选择性快速路由、语用澄清与指令落地、停滞触发视觉诊断交接、4-Block 前缀稳定阶段压缩、1.5s MuJoCo 物理释放审计，以及针对已发布权重 [`OpenMOSS-Team/ETA0-preview-27B-1204`](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) 的原生 XML 动作协议对齐。
+
+- **2026-11-30** — **ETA0-27B 与 ETA0 System（新 `main`）：** 正式开源 **ETA0-27B** 主模型及配套 **DFlash2** 投机解码草稿权重（支持**单卡 RTX 5090 本地高速开箱部署**），同步发布轻量化请求级交接工作台：通用启动器 `deploy/serve_vllm.py`（支持标准 vLLM 与 DFlash2）、自适应长程上下文压缩、带实时双视角画面与安全停止按钮的浏览器 **GUI Gate**、声明式任务 Profile 与 SHA-256 只读 Skill 卡片，以及不预设硬件的一句话 Coding Agent 部署方案。原 Stage 2 多工具框架已归档至 [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) 分支。
 
 - **2026-10-16** — **RoboDojo 测试与人类参与的 Harness RSI：** 发布
-  [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) 分支，
+  [`release/2026-10-16-robodojo-v112-rsi`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-10-16-robodojo-v112-rsi) 分支，
   支持通过 Codex CLI 测试 RoboDojo，并提供版本化任务说明补充、粗粒度原生完成反馈和实际夹指碰撞几何。
   在 42 项任务上使用 **GPT-6 Astra / high**，阶段性累计成功覆盖率为
   **54.8% Pass@1 → 64.3% RSI Pass@2 → 66.7% RSI Pass@3**。
   这是人类参与、跨版本修订的累计结果；未完成及尚未补齐的尝试暂按未成功计入，
   不代表最终 RSI Pass@n 成功率或固定版本独立采样 pass@k。
-  [使用指南](https://github.com/OpenMOSS/OpenETA/blob/robodojo-v112/docs/robodojo-v112.md)
-  · [统计口径与逐项结果](https://github.com/OpenMOSS/OpenETA/blob/harness-stage2/docs/robodojo-rsi-results.md)
+  [使用指南](https://github.com/OpenMOSS/OpenETA/blob/release/2026-10-16-robodojo-v112-rsi/docs/robodojo-v112.md)
+  · [统计口径与逐项结果](https://github.com/OpenMOSS/OpenETA/blob/release/2026-09-06-stage2-mcp-harness/docs/robodojo-rsi-results.md)
 
   ![RoboDojo 阶段性 RSI 累计成功覆盖率](docs/assets/robodojo-rsi-progress-20261016.png)
 
 - **2026-09-06** — **Stage 2 Agent Harness：** 发布 Stage 2 闭环具身智能体 Harness（现归档于
-  [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) 分支），新增 35
+  [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) 分支），新增 35
   个经过验证的工具契约、支持持久化 Rollout 的有界多模态上下文、统一评测入口、具备可达性与碰撞感知的运动能力，以及
   Human VLM 人工操作工作台。
 
 - **2026-08-03** — **OpenETA for Codex：** 发布
-  [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) 分支，通过六个类型化工具与版本化
+  [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) 分支，通过六个类型化工具与版本化
   Operator 上下文将 Codex TUI 接入 LIBERO。使用 `gpt-5.6-sol`（medium reasoning effort），Codex + OpenETA
   在全部 130 个 LIBERO 任务上取得 **70.8% Pass@1** 和 **90.0% Pass@5**。
 
 - **2026-07-27** — **真机部署：** 发布
-  [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment)
+  [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack)
   分支，其中包含真机部署栈、硬件接口和物理智能体工具。
 
 - **2026-07-25** — **物理世界 Hello World：** OpenETA 首次公开发布，将智能体循环从数字领域延伸至物理世界。
@@ -58,6 +60,7 @@ OpenETA 将从数字智能体（Digital Agent）到物理智能体（Physical Ag
 | 权重 | 用途 | HuggingFace 仓库 |
 |---|---|---|
 | **ETA0-preview-27B** | 主执行模型（BF16，基于 Qwen3.8-27B 微调，支持标准 vLLM 与 DFlash2） | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
+| **ETA0-preview-27B-1204** | 更新版 XML 动作协议主执行权重，与双系统 v2（`xml_action` 模式）对齐 | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
 | **ETA0-preview-27B-DFlash2** | 配套 DFlash2 投机解码草稿权重（~1.92B BF16，支持**单卡 RTX 5090 本地高速开箱部署**） | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
 
 本仓库提供无内网路径硬编码的通用启动脚本 [deploy/serve_vllm.py](deploy/serve_vllm.py)，自动按本地 GPU 数量与显存配置 TP 和上下文长度、完成 512×512 视觉验收并生成 `client.json`：
@@ -136,12 +139,12 @@ uv pip install -e '.[dev]'
 
 | 分支 / 仓库 | 定位与内容 |
 |---|---|
-| `main`（当前） | **ETA0-27B 与 ETA0 System**：请求级工作台、vLLM/DFlash2 推理启动器、GUI Gate、LIBERO 评测、声明式 Profile 与只读 Skill 卡片 |
-| [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) | 归档的 Stage 2 通用多工具框架（35 个 MCP 工具契约、TUI、MetaWorld / ManiSkill / RoboCasa / BEHAVIOR / Genesis） |
-| [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) | RoboDojo Codex CLI 评测与 RSI 实验分支 |
-| [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) | 轻量 Codex TUI 接入 LIBERO 分支 |
-| [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment) | 真机部署栈与硬件接口（UR5e / RealSense） |
-| [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | 同源多机型与 Franka/DROID 真机兄弟仓库（`readback → preview → execute`、PiPER、Galaxea R1 Pro），共享可插拔 `harness.py` 主循环 |
+| `main`（当前） | **ETA0-27B 与 ETA0 System（2026-11-30 / 2026-12-08）**：`eta0/` 运行时、双系统 v2（`research/`）、vLLM/DFlash2 推理启动器、GUI Gate、LIBERO 评测、声明式 Profile 与只读 Skill 卡片 |
+| [`release/2026-10-16-robodojo-v112-rsi`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-10-16-robodojo-v112-rsi) | **2026-10-16 Release**：RoboDojo v112 Codex CLI 评测与阶段性人类参与 RSI 实验 |
+| [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) | **2026-09-06 Release**：归档的 Stage 2 通用多工具框架（35 个 MCP 工具契约、TUI、MetaWorld / ManiSkill / RoboCasa / BEHAVIOR / Genesis） |
+| [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) | **2026-08-03 Release**：OpenETA for Codex — 轻量 Codex TUI 接入 LIBERO |
+| [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack) | **2026-07-27 Release**：真机部署栈与硬件接口（UR5e / RealSense） |
+| [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | 同源多机型与 Franka/DROID 真机兄弟仓库（`readback → preview → execute`、PiPER、Galaxea R1 Pro），共享可插拔 `eta0/harness.py` 主循环 |
 
 ## 进阶 CLI 与多模式评测
 

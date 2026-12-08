@@ -7,8 +7,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 
-from hierarchy import phrase
-from request_harness import GateCancelled, image_url
+from eta0.hierarchy import phrase
+from eta0.request_harness import GateCancelled, image_url
 
 
 class _ReusableHTTPServer(ThreadingHTTPServer):

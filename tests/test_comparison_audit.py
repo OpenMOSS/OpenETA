@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from deploy.audit_comparison import audit_result
+from scripts.audit_comparison import audit_result
 
 
 @pytest.mark.parametrize(

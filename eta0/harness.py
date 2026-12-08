@@ -17,9 +17,10 @@ from typing import Protocol
 
 from PIL import Image
 
-from rollout_context import bind_observation_examples
-from tcp_overlay import CameraCalibration, RobotGeometry, render_tcp_overlay
-from visual_query import QUERY_NOTICE, QUERY_STAGES, query
+from eta0.prefix_context import CONTEXT_LAYOUTS, FourBlockContextSerializer
+from eta0.rollout_context import bind_observation_examples
+from eta0.tcp_overlay import CameraCalibration, RobotGeometry, render_tcp_overlay
+from eta0.visual_query import QUERY_NOTICE, QUERY_STAGES, query
 
 
 @dataclass
@@ -124,8 +125,14 @@ def run(
     attempt_context=(),
     on_observation=None,
     should_stop=None,
+    on_step_boundary=None,
+    message_parser=None,
+    protocol_formatter=None,
     observation_writer=write_observation,
     query_backend=None,
+    context_layout="legacy",
+    stage_stride=6,
+    include_init_image=False,
 ):
     """Policy(messages) returns a complete chat-completions response.
 
@@ -148,6 +155,21 @@ def run(
         raise ValueError("create a fresh hierarchy per episode")
     if wall_time_s is not None and wall_time_s <= 0:
         raise ValueError("wall_time_s must be positive")
+    if context_layout not in CONTEXT_LAYOUTS:
+        raise ValueError(f"unsupported context_layout: {context_layout}")
+    if type(stage_stride) is not int or stage_stride < 1:
+        raise ValueError("stage_stride must be a positive integer")
+    serializer = (
+        FourBlockContextSerializer(
+            task=instruction,
+            layout=context_layout,
+            stage_stride=stage_stride,
+            include_init_image=include_init_image,
+            xml_mode=protocol_formatter is not None,
+        )
+        if context_layout != "legacy"
+        else None
+    )
     deadline = time.monotonic() + wall_time_s if wall_time_s is not None else float("inf")
 
     def out_of_time():
@@ -155,7 +177,7 @@ def run(
             return budget.clock() >= budget.lower_deadline()
         return time.monotonic() >= deadline
 
-    transition = trigger = None
+    transition = trigger = boundary_kind = None
     executing = False
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=False)
@@ -179,6 +201,7 @@ def run(
             "zero ticks, and shares the visual query limit."
         )
     calls = actions = rejected = queries = completion_queries = local_queries = 0
+    last_queried_completion = None
     observation_messages = []
     observation = None
 
@@ -201,6 +224,10 @@ def run(
         )
         if hierarchy is not None:
             result["upper_calls"] = hierarchy.calls
+        if serializer is not None:
+            result["context_layout"] = context_layout
+            result["stage_stride"] = None if context_layout == "prefix_stable" else stage_stride
+            result["stage_rollovers"] = serializer.rollovers
         if budget:
             result.update(budget.metrics())
         if detail:
@@ -241,15 +268,19 @@ def run(
                 context, obs_message = observation_writer(observation, folder, instruction)
                 messages.append(obs_message)
                 observation_messages.append([len(messages) - 1])
-                # Evict image bytes only. Text and returned reasoning remain.
-                for group in observation_messages[:-keep_observations]:
-                    for index in group:
-                        messages[index]["content"] = [
-                            text("[Older image omitted; text retained.]")
-                            if part["type"] == "image_url"
-                            else part
-                            for part in messages[index]["content"]
-                        ]
+                if serializer is None:
+                    # Legacy sliding-eviction path: evict image bytes after keep_observations.
+                    omitted_part = (
+                        protocol_formatter.format_omitted_image()
+                        if protocol_formatter is not None
+                        else text("[Older image omitted; text retained.]")
+                    )
+                    for group in observation_messages[:-keep_observations]:
+                        for index in group:
+                            messages[index]["content"] = [
+                                dict(omitted_part) if part["type"] == "image_url" else part
+                                for part in messages[index]["content"]
+                            ]
                 event("observation", context=context, folder=str(folder.name))
                 if on_observation is not None:
                     wrist_overlay_path = folder / "wrist_overlay.png"
@@ -266,8 +297,37 @@ def run(
                         event("completion_evidence", receipt=completion)
 
             inference = messages
+            boundary_hint = None
+            if on_step_boundary is not None and boundary_kind is not None:
+                kind_now = boundary_kind
+                boundary_kind = None
+                visible_context = dict(context)
+                if progress_access != "default":
+                    visible_context["completion"] = last_queried_completion
+                decision = on_step_boundary(
+                    kind=kind_now,
+                    actions=actions,
+                    calls=calls,
+                    observation=observation,
+                    context=visible_context,
+                    transition=transition,
+                    trigger=trigger,
+                )
+                if isinstance(decision, dict):
+                    decision_action = decision.get("action")
+                    if decision_action == "handoff":
+                        event("boundary_handoff", detail=decision.get("detail"))
+                        return finish("handoff", decision.get("detail"))
+                    if decision_action == "inject_hint" and decision.get("hint"):
+                        boundary_hint = decision["hint"]
+                        event(
+                            "boundary_hint",
+                            hint=boundary_hint,
+                            detail=decision.get("detail"),
+                        )
+            hierarchy_guidance = None
             if hierarchy is not None:
-                from hierarchy import ControlStop, Frame
+                from eta0.hierarchy import ControlStop, Frame
 
                 try:
                     guidance = hierarchy.prepare(
@@ -276,34 +336,65 @@ def run(
                 except ControlStop as stop:
                     return finish(stop.reason, stop.detail)
                 trigger = None
-                if guidance and getattr(hierarchy, "advisory_only", False):
-                    # Keep the action contract intact. Guidance lives only in this request.
-                    latest = messages[-1]
-                    inference = [
-                        *messages[:-1],
-                        dict(latest, content=[text(guidance), *latest["content"]]),
-                    ]
-                elif guidance:
-                    inference = [
-                        dict(role="system", content=messages[0]["content"] + "\n" + guidance),
-                        *messages[1:],
-                    ]
+                if guidance:
+                    hierarchy_guidance = guidance
+                    if serializer is None:
+                        if getattr(hierarchy, "advisory_only", False):
+                            # Keep the action contract intact. Guidance lives only in this request.
+                            latest = messages[-1]
+                            inference = [
+                                *messages[:-1],
+                                dict(latest, content=[text(guidance), *latest["content"]]),
+                            ]
+                        else:
+                            inference = [
+                                dict(
+                                    role="system",
+                                    content=messages[0]["content"] + "\n" + guidance,
+                                ),
+                                *messages[1:],
+                            ]
             if out_of_time():
                 return finish("wall_time_budget")
-            if attempt_context:
-                # Attach frozen examples only to the latest decision, inside tokenizer accounting.
-                latest = inference[-1]
-                inference = [
-                    *inference[:-1],
-                    dict(latest, content=[*attempt_context, *latest["content"]]),
-                ]
-            wire = (
-                context_compactor.prepare(inference)
-                if context_compactor is not None
-                else copy.deepcopy(inference)
-            )
-            if bind_observation_ids:
-                wire = bind_observation_examples(wire)
+            if serializer is not None:
+                tail_hints = [h for h in (hierarchy_guidance, boundary_hint) if h]
+                combined_hint = "\n\n".join(tail_hints) if tail_hints else None
+                wire, layout_meta = serializer.build_wire(
+                    messages,
+                    attempt_context=attempt_context,
+                    boundary_hint=combined_hint,
+                    bind_observation_ids=bind_observation_ids,
+                )
+                if layout_meta["rolled_over"]:
+                    event("context_stage_rollover", **layout_meta)
+                    if context_compactor is not None:
+                        context_compactor.memory = None
+                        context_compactor.cutoff = 1
+                        context_compactor.removed_indices.clear()
+                        context_compactor.stripped_reasoning_indices.clear()
+                if context_compactor is not None:
+                    wire = context_compactor.prepare(wire)
+            else:
+                if boundary_hint:
+                    latest = inference[-1]
+                    inference = [
+                        *inference[:-1],
+                        dict(latest, content=[text(boundary_hint), *latest["content"]]),
+                    ]
+                if attempt_context:
+                    # Attach frozen examples to the latest decision inside tokenizer accounting.
+                    latest = inference[-1]
+                    inference = [
+                        *inference[:-1],
+                        dict(latest, content=[*attempt_context, *latest["content"]]),
+                    ]
+                wire = (
+                    context_compactor.prepare(inference)
+                    if context_compactor is not None
+                    else copy.deepcopy(inference)
+                )
+                if bind_observation_ids:
+                    wire = bind_observation_examples(wire)
             response = policy(wire)
             calls += 1
             event("response", response=response)
@@ -314,15 +405,20 @@ def run(
                     "role": "assistant",
                     **{
                         key: message[key]
-                        for key in ("content", "reasoning", "reasoning_content")
+                        for key in ("content", "reasoning", "reasoning_content", "tool_calls")
                         if key in message
                     },
                 }
             )
             try:
-                if choice["finish_reason"] != "stop":
+                allowed_finish = ("stop", "tool_calls") if message_parser is not None else ("stop",)
+                if choice["finish_reason"] not in allowed_finish:
                     raise ValueError("incomplete generation")
-                action = parse_action(message.get("content") or "")
+                action = (
+                    message_parser(message)
+                    if message_parser is not None
+                    else parse_action(message.get("content") or "")
+                )
                 if action.get("observation_id") != observation.robot.observation_id:
                     raise ValueError("stale or missing observation_id")
                 if action.get("stage") == "finish":
@@ -343,18 +439,19 @@ def run(
                         event("finish_feedback", feedback=feedback)
                         if successful:
                             return finish("native_success")
-                        messages.append(
-                            {
-                                "role": "user",
-                                "content": [
-                                    text(feedback),
-                                    text(
-                                        "The environment has not judged this task successful. "
-                                        "Continue from the current measured observation."
-                                    ),
-                                ],
-                            }
+                        boundary_kind = "finish_feedback"
+                        finish_parts = (
+                            protocol_formatter.format_finish_feedback(feedback)
+                            if protocol_formatter is not None
+                            else [
+                                text(feedback),
+                                text(
+                                    "The environment has not judged this task successful. "
+                                    "Continue from the current measured observation."
+                                ),
+                            ]
                         )
+                        messages.append({"role": "user", "content": finish_parts})
                         continue
                     return finish("model_finish")
                 if action.get("stage") == "check_task_completion":
@@ -369,6 +466,7 @@ def run(
                     queries += 1
                     completion_queries += 1
                     local_queries += 1
+                    last_queried_completion = copy.deepcopy(completion)
                     event("completion_query", request=action, receipt=completion, executed_ticks=0)
                     messages.append({"role": "user", "content": [text(completion)]})
                     continue
@@ -380,9 +478,15 @@ def run(
                     benchmark.validate_action(action, observation)
             except (ValueError, TypeError, KeyError) as error:
                 trigger = "rejected_action: " + str(error)
+                boundary_kind = "rejection"
                 rejected += 1
                 event("rejection", error=str(error), executed=False)
-                messages.append({"role": "user", "content": [text("Rejected: " + str(error))]})
+                rej_parts = (
+                    protocol_formatter.format_rejection(error)
+                    if protocol_formatter is not None
+                    else [text("Rejected: " + str(error))]
+                )
+                messages.append({"role": "user", "content": rej_parts})
                 continue
             if action.get("stage") in query_stages:
                 queries += 1
@@ -396,11 +500,20 @@ def run(
                     image=str(query_path.relative_to(out)),
                     executed_ticks=0,
                 )
+                qf_part = (
+                    protocol_formatter.format_query_feedback(
+                        query_feedback,
+                        queries_used=local_queries,
+                        max_queries=max_queries_per_observation,
+                    )
+                    if protocol_formatter is not None
+                    else text(query_feedback)
+                )
                 messages.append(
                     {
                         "role": "user",
                         "content": [
-                            text(query_feedback),
+                            qf_part,
                             image_part(query_path),
                         ],
                     }
@@ -420,6 +533,7 @@ def run(
             executing = False
             actions += 1
             transition = dict(action=action, feedback=feedback)
+            boundary_kind = "execution"
             event("execution", feedback=feedback)
             if getattr(benchmark, "completion", None) is not None:
                 event("completion_evidence", receipt=benchmark.completion)
@@ -427,7 +541,12 @@ def run(
                 feedback.get(k) for k in ("interrupted", "error")
             ):
                 trigger = "controller_feedback"
-            messages.append({"role": "user", "content": [text({"execution": feedback})]})
+            exec_parts = (
+                protocol_formatter.format_execution(feedback)
+                if protocol_formatter is not None
+                else [text({"execution": feedback})]
+            )
+            messages.append({"role": "user", "content": exec_parts})
             observation = None
     except TimeoutError:
         if not executing and out_of_time():

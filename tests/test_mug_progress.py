@@ -1,6 +1,6 @@
 import pytest
 
-from deploy.audit_mug_progress import PlacementReview, audit, demo_samples
+from scripts.audit_mug_progress import PlacementReview, audit, demo_samples
 
 
 @pytest.mark.parametrize("partial", [(True, False), (False, True)])

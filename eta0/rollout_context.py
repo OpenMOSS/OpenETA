@@ -141,13 +141,18 @@ def bind_observation_examples(messages):
     ids = observation_ids(wire)
     if not ids:
         raise ValueError("policy request has no physical observation ID")
-    current = json.dumps(ids[-1], ensure_ascii=False)
+    current_raw = ids[-1]
+    current = json.dumps(current_raw, ensure_ascii=False)
     for message in wire:
         if message.get("role") != "system" or not isinstance(message.get("content"), str):
             continue
         for placeholder in ("CURRENT", "COPY_CURRENT"):
             message["content"] = message["content"].replace(
                 '"observation_id":' + json.dumps(placeholder), '"observation_id":' + current
+            )
+            message["content"] = message["content"].replace(
+                f"<observation_id>{placeholder}</observation_id>",
+                f"<observation_id>{current_raw}</observation_id>",
             )
         message["content"] += "\nFor this call the current observation_id is " + current + ".\n"
     return wire
@@ -222,6 +227,9 @@ def strip_historical_examples(messages):
     return cleaned
 
 
+_XML_OBS_ID_RE = re.compile(r"<observation_id>([^<]+)</observation_id>")
+
+
 def observation_ids(messages):
     ids = []
     for message in messages:
@@ -230,13 +238,22 @@ def observation_ids(messages):
         for part in message["content"]:
             if part.get("type") != "text":
                 continue
-            try:
-                context = json.loads(part["text"])
-            except (ValueError, TypeError):
+            raw_text = part.get("text")
+            if not isinstance(raw_text, str):
                 continue
+            obs_id = None
+            try:
+                context = json.loads(raw_text)
+            except (ValueError, TypeError):
+                context = None
             if isinstance(context, dict) and isinstance(context.get("observation_id"), str):
-                if context["observation_id"] not in ids:
-                    ids.append(context["observation_id"])
+                obs_id = context["observation_id"]
+            else:
+                match = _XML_OBS_ID_RE.search(raw_text)
+                if match:
+                    obs_id = match.group(1).strip()
+            if obs_id and obs_id not in ids:
+                ids.append(obs_id)
     return ids
 
 
@@ -416,7 +433,9 @@ class HistoryCompactor:
                 and isinstance(parts, list)
                 and len(parts) == 1
                 and parts[0].get("type") == "text"
-                and parts[0].get("text", "").startswith("Rejected: ")
+                and parts[0]
+                .get("text", "")
+                .startswith(("Rejected: ", "Rejected without executing any action: "))
             ):
                 pairs.append((i, i + 1))
         # Keep the latest error/attempt verbatim so the next call can repair it.

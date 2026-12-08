@@ -277,17 +277,18 @@ def run_queue(args, plan):
     checkout = args.libero_source_root.resolve(strict=True)
     # Only nonsecret fields are persisted. Pin scheduling and code across resumptions.
     files = [
-        "harness.py",
-        "eta0_run.py",
-        "libero_semantics.py",
-        "rollout_context.py",
-        "visual_query.py",
-        "tcp_overlay.py",
-        "tcp_overlay_adapter.py",
-        "executor_led.py",
+        "eta0/harness.py",
+        "eta0/run.py",
+        "eta0/libero_semantics.py",
+        "eta0/rollout_context.py",
+        "eta0/visual_query.py",
+        "eta0/tcp_overlay.py",
+        "eta0/tcp_overlay_adapter.py",
+        "eta0/executor_led.py",
         "deploy/run_libero.py",
-        "deploy/libero40.py",
-        "deploy/progress_ablation.py",
+        "scripts/eta0_run.py",
+        "scripts/libero40.py",
+        "scripts/progress_ablation.py",
     ]
     setup = dict(
         clients=[p["base_url"] for p in profiles],

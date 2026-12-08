@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from deploy import progress_ablation as study
+from eta0.harness import run
 from examples.hierarchy_demo import TwoStageRobot, reply
-from harness import run
+from scripts import progress_ablation as study
 
 
 @pytest.mark.parametrize("access", ["on_request", "hidden"])

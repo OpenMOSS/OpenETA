@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-import eta0_run
 from deploy import first_run
+from eta0 import run as eta0_run
+from eta0.harness import run
+from eta0.request_harness import PROTOCOL, DemoLibrary, run_request
+from eta0.rollout_context import strip_historical_examples
 from eta0_gate import RequestGate
 from examples.dry_run import fake_policy
 from examples.hierarchy_demo import TwoStageRobot
-from harness import run
-from request_harness import PROTOCOL, DemoLibrary, run_request
-from rollout_context import strip_historical_examples
 
 
 def test_adaptive_context_budget_and_tokenize_fallback():

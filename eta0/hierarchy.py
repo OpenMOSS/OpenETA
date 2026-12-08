@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from harness import image_part, parse_action, text
+from eta0.harness import image_part, parse_action, text
 
 PLAN = """Interpret the user's goal using the current views and any clarification. Preserve object
 identities, relations, order constraints and all requested end states. If ambiguity would change a

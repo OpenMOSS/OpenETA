@@ -2,9 +2,9 @@ import json
 
 import pytest
 
+from eta0.harness import run
+from eta0.hierarchy import Hierarchy
 from examples.hierarchy_demo import TwoStageRobot, lower, reply, upper
-from harness import run
-from hierarchy import Hierarchy
 
 
 def episode(tmp_path, director, executor=lower):
@@ -136,7 +136,7 @@ def test_teacher_budget_stops_before_motion(tmp_path):
 
 
 def test_truncated_mode_retries_only_generation_then_restores_thinking():
-    from eta0_run import ExecutorPolicy
+    from eta0.run import ExecutorPolicy
 
     class Endpoint:
         def __init__(self):

@@ -1,0 +1,19 @@
+{
+  "schema_version": "research-v2-config-v1",
+  "arm_name": "arm1_selective_prepare_1204_xml",
+  "routing_mode": "selective_fast_path",
+  "upper_protocol": "xml",
+  "executor_protocol": "xml_action",
+  "clarify": true,
+  "rewrite": true,
+  "max_clarification_turns": 2,
+  "rescue_mode": "off",
+  "max_rescues": 0,
+  "experience_mode": "off",
+  "total_wall_seconds": 2700,
+  "total_max_actions": 120,
+  "total_max_calls": 360,
+  "upper_wall_seconds": 300,
+  "max_upper_calls": 6,
+  "max_sessions": 1
+}

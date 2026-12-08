@@ -17,26 +17,28 @@
 
 OpenETA は、デジタルエージェント（Digital Agent）から物理エージェント（Physical Agent）への移行を新たなパラダイムとして探求します。身体性知能を単なる「観測から行動への写像」に還元するのではなく、エージェントを世界の因果連鎖の内部に配置することで、知覚・行動・検証・学習をひとつの連続したプロセスとして統合します。
 
-このパラダイムに基づき、現在の `main` ブランチではオープンウェイトの具身モデル **ETA0-27B** を中心とした軽量ワークベンチ＆推論基盤 **ETA0 System** を提供します。ETA0-27B はユーザーの最終目標を受け取り、1 ラウンド内で自律的に観察・計画・ネイティブ進捗確認（`check_task_completion`）・連続アクション実行を行います。任意の上位マルチモーダルモデルはラウンド境界でのみ介入し、必要な確認質問、指示のグラウンディング、成功例や読み取り専用スキルカードの選択、および予算到達後の引き継ぎ改訂を担います。旧 Stage 2 マルチツール基盤は [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) ブランチに保存されています。
+このパラダイムに基づき、現在の `main` ブランチではオープンウェイトの具身モデル **ETA0-27B** を中心とした軽量ワークベンチ＆推論基盤 **ETA0 System** を提供します。ETA0-27B はユーザーの最終目標を受け取り、1 ラウンド内で自律的に観察・計画・ネイティブ進捗確認（`check_task_completion`）・連続アクション実行を行います。任意の上位マルチモーダルモデルはラウンド境界でのみ介入し、必要な確認質問、指示のグラウンディング、成功例や読み取り専用スキルカードの選択、および予算到達後の引き継ぎ改訂を担います。旧 Stage 2 マルチツール基盤は [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) ブランチに保存されています。
 
-[27B モデル配備ガイド（vLLM / DFlash2）](docs/serving.md) · [リクエスト単位実行と対照評価](docs/request-harness.md) · [進捗クエリ対照アブレーション](docs/progress-query-ablation.md) · [旧版ラウンド内監督方式](docs/executor-led.md) · [ベースハーネス仕様](README.base.md)
+[27B モデル配備ガイド（vLLM / DFlash2）](docs/serving.md) · [リクエスト単位実行と対照評価](docs/request-harness.md) · [進捗クエリ対照アブレーション](docs/progress-query-ablation.md) · [旧版ラウンド内監督方式](docs/executor-led.md) · [ベースハーネス仕様](docs/base-harness.md)
 
 ## 最新情報（What's New）
 
-- **2026-11-30** — **ETA0-27B & ETA0 System（新 `main`）：** **ETA0-27B** 本体および **DFlash2** 投機的デコーディング用ドラフト重み（**RTX 5090 単GPU での高速ローカル起動に対応**）を公開するとともに、軽量なリクエスト境界ワークベンチをリリースしました。汎用起動スクリプト `deploy/serve_vllm.py`（標準 vLLM / DFlash2）、適応型コンテキスト圧縮、ライブ 2 視点映像・安全停止ボタンを備えたブラウザ **GUI Gate**、宣言的タスクプロファイル＆SHA-256 検証済み読み取り専用スキルカード、およびハードウェア非依存のワンプロンプト配備を提供します。旧 Stage 2 マルチツール基盤は [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) ブランチへアーカイブしました。
+- **2026-12-08** — **デュアルシステム v2 ＆ `eta0/` パッケージ整理（`main`）：** コア実行系を `eta0/` パッケージ、補助ツールを `scripts/` に整理し、デュアルシステム v2 ハーネス（`research/`）を統合しました。選択的ファストパス・ルーティング、語用的明確化とグラウンディング、停滞トリガー型視覚診断ハンドオフ、4 ブロック接頭辞安定ステージ圧縮、1.5 秒 MuJoCo 物理リリース監査、および公開済み重み [`OpenMOSS-Team/ETA0-preview-27B-1204`](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) 向けネイティブ XML アクション整合を備えています。
+
+- **2026-11-30** — **ETA0-27B & ETA0 System（新 `main`）：** **ETA0-27B** 本体および **DFlash2** 投機的デコーディング用ドラフト重み（**RTX 5090 単GPU での高速ローカル起動に対応**）を公開するとともに、軽量なリクエスト境界ワークベンチをリリースしました。汎用起動スクリプト `deploy/serve_vllm.py`（標準 vLLM / DFlash2）、適応型コンテキスト圧縮、ライブ 2 視点映像・安全停止ボタンを備えたブラウザ **GUI Gate**、宣言的タスクプロファイル＆SHA-256 検証済み読み取り専用スキルカード、およびハードウェア非依存のワンプロンプト配備を提供します。旧 Stage 2 マルチツール基盤は [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) ブランチへアーカイブしました。
 
 - **2026-10-16** — **RoboDojo + 人間協調型 Harness RSI：**
-  [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) ブランチで RoboDojo 向け Codex CLI ハーネスを追加。42 タスク・**GPT-6 Astra / high** での暫定累積カバレッジは **54.8% Pass@1 → 64.3% RSI Pass@2 → 66.7% RSI Pass@3** を達成しました（バージョン横断・人間補助付きの中間値）。
-  [セットアップ](https://github.com/OpenMOSS/OpenETA/blob/robodojo-v112/docs/robodojo-v112.md) ·
-  [評価プロトコルと詳細結果](https://github.com/OpenMOSS/OpenETA/blob/harness-stage2/docs/robodojo-rsi-results.md)
+  [`release/2026-10-16-robodojo-v112-rsi`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-10-16-robodojo-v112-rsi) ブランチで RoboDojo 向け Codex CLI ハーネスを追加。42 タスク・**GPT-6 Astra / high** での暫定累積カバレッジは **54.8% Pass@1 → 64.3% RSI Pass@2 → 66.7% RSI Pass@3** を達成しました（バージョン横断・人間補助付きの中間値）。
+  [セットアップ](https://github.com/OpenMOSS/OpenETA/blob/release/2026-10-16-robodojo-v112-rsi/docs/robodojo-v112.md) ·
+  [評価プロトコルと詳細結果](https://github.com/OpenMOSS/OpenETA/blob/release/2026-09-06-stage2-mcp-harness/docs/robodojo-rsi-results.md)
 
   ![RoboDojo interim RSI cumulative success coverage](docs/assets/robodojo-rsi-progress-20261016.png)
 
-- **2026-09-06** — **Stage 2 Agent Harness：** 35 の検証済みツール契約・永続ロールアウト付き有界コンテキスト・Human VLM コンソールを備えた Stage 2 閉ループ基盤を公開（現在は [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) に保存）。
+- **2026-09-06** — **Stage 2 Agent Harness：** 35 の検証済みツール契約・永続ロールアウト付き有界コンテキスト・Human VLM コンソールを備えた Stage 2 閉ループ基盤を公開（現在は [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) に保存）。
 
-- **2026-08-03** — **OpenETA for Codex：** [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) ブランチを公開。`gpt-5.6-sol`（medium reasoning effort）により全 130 LIBERO タスクで **70.8% Pass@1**・**90.0% Pass@5** を達成。
+- **2026-08-03** — **OpenETA for Codex：** [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) ブランチを公開。`gpt-5.6-sol`（medium reasoning effort）により全 130 LIBERO タスクで **70.8% Pass@1**・**90.0% Pass@5** を達成。
 
-- **2026-07-27** — **実機配備：** 実機配備スタック・ハードウェアインタフェースを含む [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment) ブランチを公開。
+- **2026-07-27** — **実機配備：** 実機配備スタック・ハードウェアインタフェースを含む [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack) ブランチを公開。
 
 - **2026-07-25** — **Physical Hello World：** エージェントループを物理世界へ拡張する OpenETA 初回公開。
 
@@ -45,6 +47,7 @@ OpenETA は、デジタルエージェント（Digital Agent）から物理エ�
 | 重み | 用途 | HuggingFace リポジトリ |
 |---|---|---|
 | **ETA0-preview-27B** | メイン実行モデル（BF16、Qwen3.8-27B ベース、標準 vLLM / DFlash2 対応） | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
+| **ETA0-preview-27B-1204** | デュアルシステム v2（`xml_action` プロトコル）整合の更新版 XML アクション実行重み | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
 | **ETA0-preview-27B-DFlash2** | DFlash2 投機的デコーディング用ドラフト重み（~1.92B BF16、**RTX 5090 単GPU での高速ローカル起動に対応**） | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
 
 本リポジトリには社内パス依存を排除した汎用起動スクリプト [deploy/serve_vllm.py](deploy/serve_vllm.py) が含まれており、ローカル NVIDIA GPU の枚数と VRAM を自動検出して TP・コンテキスト長を決定し、512×512 画像カナリア検証後に `client.json` を自動出力します：
@@ -123,12 +126,12 @@ uv pip install -e '.[dev]'
 
 | ブランチ / リポジトリ | 概要 |
 |---|---|
-| `main`（現在） | **ETA0-27B & ETA0 System**：リクエスト境界ワークベンチ、vLLM/DFlash2 配備、GUI Gate、LIBERO 評価、プロファイル＆読み取り専用スキルカード |
-| [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) | 旧 Stage 2 汎用マルチツール基盤（35 MCP ツール契約、TUI、MetaWorld / ManiSkill / RoboCasa / BEHAVIOR / Genesis） |
-| [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) | RoboDojo Codex CLI 評価および RSI 実験ブランチ |
-| [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) | LIBERO 向け軽量 Codex TUI 統合ブランチ |
-| [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment) | 実機配備スタック＆ハードウェアインタフェース（UR5e / RealSense） |
-| [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | マルチロボット＆実機 Franka/DROID 姉妹リポジトリ（`readback → preview → execute`、PiPER、Galaxea R1 Pro）。差し替え可能な `harness.py` ループを共有 |
+| `main`（現在） | **ETA0-27B & ETA0 System（2026-11-30 / 2026-12-08）**：`eta0/` ランタイム、デュアルシステム v2（`research/`）、vLLM/DFlash2 配備、GUI Gate、LIBERO 評価、プロファイル＆読み取り専用スキルカード |
+| [`release/2026-10-16-robodojo-v112-rsi`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-10-16-robodojo-v112-rsi) | **2026-10-16 Release**：RoboDojo v112 Codex CLI 評価および暫定 RSI 実験 |
+| [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) | **2026-09-06 Release**：旧 Stage 2 汎用マルチツール基盤（35 MCP ツール契約、TUI、MetaWorld / ManiSkill / RoboCasa / BEHAVIOR / Genesis） |
+| [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) | **2026-08-03 Release**：OpenETA for Codex — LIBERO 向け軽量 Codex TUI 統合 |
+| [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack) | **2026-07-27 Release**：実機配備スタック＆ハードウェアインタフェース（UR5e / RealSense） |
+| [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | マルチロボット＆実機 Franka/DROID 姉妹リポジトリ（`readback → preview → execute`、PiPER、Galaxea R1 Pro）。差し替え可能な `eta0/harness.py` ループを共有 |
 
 ## 詳細 CLI とマルチモード評価
 

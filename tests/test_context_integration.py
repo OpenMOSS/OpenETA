@@ -4,8 +4,8 @@ import json
 import pytest
 from test_harness import Robot, response
 
-from harness import run
-from rollout_context import CompactionError, HistoryCompactor
+from eta0.harness import run
+from eta0.rollout_context import CompactionError, HistoryCompactor
 
 
 def test_compact_recovers_one_observation_without_old_cot_and_keeps_audit(tmp_path):

@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-import eta0_run
 from deploy.build_demo_library import build
+from eta0 import run as eta0_run
+from eta0.request_harness import DemoLibrary, run_request
 from examples.hierarchy_demo import TwoStageRobot, reply
-from request_harness import DemoLibrary, run_request
 
 
 @pytest.fixture
@@ -103,7 +103,7 @@ def test_request_cli_preserves_round_boundary(tmp_path, monkeypatch, library, re
 
     monkeypatch.setitem(
         sys.modules,
-        "rollout_libero_minimal",
+        "eta0.rollout_libero_minimal",
         SimpleNamespace(ACTION_PROMPT="Use fake_step.", LiberoAdapter=Robot),
     )
     monkeypatch.setattr(
@@ -222,7 +222,7 @@ def test_provenance_and_unknown_demo(tmp_path, library):
 
 
 def test_upper_waits_through_query_and_false_finish(tmp_path):
-    from harness import run
+    from eta0.harness import run
 
     robot = TwoStageRobot()
     robot.completion = {"status": "pending"}
@@ -266,7 +266,7 @@ def test_upper_waits_through_query_and_false_finish(tmp_path):
 
 
 def test_pilot_excludes_incomplete_and_unmatched_cases(tmp_path):
-    from deploy.request_comparison import score
+    from scripts.request_comparison import score
 
     row = dict(status="scored", identity=["a"], success=False)
     assert score(dict(baseline=row, dual=dict(row, success=True))) == "win"
@@ -294,7 +294,7 @@ def test_upper_call_budget_retains_confirmed_answer(tmp_path):
 
 
 def test_40_task_report_keeps_missing_cases_out_of_denominator(tmp_path):
-    from deploy.request_comparison import ARMS, cases, report
+    from scripts.request_comparison import ARMS, cases, report
 
     assert len(set(cases())) == len(cases()) == 40
     suite, task = cases()[0]
@@ -326,8 +326,7 @@ def test_40_task_report_keeps_missing_cases_out_of_denominator(tmp_path):
 def test_resume_retains_completed_and_replays_only_interrupted(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deploy import request_comparison as runner
-
+    from scripts import request_comparison as runner
     original = tmp_path / "first/batch"
     resume = tmp_path / "retry/batch"
     args = SimpleNamespace(
@@ -368,8 +367,7 @@ def test_resume_retains_completed_and_replays_only_interrupted(tmp_path, monkeyp
 def test_preparation_failure_is_preserved_and_reported_as_unfulfilled(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deploy import request_comparison as runner
-
+    from scripts import request_comparison as runner
     original = tmp_path / "first/batch"
     suite, task = runner.cases()[0]
     folder = original / suite / f"task-{task:02d}"

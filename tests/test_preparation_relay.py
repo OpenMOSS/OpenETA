@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-import preparation_relay
-from eta0_run import upper_endpoint
+from eta0 import preparation_relay
+from eta0.run import upper_endpoint
 
 
 def test_relay_delivers_validated_response_without_publishing_key(tmp_path, monkeypatch):

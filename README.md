@@ -33,11 +33,13 @@ environment progress (`check_task_completion`), and executes continuous actions 
 An optional upper multimodal model operates strictly at attempt boundaries to clarify genuine
 ambiguity, ground instructions, select a verified demonstration or read-only skill card, and revise
 handoffs after budget exhaustion. The previous Stage 2 multi-tool harness is preserved on the
-[`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) branch.
+[`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) branch.
 
-[27B Serving Guide (vLLM / DFlash2)](docs/serving.md) · [Request Harness & Paired Evaluation](docs/request-harness.md) · [Progress Query Ablation](docs/progress-query-ablation.md) · [Legacy Supervision Strategy](docs/executor-led.md) · [Base Harness Guide](README.base.md)
+[27B Serving Guide (vLLM / DFlash2)](docs/serving.md) · [Request Harness & Paired Evaluation](docs/request-harness.md) · [Progress Query Ablation](docs/progress-query-ablation.md) · [Legacy Supervision Strategy](docs/executor-led.md) · [Base Harness Guide](docs/base-harness.md)
 
 ## What's New
+
+- **2026-12-08** — **Dual-System v2 & Clean `eta0/` Package Layout (`main`):** Reorganized the core runtime into the `eta0/` package and `scripts/` utilities, and merged the dual-system v2 harness (`research/`) featuring selective fast-path routing, pragmatic clarification & grounding, stall-triggered visual diagnosis/handoff, 4-block prefix-stable stage compaction, 1.5s MuJoCo physical release auditing, and native XML action alignment for [`OpenMOSS-Team/ETA0-preview-27B-1204`](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204).
 
 - **2026-11-30** — **ETA0-27B & ETA0 System (New `main`):** We open-source **ETA0-27B** and its
   companion **DFlash2** speculative decoding draft weights (supporting fast local single-GPU
@@ -46,35 +48,35 @@ handoffs after budget exhaustion. The previous Stage 2 multi-tool harness is pre
   browser **GUI Gate** with live dual-camera monitoring and safe stop, declarative task profiles
   with SHA-256 read-only skill cards, and hardware-agnostic one-prompt deployment for coding agents.
   The previous Stage 2 multi-tool harness is archived on
-  [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2).
+  [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness).
 
 - **2026-10-16** — **RoboDojo + human-assisted harness RSI:** The
-  [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) branch
+  [`release/2026-10-16-robodojo-v112-rsi`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-10-16-robodojo-v112-rsi) branch
   adds a Codex CLI harness for RoboDojo, versioned task clarifications,
   coarse native completion feedback, and measured finger collision geometry.
   Across 42 tasks with **GPT-6 Astra / high**, interim cumulative coverage grows
   from **54.8% Pass@1 → 64.3% RSI Pass@2 → 66.7% RSI Pass@3**.
   These are cross-version, human-assisted results; unfinished/unfilled attempts
   count as no success in this provisional curve, not final fixed-version pass@k.
-  [Setup](https://github.com/OpenMOSS/OpenETA/blob/robodojo-v112/docs/robodojo-v112.md)
-  · [Protocol and per-task results](https://github.com/OpenMOSS/OpenETA/blob/harness-stage2/docs/robodojo-rsi-results.md)
+  [Setup](https://github.com/OpenMOSS/OpenETA/blob/release/2026-10-16-robodojo-v112-rsi/docs/robodojo-v112.md)
+  · [Protocol and per-task results](https://github.com/OpenMOSS/OpenETA/blob/release/2026-09-06-stage2-mcp-harness/docs/robodojo-rsi-results.md)
 
   ![RoboDojo interim RSI cumulative success coverage](docs/assets/robodojo-rsi-progress-20261016.png)
 
 - **2026-09-06** — **Stage 2 Agent Harness:** Published the Stage 2 closed-loop embodiment harness
-  (now archived on [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2)),
+  (now archived on [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness)),
   adding 35 verified tool contracts, bounded multimodal context with durable rollouts, a universal
   evaluation entry point, reachability- and collision-aware motion, and a Human VLM operator
   console.
 
 - **2026-08-03** — **OpenETA for Codex:** Released the
-  [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) branch,
+  [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) branch,
   connecting the Codex TUI to LIBERO through six typed tools and a versioned Operator context. With
   `gpt-5.6-sol` at medium reasoning effort, Codex + OpenETA reaches **70.8% Pass@1** and
   **90.0% Pass@5** across all 130 LIBERO tasks.
 
 - **2026-07-27** — **Real-Robot Deployment:** Released the
-  [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment)
+  [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack)
   branch with the real-robot deployment stack, hardware interfaces, and physical-agent tooling.
 
 - **2026-07-25** — **Physical Hello World:** OpenETA's first public release, extending the agentic
@@ -85,6 +87,7 @@ handoffs after budget exhaustion. The previous Stage 2 multi-tool harness is pre
 | Weights | Purpose | HuggingFace Repository |
 |---|---|---|
 | **ETA0-preview-27B** | Main embodied executor (BF16, Qwen3.8-27B derivative, supports standard vLLM and DFlash2) | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
+| **ETA0-preview-27B-1204** | Updated XML-action embodied executor checkpoint aligned with dual-system v2 (`xml_action` protocol) | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
 | **ETA0-preview-27B-DFlash2** | Companion DFlash2 speculative decoding draft weights (~1.92B BF16, **fast single-GPU RTX 5090 local deployment**) | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
 
 This repository ships a portable, cluster-agnostic launcher [deploy/serve_vllm.py](deploy/serve_vllm.py) that detects local NVIDIA GPUs and VRAM, selects tensor parallelism and context length automatically, verifies multimodal inference with a 512×512 visual canary, and writes a private `client.json`:
@@ -163,12 +166,12 @@ uv pip install -e '.[dev]'
 
 | Branch / Repo | Scope |
 |---|---|
-| `main` (current) | **ETA0-27B & ETA0 System**: request-boundary workbench, vLLM/DFlash2 serving, GUI Gate, LIBERO evaluation, profiles & read-only skill cards |
-| [`harness-stage2`](https://github.com/OpenMOSS/OpenETA/tree/harness-stage2) | Archived Stage 2 general multi-tool Agent Harness (35 MCP tool contracts, TUI, MetaWorld/ManiSkill/RoboCasa/BEHAVIOR/Genesis) |
-| [`robodojo-v112`](https://github.com/OpenMOSS/OpenETA/tree/robodojo-v112) | RoboDojo Codex CLI harness and RSI experiment branch |
-| [`openeta-for-codex`](https://github.com/OpenMOSS/OpenETA/tree/openeta-for-codex) | Lightweight Codex TUI integration for LIBERO |
-| [`dev/real-robot-deployment`](https://github.com/OpenMOSS/OpenETA/tree/dev/real-robot-deployment) | Real-robot deployment stack and hardware interfaces (UR5e / RealSense) |
-| [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | Sibling multi-embodiment & real Franka/DROID repository (`readback → preview → execute`, PiPER, Galaxea R1 Pro); shares the pluggable `harness.py` loop |
+| `main` (current) | **ETA0-27B & ETA0 System (2026-11-30 / 2026-12-08)**: `eta0/` runtime, dual-system v2 (`research/`), vLLM/DFlash2 serving, GUI Gate, LIBERO evaluation, profiles & read-only skill cards |
+| [`release/2026-10-16-robodojo-v112-rsi`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-10-16-robodojo-v112-rsi) | **2026-10-16 Release**: RoboDojo v112 Codex CLI harness and interim human-assisted RSI experiments |
+| [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) | **2026-09-06 Release**: Archived Stage 2 general multi-tool Agent Harness (35 MCP tool contracts, TUI, MetaWorld/ManiSkill/RoboCasa/BEHAVIOR/Genesis) |
+| [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) | **2026-08-03 Release**: OpenETA for Codex — lightweight Codex TUI integration for LIBERO |
+| [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack) | **2026-07-27 Release**: Real-robot deployment stack and hardware interfaces (UR5e / RealSense) |
+| [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | Sibling multi-embodiment & real Franka/DROID repository (`readback → preview → execute`, PiPER, Galaxea R1 Pro); shares the pluggable `eta0/harness.py` loop |
 
 ## Advanced CLI & Multi-Mode Evaluation
 

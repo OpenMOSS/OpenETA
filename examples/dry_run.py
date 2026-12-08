@@ -9,8 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from PIL import Image  # noqa: E402
 
-from harness import Observation, run  # noqa: E402
-from tcp_overlay import CameraCalibration, RobotGeometry  # noqa: E402
+from eta0.harness import Observation, run  # noqa: E402
+from eta0.tcp_overlay import CameraCalibration, RobotGeometry  # noqa: E402
 
 
 class FakeRobot:

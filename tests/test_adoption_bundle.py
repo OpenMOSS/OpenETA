@@ -8,13 +8,13 @@ from PIL import Image
 
 from deploy import first_run
 from deploy.build_demo_library import build
+from eta0.harness import run, text
+from eta0.request_harness import DemoLibrary, run_request
+from eta0.rollout_context import strip_historical_examples
+from eta0.skill_cards import SKILL_SCOPE, SkillLibrary, load_profile
+from eta0.tcp_overlay import CameraCalibration, RobotGeometry, try_render_tcp_overlay
 from examples.dry_run import FakeRobot, fake_policy
 from examples.hierarchy_demo import TwoStageRobot, reply
-from harness import run, text
-from request_harness import DemoLibrary, run_request
-from rollout_context import strip_historical_examples
-from skill_cards import SKILL_SCOPE, SkillLibrary, load_profile
-from tcp_overlay import CameraCalibration, RobotGeometry, try_render_tcp_overlay
 
 REPO = Path(__file__).resolve().parents[1]
 

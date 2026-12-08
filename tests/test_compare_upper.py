@@ -1,7 +1,7 @@
 import json
 import sys
 
-from deploy import compare_upper
+from scripts import compare_upper
 
 
 def test_five_state_schedule_has_one_matching_block_per_task():

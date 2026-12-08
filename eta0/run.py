@@ -14,11 +14,11 @@ import urllib.request
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-from executor_led import EpisodeBudget, ExecutorLed
-from harness import run
-from libero_semantics import SemanticEpisode, use_libero_checkout
-from request_harness import DemoLibrary, InvalidPreparation, run_request
-from rollout_context import HistoryCompactor, bounded_cleanup
+from eta0.executor_led import EpisodeBudget, ExecutorLed
+from eta0.harness import run
+from eta0.libero_semantics import SemanticEpisode, use_libero_checkout
+from eta0.request_harness import DemoLibrary, InvalidPreparation, run_request
+from eta0.rollout_context import HistoryCompactor, bounded_cleanup
 
 UPPER_RETRIES = 4
 DEFAULT_MAX_MODEL_LEN = 262144
@@ -106,6 +106,7 @@ class ChatEndpoint:
         strict_context=False,
         context_length=None,
         on_context_len=None,
+        stream=False,
     ):
         self.url = base_url.rstrip("/")
         self.model = model
@@ -117,6 +118,7 @@ class ChatEndpoint:
         self.strict_context = strict_context
         self.context_length = context_length
         self.on_context_len = on_context_len
+        self.stream = stream
         self.tokenize_supported = True
         self.chat_calls = 0
         self.chat_seconds = 0.0
@@ -141,7 +143,9 @@ class ChatEndpoint:
                 with opener.open(
                     request, timeout=min(remaining, 120 if self.retries else 600)
                 ) as r:
-                    return json.load(r)
+                    if not payload.get("stream"):
+                        return json.load(r)
+                    return self._consume_sse(r)
             except urllib.error.HTTPError as exc:
                 codes = http_error_codes(exc)
                 code = codes[0] if codes else "request_error"
@@ -188,13 +192,62 @@ class ChatEndpoint:
             )
             time.sleep(delay)
 
+    @staticmethod
+    def _consume_sse(response):
+        """Reassemble OpenAI SSE stream into a standard chat-completion dict."""
+        content_parts = []
+        reasoning_parts = []
+        finish_reason = None
+        model = None
+        reply_id = None
+        usage = None
+        for raw_line in response:
+            line = raw_line.decode("utf-8", errors="replace").strip()
+            if not line or not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            chunk = json.loads(data)
+            if chunk.get("id"):
+                reply_id = chunk["id"]
+            if chunk.get("model"):
+                model = chunk["model"]
+            if chunk.get("usage") is not None:
+                usage = chunk["usage"]
+            choices = chunk.get("choices") or []
+            if not choices:
+                continue
+            c0 = choices[0]
+            if c0.get("finish_reason") is not None:
+                finish_reason = c0["finish_reason"]
+            delta = c0.get("delta") or {}
+            if delta.get("content"):
+                content_parts.append(delta["content"])
+            rc = delta.get("reasoning_content") or delta.get("reasoning")
+            if rc:
+                reasoning_parts.append(rc)
+        msg = {"role": "assistant", "content": "".join(content_parts)}
+        if reasoning_parts:
+            msg["reasoning_content"] = "".join(reasoning_parts)
+        out = {
+            "id": reply_id,
+            "model": model,
+            "choices": [{"index": 0, "message": msg, "finish_reason": finish_reason or "stop"}],
+        }
+        if usage is not None:
+            out["usage"] = usage
+        return out
+
     def chat(self, messages, **options):
         self.chat_calls += 1
         start = time.monotonic()
+        payload = dict(model=self.model, messages=messages, **options)
+        if self.stream:
+            payload["stream"] = True
+            payload.setdefault("stream_options", {"include_usage": True})
         try:
-            reply = self.post(
-                self.url + "/chat/completions", dict(model=self.model, messages=messages, **options)
-            )
+            reply = self.post(self.url + "/chat/completions", payload)
         finally:
             self.chat_seconds += time.monotonic() - start
         if self.allowed_models:
@@ -254,7 +307,7 @@ class RelayedUpper(ChatEndpoint):
         self.mailbox = Path(mailbox)
 
     def post(self, url, payload):
-        from preparation_relay import request_preparation
+        from eta0.preparation_relay import request_preparation
 
         return request_preparation(self.mailbox, payload, self.remaining)
 
@@ -298,24 +351,37 @@ class ExecutorPolicy:
         *,
         max_tokens=DEFAULT_MAX_OUTPUT_TOKENS,
         api_style="vllm",
+        tools=None,
+        action_format="json",
+        reasoning_effort=None,
     ):
         self.endpoint = endpoint
         self.seed = seed
         self.recover_length = recover_length
         self.max_tokens = max_tokens
         self.api_style = api_style
+        self.tools = tools
+        self.action_format = action_format
+        self.reasoning_effort = (
+            reasoning_effort
+            if reasoning_effort is not None
+            else ("low" if action_format == "xml_action" else None)
+        )
         self.recover_next = False
 
     def __call__(self, messages):
         recovery = self.recover_next
         if recovery:
+            recovery_instruction = (
+                "The last generation was truncated. "
+                "Use the current observation and return exactly one valid <action> XML element."
+                if self.action_format == "xml_action"
+                else "The last generation was truncated. "
+                "Use the current observation and return exactly one valid action JSON."
+            )
             messages = [
                 *messages,
-                {
-                    "role": "user",
-                    "content": "The last generation was truncated. "
-                    "Use the current observation and return exactly one valid action JSON.",
-                },
+                {"role": "user", "content": recovery_instruction},
             ]
         options = dict(
             seed=self.seed,
@@ -325,14 +391,36 @@ class ExecutorPolicy:
             max_tokens=self.max_tokens,
         )
         if self.api_style != "openai":
-            options.update(
-                top_k=20,
-                repetition_penalty=1.08,
-                chat_template_kwargs={
+            if self.action_format == "xml_action":
+                # Strip historical reasoning_content and pass reasoning_effort cleanly for 1204.
+                messages = [
+                    {k: v for k, v in m.items() if k not in ("reasoning_content", "reasoning")}
+                    if m.get("role") == "assistant"
+                    else m
+                    for m in messages
+                ]
+                ct_kwargs = (
+                    {"enable_thinking": False}
+                    if recovery
+                    else (
+                        {"reasoning_effort": self.reasoning_effort} if self.reasoning_effort else {}
+                    )
+                )
+                options.update(temperature=0.6, chat_template_kwargs=ct_kwargs)
+            else:
+                ct_kwargs = {
                     "enable_thinking": not recovery,
                     "preserve_thinking": not recovery,
-                },
-            )
+                }
+                if self.reasoning_effort:
+                    ct_kwargs["reasoning_effort"] = self.reasoning_effort
+                options.update(
+                    top_k=20,
+                    repetition_penalty=1.08,
+                    chat_template_kwargs=ct_kwargs,
+                )
+        if self.tools:
+            options["tools"] = self.tools
         reply = self.endpoint.chat(messages, **options)
         self.seed += 1
         self.recover_next = (
@@ -362,8 +450,22 @@ def main():
     p.add_argument("--wall-seconds", type=int, default=2700)
     p.add_argument(
         "--mode",
-        choices=["request", "base", "plan", "judge", "teacher"],
+        choices=["request", "research-v2", "base", "plan", "judge", "teacher"],
         help="role preset; individual switches override it",
+    )
+    p.add_argument(
+        "--research-config",
+        type=Path,
+        help="versioned JSON config for --mode research-v2",
+    )
+    p.add_argument(
+        "--pragmatics-manifest",
+        type=Path,
+        help="frozen LIBERO-Pragmatics JSON manifest for --mode research-v2",
+    )
+    p.add_argument(
+        "--pragmatics-case",
+        help="case_id inside --pragmatics-manifest (enables deterministic SlotOracle)",
     )
     for feature in ("rewrite", "retrieve", "clarify"):
         p.add_argument("--" + feature, action=argparse.BooleanOptionalAction)
@@ -414,6 +516,27 @@ def main():
         action="store_true",
         help="use the frozen upstream module in the paired evaluation bundle",
     )
+    p.add_argument(
+        "--context-layout",
+        choices=["legacy", "prefix_stable", "stage_compact"],
+        default=None,
+        help=(
+            "executor context layout: legacy (default), prefix_stable (K=inf), "
+            "or stage_compact (K=stride)"
+        ),
+    )
+    p.add_argument(
+        "--stage-stride",
+        type=int,
+        default=None,
+        help="physical observation stride K for stage_compact rollovers (default: 6)",
+    )
+    p.add_argument(
+        "--include-init-image",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="pin initial external RGB frame into Episode-Static Block 1 across stage rollovers",
+    )
     args = p.parse_args()
     if args.mode is None:
         args.mode = (
@@ -421,12 +544,20 @@ def main():
             if any(getattr(args, r) is not None for r in ("teacher", "supervisor", "planner"))
             else "request"
         )
-    if args.mode == "request" and any(
+    if args.mode in {"request", "research-v2"} and any(
         getattr(args, r) for r in ("teacher", "supervisor", "planner")
     ):
         p.error(
-            "request mode owns the attempt boundary; select a legacy preset to enable those roles"
+            "request/research-v2 mode owns the boundary; "
+            "select a legacy preset to enable those roles"
         )
+    if args.mode == "research-v2":
+        if not args.research_config:
+            p.error("--mode research-v2 requires --research-config")
+        if bool(args.pragmatics_manifest) != bool(args.pragmatics_case):
+            p.error("--pragmatics-manifest and --pragmatics-case must be provided together")
+    elif args.research_config or args.pragmatics_manifest or args.pragmatics_case:
+        p.error("--research-config and --pragmatics-* require --mode research-v2")
     if args.mode != "request" and (
         any(getattr(args, r) is not None for r in ("rewrite", "retrieve", "clarify"))
         or args.demo_library
@@ -462,6 +593,8 @@ def main():
         p.error("--upstream-base requires base mode without advisory roles or completion query")
     if min(args.max_upper_calls, args.stall_failures, args.stall_plateau) < 1:
         p.error("call and stall thresholds must be positive")
+    if args.stage_stride is not None and args.stage_stride < 1:
+        p.error("--stage-stride must be positive")
     completion_enabled = (
         not args.upstream_base if args.completion_query is None else args.completion_query
     )
@@ -469,9 +602,59 @@ def main():
     progress_access = "default"
     if args.progress_query_ablation:
         progress_access = "on_request" if completion_enabled else "hidden"
-    if args.mode == "request":
+    if args.mode in {"request", "research-v2"}:
         progress_access = "on_request" if completion_enabled else "hidden"
-    budget = EpisodeBudget(args.wall_seconds, args.upper_wall_seconds)
+    research_cfg = None
+    pragmatics_manifest = None
+    pragmatics_case = None
+    if args.mode == "research-v2":
+        from research.config import load_research_config
+        from research.pragmatics import load_pragmatics_manifest
+
+        research_cfg = load_research_config(args.research_config)
+        if research_cfg.executor_protocol == "xml_action":
+            if args.completion_query is True:
+                p.error(
+                    "--completion-query conflicts with executor_protocol='xml_action' "
+                    "(ETA0-1204 training prompt explicitly disables check_task_completion)"
+                )
+            completion_enabled = False
+            collect_progress = False
+            progress_access = "hidden"
+        if args.pragmatics_manifest:
+            pragmatics_manifest = load_pragmatics_manifest(args.pragmatics_manifest)
+            pragmatics_case = pragmatics_manifest.get(args.pragmatics_case)
+            if (
+                pragmatics_case.suite != args.suite
+                or pragmatics_case.task_id != args.task
+                or pragmatics_case.initial_index != args.initial_index
+            ):
+                p.error(
+                    f"pragmatics case {pragmatics_case.case_id} identity mismatch with CLI flags"
+                )
+            if args.instruction and args.instruction != pragmatics_case.user_prompt:
+                p.error("--instruction cannot override a frozen --pragmatics-case prompt")
+    effective_context_layout = (
+        args.context_layout
+        if args.context_layout is not None
+        else (research_cfg.context_layout if research_cfg else "legacy")
+    )
+    effective_stage_stride = (
+        args.stage_stride
+        if args.stage_stride is not None
+        else (research_cfg.stage_stride if research_cfg else 6)
+    )
+    effective_include_init_image = (
+        args.include_init_image
+        if args.include_init_image is not None
+        else (research_cfg.include_init_image if research_cfg else False)
+    )
+    if args.upstream_base and effective_context_layout != "legacy":
+        p.error("--upstream-base requires --context-layout legacy")
+    budget = EpisodeBudget(
+        research_cfg.total_wall_seconds if research_cfg else args.wall_seconds,
+        research_cfg.upper_wall_seconds if research_cfg else args.upper_wall_seconds,
+    )
     config = json.loads(args.executor_client.read_text())
     api_style = config.get("api_style", "vllm")
     strict_profile = args.strict_serving_profile or bool(config.get("strict_serving_profile"))
@@ -504,21 +687,31 @@ def main():
         if serving_state["policy"] is not None:
             serving_state["policy"].max_tokens = new_out
 
+    lower_api_key = (
+        config.get("api_key")
+        or (os.environ.get(config["api_key_env"], "") if config.get("api_key_env") else "")
+        or os.environ.get("ETA0_LOWER_API_KEY", "")
+        or os.environ.get("LOWER_API_KEY", "")
+        or os.environ.get("OPENAI_API_KEY", "")
+    )
+    lower_reasoning_effort = config.get("reasoning_effort")
     lower = ChatEndpoint(
         config["base_url"],
         config["model"],
-        config["api_key"],
+        lower_api_key,
         budget.lower_deadline,
-        direct=True,
+        direct=bool(config.get("direct", True)),
+        retries=int(config.get("retries", 0)),
         strict_context=strict_profile,
         context_length=initial_context_len,
         on_context_len=sync_context_len,
+        stream=bool(config.get("stream", False)),
     )
     # The pinned adapter loads its simulator and PhysLM dependencies in this interpreter.
     args.output.mkdir(parents=True, exist_ok=False)
     if args.libero_source_root:
         use_libero_checkout(args.libero_source_root, args.output)
-    from rollout_libero_minimal import ACTION_PROMPT, LiberoAdapter
+    from eta0.rollout_libero_minimal import ACTION_PROMPT, LiberoAdapter
 
     adapter = LiberoAdapter(
         args.task,
@@ -531,12 +724,20 @@ def main():
     try:
         native_goal = adapter.instruction
         semantic = None
-        if args.instruction_mode == "revised" or collect_progress or roles["planner"]:
+        if (
+            (args.instruction_mode == "revised" and pragmatics_case is None)
+            or collect_progress
+            or roles["planner"]
+        ):
             semantic = SemanticEpisode(
                 adapter, args.instruction_mode, collect_progress, args.libero_source_root
             )
             adapter = semantic
-        task = args.instruction or adapter.instruction
+        task = (
+            args.instruction
+            or (pragmatics_case.user_prompt if pragmatics_case else None)
+            or adapter.instruction
+        )
         long_task = (
             bool(semantic and semantic.long_task)
             if args.task_length == "auto"
@@ -545,6 +746,12 @@ def main():
         need_upper = (roles["planner"] and long_task) or roles["teacher"] or roles["supervisor"]
         if args.mode == "request":
             need_upper = rewrite or clarify or retrieve
+        elif args.mode == "research-v2":
+            need_upper = (
+                research_cfg.routing_mode != "always_direct"
+                or research_cfg.rescue_mode in {"hint_only", "hint_and_reset"}
+                or research_cfg.experience_mode != "off"
+            )
         upper = (
             upper_endpoint(args.boyue_config, lambda: budget.upper_deadline) if need_upper else None
         )
@@ -560,7 +767,7 @@ def main():
                 plateau=args.stall_plateau,
                 max_upper_calls=args.max_upper_calls,
             )
-            if upper and args.mode != "request"
+            if upper and args.mode not in {"request", "research-v2"}
             else None
         )
         (args.output / "run.json").write_text(
@@ -595,9 +802,30 @@ def main():
                     )
                     if args.mode == "request"
                     else None,
-                    max_actions=args.max_actions,
-                    max_calls=args.max_calls,
-                    wall_seconds=args.wall_seconds,
+                    research_v2=dict(
+                        config=research_cfg.to_record(),
+                        pragmatics_manifest_sha256=(
+                            pragmatics_manifest.digest if pragmatics_manifest else None
+                        ),
+                        pragmatics_case_id=pragmatics_case.case_id if pragmatics_case else None,
+                        pragmatics_category=pragmatics_case.category if pragmatics_case else None,
+                    )
+                    if args.mode == "research-v2"
+                    else None,
+                    max_actions=research_cfg.total_max_actions
+                    if research_cfg
+                    else args.max_actions,
+                    max_calls=research_cfg.total_max_calls if research_cfg else args.max_calls,
+                    wall_seconds=research_cfg.total_wall_seconds
+                    if research_cfg
+                    else args.wall_seconds,
+                    context_layout=effective_context_layout,
+                    stage_stride=(
+                        effective_stage_stride
+                        if effective_context_layout == "stage_compact"
+                        else None
+                    ),
+                    include_init_image=effective_include_init_image,
                 ),
                 ensure_ascii=False,
             )
@@ -690,6 +918,9 @@ def main():
                     progress_access=progress_access,
                     on_observation=gate.observe_live if gate else None,
                     should_stop=gate.stop_requested if gate else None,
+                    context_layout=effective_context_layout,
+                    stage_stride=effective_stage_stride,
+                    include_init_image=effective_include_init_image,
                 )
 
             request_dir = args.output / "rollout"
@@ -700,7 +931,7 @@ def main():
                 gate = RequestGate(args.gate, native_goal)
             skills_lib = None
             if args.skills_dir is not None:
-                from skill_cards import SkillLibrary
+                from eta0.skill_cards import SkillLibrary
 
                 skills_lib = SkillLibrary(args.skills_dir)
             try:
@@ -743,6 +974,149 @@ def main():
                     gate.close()
             print(json.dumps(result, ensure_ascii=False))
             return
+        if args.mode == "research-v2":
+            from eta0.harness import write_observation
+            from research.controller import run_research_request
+            from research.experience import DistilledExperienceLibrary, infer_skill_family
+            from research.pragmatics import SlotOracle
+            from research.xml_tools import (
+                XmlProtocolFormatter,
+                XmlQueryBackend,
+                load_eta0_1204_system_prompt,
+                parse_executor_xml_message,
+                write_xml_observation,
+            )
+
+            use_xml_executor = research_cfg.executor_protocol == "xml_action"
+            # ETA0-preview-27B-1204 training prompt explicitly disables check_task_completion.
+            effective_progress_access = (
+                "hidden" if use_xml_executor and args.completion_query is None else progress_access
+            )
+
+            def _live_gripper_width_mm():
+                inner = getattr(adapter, "adapter", adapter)
+                provider = getattr(inner, "p", None)
+                if provider is not None and callable(
+                    getattr(provider, "gripper_open_width_m", None)
+                ):
+                    return round(provider.gripper_open_width_m() * 1000.0, 1)
+                return None
+
+            xml_formatter = (
+                XmlProtocolFormatter(gripper_width_mm_fn=_live_gripper_width_mm)
+                if use_xml_executor
+                else None
+            )
+            oracle = SlotOracle(pragmatics_case) if pragmatics_case else None
+            exp_lib = (
+                DistilledExperienceLibrary(research_cfg.experience_library)
+                if research_cfg.experience_mode != "off" and research_cfg.experience_library
+                else None
+            )
+            excluded_families = (
+                {infer_skill_family(native_goal)}
+                if research_cfg.experience_split_policy == "cross_family"
+                else frozenset()
+            )
+
+            def chat_v2(messages, *, deadline, **options):
+                upper.deadline = deadline
+                return upper.chat(messages, **options)
+
+            def run_session(
+                path,
+                session_budget,
+                rem_actions,
+                rem_calls,
+                observation,
+                session_instruction,
+                context,
+                session_num,
+                on_step_boundary,
+            ):
+                lower.deadline = session_budget.lower_deadline
+                policy = ExecutorPolicy(
+                    lower,
+                    args.seed + (session_num - 1) * research_cfg.total_max_calls,
+                    args.recover_length,
+                    max_tokens=serving_state["max_output_tokens"],
+                    api_style=api_style,
+                    action_format=research_cfg.executor_protocol,
+                    reasoning_effort=lower_reasoning_effort,
+                )
+                serving_state["policy"] = policy
+                session_compactor = new_compactor()
+                session_compactor.task = session_instruction
+                session_prompt = (
+                    load_eta0_1204_system_prompt()
+                    if use_xml_executor
+                    else ACTION_PROMPT.replace(
+                        "40 motion segments and 120 model calls",
+                        f"{rem_actions} motion segments and {rem_calls} model calls",
+                    )
+                )
+                return run(
+                    adapter,
+                    policy,
+                    instruction=session_instruction,
+                    action_prompt=session_prompt,
+                    output_dir=path,
+                    max_calls=rem_calls,
+                    max_actions=rem_actions,
+                    native_finish_feedback=True,
+                    bind_observation_ids=True,
+                    context_compactor=session_compactor,
+                    initial_observation=observation,
+                    attempt_context=context,
+                    budget=session_budget,
+                    progress_access=effective_progress_access,
+                    on_step_boundary=on_step_boundary,
+                    message_parser=parse_executor_xml_message if use_xml_executor else None,
+                    protocol_formatter=xml_formatter,
+                    observation_writer=(
+                        write_xml_observation if use_xml_executor else write_observation
+                    ),
+                    query_backend=XmlQueryBackend if use_xml_executor else None,
+                    context_layout=effective_context_layout,
+                    stage_stride=effective_stage_stride,
+                    include_init_image=effective_include_init_image,
+                )
+
+            request_dir = args.output / "rollout"
+            result = run_research_request(
+                adapter,
+                goal=task,
+                output=request_dir,
+                execute_session=run_session,
+                config=research_cfg,
+                chat=chat_v2 if upper else None,
+                ask=oracle.ask if oracle else None,
+                experience_library=exp_lib,
+                exclude_task_names={adapter.meta["task_name"]}
+                if adapter.meta.get("task_name")
+                else frozenset(),
+                exclude_families=excluded_families,
+                lower_call_counter=lambda: lower.chat_calls,
+                progress_access=effective_progress_access,
+            )
+            release_audit = None
+            if result.get("success") is True:
+                from eta0.physical_release_audit import run_mujoco_release_audit
+
+                release_audit = run_mujoco_release_audit(adapter)
+            result.update(
+                lower_chat_calls=lower.chat_calls,
+                lower_chat_s=lower.chat_seconds,
+                upper_calls=upper.chat_calls if upper else 0,
+                episode_wall_s=time.monotonic() - budget.start,
+                oracle_summary=oracle.summary() if oracle else None,
+                release_audit=release_audit,
+            )
+            (request_dir / "RESULT.json").write_text(
+                json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+            )
+            print(json.dumps(result, ensure_ascii=False))
+            return
         remaining = budget.lower_deadline() - time.monotonic()
         if remaining <= 0:
             raise TimeoutError("episode deadline expired during initialization")
@@ -773,6 +1147,9 @@ def main():
                 hierarchy=hierarchy,
                 budget=budget,
                 progress_access=progress_access,
+                context_layout=effective_context_layout,
+                stage_stride=effective_stage_stride,
+                include_init_image=effective_include_init_image,
                 **options,
             )
         result.update(

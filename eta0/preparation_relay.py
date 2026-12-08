@@ -85,8 +85,8 @@ def exchange(mailbox):
 
 
 def forward(profile, item):
-    from eta0_run import ChatEndpoint
-    from request_harness import BRIEF
+    from eta0.request_harness import BRIEF
+    from eta0.run import ChatEndpoint
 
     payload = item["payload"]
     if payload["model"] != profile["model"] or set(payload) != {"model", "messages", "max_tokens"}:
@@ -116,7 +116,7 @@ def forward(profile, item):
 
 def serve(ssh, work, profile, cache):
     """Run on the Mac. Cache replies before delivery so an SSH reconnect can resend them."""
-    from eta0_run import UpperRateLimit
+    from eta0.run import UpperRateLimit
 
     os.umask(0o077)
     cache.mkdir(parents=True, exist_ok=True)

@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from tcp_overlay import CameraCalibration, RobotGeometry, render_tcp_overlay
+from eta0.tcp_overlay import CameraCalibration, RobotGeometry, render_tcp_overlay
 
 
 def from_legacy_snapshot(metadata, view, observation_id):

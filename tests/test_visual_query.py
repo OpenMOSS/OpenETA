@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from harness import Observation, run
-from tcp_overlay import CameraCalibration, RobotGeometry
-from visual_query import QUERY_STAGES, QueryView, query
+from eta0.harness import Observation, run
+from eta0.tcp_overlay import CameraCalibration, RobotGeometry
+from eta0.visual_query import QUERY_STAGES, QueryView, query
 
 
 @pytest.mark.parametrize("budget,expected_queries,expected_rejections", [(1, 1, 1), (2, 2, 0)])

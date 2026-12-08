@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from harness import Observation, run
-from tcp_overlay import CameraCalibration, RobotGeometry
+from eta0.harness import Observation, run
+from eta0.tcp_overlay import CameraCalibration, RobotGeometry
 
 
 class Robot:

@@ -1,0 +1,22 @@
+{
+  "schema_version": "research-v2-config-v1",
+  "arm_name": "arm2a_selective_rescue_hint_only",
+  "routing_mode": "selective_fast_path",
+  "upper_protocol": "xml",
+  "clarify": true,
+  "rewrite": true,
+  "max_clarification_turns": 2,
+  "rescue_mode": "hint_only",
+  "max_rescues": 2,
+  "stall_failures": 3,
+  "stall_plateau": 8,
+  "stall_tracking_mm": 30,
+  "stall_tracking_count": 3,
+  "experience_mode": "off",
+  "total_wall_seconds": 2700,
+  "total_max_actions": 120,
+  "total_max_calls": 360,
+  "upper_wall_seconds": 600,
+  "max_upper_calls": 8,
+  "max_sessions": 1
+}

@@ -6,9 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from eta0.request_harness import GateCancelled
 from eta0_gate import RequestGate
 from examples.request_demo import demo
-from request_harness import GateCancelled
 
 
 def test_gate_http_binds_decision_to_current_question():

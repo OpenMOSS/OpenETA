@@ -11,6 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy.spatial.transform import Rotation
 
+import eta0_sim
+
 
 def vector(value):
     if (
@@ -173,10 +175,10 @@ class LiberoAdapter:
         return bool(self.env.check_success())
 
     def observe(self):
+        from eta0.harness import Observation
+        from eta0.tcp_overlay import CameraCalibration
+        from eta0.tcp_overlay_adapter import session_geometry
         from eta0_sim.geometry import PixelCenterCamera, camera_contract
-        from harness import Observation
-        from tcp_overlay import CameraCalibration
-        from tcp_overlay_adapter import session_geometry
 
         raw = self.p.fresh_observation()
         captures = {
@@ -236,8 +238,8 @@ class LiberoAdapter:
             wrist_rgb = im.copy()
         observation = Observation(external, wrist_rgb, wrist, robot, state)
         if self.visual_queries:
+            from eta0.visual_query import QueryView
             from eta0_sim.observation import OBS_DEPTH, metric_depth
-            from visual_query import QueryView
 
             depths = {}
             for name, source, image in [
@@ -313,4 +315,4 @@ class LiberoAdapter:
         self.env.close()
 
 
-ACTION_PROMPT = (Path(__file__).with_name("eta0_sim") / "actions.txt").read_text()
+ACTION_PROMPT = (Path(eta0_sim.__file__).with_name("actions.txt")).read_text()

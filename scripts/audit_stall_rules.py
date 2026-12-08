@@ -12,7 +12,7 @@ else:
 
 from openeta_bench.packs import load_pack
 
-from executor_led import StallDetector
+from eta0.executor_led import StallDetector
 
 
 def score(rows, rule):

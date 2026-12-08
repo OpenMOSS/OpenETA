@@ -7,10 +7,10 @@ import time
 import urllib.request
 from pathlib import Path
 
-from eta0_run import upper_endpoint
-from executor_led import TEACH, short_field
-from harness import image_part, parse_action, text
-from tcp_overlay import render_tcp_overlay
+from eta0.executor_led import TEACH, short_field
+from eta0.harness import image_part, parse_action, text
+from eta0.run import upper_endpoint
+from eta0.tcp_overlay import render_tcp_overlay
 
 
 def check(profile, frame, *, discover=False):
@@ -61,7 +61,7 @@ def check(profile, frame, *, discover=False):
 
 
 if __name__ == "__main__":
-    from rollout_libero_minimal import LiberoAdapter
+    from eta0.rollout_libero_minimal import LiberoAdapter
 
     with tempfile.TemporaryDirectory() as tmp:
         frame = Path(tmp)

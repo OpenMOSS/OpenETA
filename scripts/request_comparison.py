@@ -409,9 +409,9 @@ def check_relay(profile_path, receipt):
 
     from PIL import Image
 
-    from eta0_run import upper_endpoint
-    from executor_led import EpisodeBudget
-    from request_harness import prepare
+    from eta0.executor_led import EpisodeBudget
+    from eta0.request_harness import prepare
+    from eta0.run import upper_endpoint
 
     episode = ARCHIVE / "batch/initial-00/off/libero_goal/task-00/base"
     with (episode / "rollout/events.jsonl").open() as stream:
@@ -469,7 +469,7 @@ def execute(args):
                 _sim_python(),
                 "-c",
                 "import sys; from pathlib import Path; "
-                "from deploy.request_comparison import check_relay; "
+                "from scripts.request_comparison import check_relay; "
                 "check_relay(Path(sys.argv[1]), Path(sys.argv[2]))",
                 str(args.boyue_config),
                 str(args.output / "upper-preflight.json"),

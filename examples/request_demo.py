@@ -7,10 +7,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from eta0.harness import run  # noqa: E402
+from eta0.request_harness import DemoLibrary, run_request  # noqa: E402
 from examples.dry_run import fake_policy  # noqa: E402
 from examples.hierarchy_demo import TwoStageRobot, reply  # noqa: E402
-from harness import run  # noqa: E402
-from request_harness import DemoLibrary, run_request  # noqa: E402
 
 
 def demo(output, library=None, gate=None):

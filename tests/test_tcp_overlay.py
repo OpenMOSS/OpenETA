@@ -9,14 +9,14 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from tcp_overlay import (
+from eta0.tcp_overlay import (
     CameraCalibration,
     OverlayStyle,
     RobotGeometry,
     project_points,
     render_tcp_overlay,
 )
-from tcp_overlay_adapter import (
+from eta0.tcp_overlay_adapter import (
     from_legacy_snapshot,
     render_session_overlays,
     session_geometry,

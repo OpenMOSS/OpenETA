@@ -7,9 +7,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from executor_led import EpisodeBudget, ExecutorLed  # noqa: E402
-from hierarchy import Frame  # noqa: E402
-from libero_semantics import task_semantics  # noqa: E402
+from eta0.executor_led import EpisodeBudget, ExecutorLed  # noqa: E402
+from eta0.hierarchy import Frame  # noqa: E402
+from eta0.libero_semantics import task_semantics  # noqa: E402
 
 
 class ReplayAdvisor(ExecutorLed):

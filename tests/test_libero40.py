@@ -3,7 +3,7 @@ import sys
 
 import pytest
 
-from deploy import libero40
+from scripts import libero40
 
 
 @pytest.mark.parametrize("count,remote", [(3, False), (4, False), (4, True)])

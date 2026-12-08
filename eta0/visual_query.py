@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image, ImageDraw
 
-from tcp_overlay import CameraCalibration
+from eta0.tcp_overlay import CameraCalibration
 
 QUERY_STAGES = ("bbox", "mark_point")
 BBOX_NOTICE = """Optional read-only query (exact fields):

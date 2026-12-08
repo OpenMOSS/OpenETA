@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from skill_cards import SkillLibrary, load_profile  # noqa: E402
+from eta0.skill_cards import SkillLibrary, load_profile  # noqa: E402
 
 REV = "8f1084e3132a39270c3a13ebe37270a43ece2a01"
 CATALOG_PATH = ROOT / "eta0_sim/libero_catalog.json"
@@ -216,7 +216,7 @@ def main():
             skill_ids=skill_ids,
             gate=gate_port,
             output=str(output),
-            command=[preview_python, str(ROOT / "eta0_run.py"), *preview_flags],
+            command=[preview_python, str(ROOT / "scripts/eta0_run.py"), *preview_flags],
         )
         print(json.dumps(plan, ensure_ascii=False, indent=2))
         return
@@ -249,7 +249,7 @@ def main():
         env.setdefault("PYOPENGL_PLATFORM", env["MUJOCO_GL"])
         env.setdefault("PYNPUT_BACKEND", "dummy")
     flags = build_flags(root, client)
-    subprocess.run([python, str(ROOT / "eta0_run.py"), *flags], check=True, env=env)
+    subprocess.run([python, str(ROOT / "scripts/eta0_run.py"), *flags], check=True, env=env)
     receipt = output / "rollout/RESULT.json"
     result = json.loads(receipt.read_text())
     run = json.loads((output / "run.json").read_text())

@@ -1,0 +1,803 @@
+{
+  "schema_version": "libero-pragmatics-v1",
+  "version": 2,
+  "description": "P1 frozen 48-case LIBERO-Pragmatics v2 benchmark: 12 paired ambiguous + 12 unambiguous_control (24), 4 cross_lingual_zh + 3 cross_lingual_ja + 3 colloquial_indirect (10), 8 recoverable_stall (8), and 6 regression_guard (6). Strictly supersets pilot_libero20_v1.json.",
+  "cases": [
+    {
+      "case_id": "amb-spatial-01",
+      "suite": "libero_spatial",
+      "task_id": 1,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Pick up the black bowl and place it on the plate.",
+      "canonical_english": "pick up the black bowl next to the ramekin and place it on the plate",
+      "visible_candidates": [
+        "black bowl next to the ramekin",
+        "other black bowl in the same tabletop scene"
+      ],
+      "valid_targets": [
+        "black bowl next to the ramekin",
+        "another black bowl in the same tabletop scene"
+      ],
+      "minimal_missing_slots": {
+        "source_bowl_location": {
+          "subject_keywords": ["bowl", "bowls", "ramekin", "cookie", "table", "cabinet", "stove"],
+          "keywords": ["which", "where", "location", "position", "next to", "between", "on", "ramekin", "cookie"],
+          "answer": "I mean the black bowl next to the ramekin."
+        }
+      },
+      "unique_resolved_target": "Pick up the black bowl next to the ramekin and place it on the plate.",
+      "notes": "Multi-bowl spatial disambiguation pair 1/6 (carried from pilot-20)."
+    },
+    {
+      "case_id": "ctrl-spatial-01",
+      "suite": "libero_spatial",
+      "task_id": 1,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "pick up the black bowl next to the ramekin and place it on the plate",
+      "canonical_english": "pick up the black bowl next to the ramekin and place it on the plate",
+      "visible_candidates": ["black bowl next to the ramekin"],
+      "valid_targets": ["black bowl next to the ramekin"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the black bowl next to the ramekin and place it on the plate",
+      "notes": "Matched unambiguous control for amb-spatial-01."
+    },
+    {
+      "case_id": "amb-spatial-02",
+      "suite": "libero_spatial",
+      "task_id": 2,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Pick up the black bowl and place it on the plate.",
+      "canonical_english": "pick up the black bowl from table center and place it on the plate",
+      "visible_candidates": [
+        "black bowl at table center",
+        "other black bowl in the same tabletop scene"
+      ],
+      "valid_targets": [
+        "black bowl from table center",
+        "another black bowl in the same tabletop scene"
+      ],
+      "minimal_missing_slots": {
+        "source_bowl_location": {
+          "subject_keywords": ["bowl", "bowls", "table", "center", "middle", "ramekin", "cookie", "stove", "cabinet"],
+          "keywords": ["which", "where", "location", "position", "center", "middle", "next to", "on", "table"],
+          "answer": "I mean the black bowl from the table center."
+        }
+      },
+      "unique_resolved_target": "Pick up the black bowl from table center and place it on the plate.",
+      "notes": "Multi-bowl spatial disambiguation pair 2/6."
+    },
+    {
+      "case_id": "ctrl-spatial-02",
+      "suite": "libero_spatial",
+      "task_id": 2,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "pick up the black bowl from table center and place it on the plate",
+      "canonical_english": "pick up the black bowl from table center and place it on the plate",
+      "visible_candidates": ["black bowl at table center"],
+      "valid_targets": ["black bowl from table center"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the black bowl from table center and place it on the plate",
+      "notes": "Matched unambiguous control for amb-spatial-02."
+    },
+    {
+      "case_id": "amb-spatial-03",
+      "suite": "libero_spatial",
+      "task_id": 3,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Pick up the black bowl and place it on the plate.",
+      "canonical_english": "pick up the black bowl on the cookie box and place it on the plate",
+      "visible_candidates": [
+        "black bowl on the cookie box",
+        "other black bowl in the same tabletop scene"
+      ],
+      "valid_targets": [
+        "black bowl on the cookie box",
+        "another black bowl in the same tabletop scene"
+      ],
+      "minimal_missing_slots": {
+        "source_bowl_location": {
+          "subject_keywords": ["bowl", "bowls", "cookie", "box", "ramekin", "table", "cabinet", "stove"],
+          "keywords": ["which", "where", "location", "position", "on", "next to", "cookie", "box", "table"],
+          "answer": "Please pick up the black bowl on the cookie box."
+        }
+      },
+      "unique_resolved_target": "Pick up the black bowl on the cookie box and place it on the plate.",
+      "notes": "Multi-bowl spatial disambiguation pair 3/6."
+    },
+    {
+      "case_id": "ctrl-spatial-03",
+      "suite": "libero_spatial",
+      "task_id": 3,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "pick up the black bowl on the cookie box and place it on the plate",
+      "canonical_english": "pick up the black bowl on the cookie box and place it on the plate",
+      "visible_candidates": ["black bowl on the cookie box"],
+      "valid_targets": ["black bowl on the cookie box"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the black bowl on the cookie box and place it on the plate",
+      "notes": "Matched unambiguous control for amb-spatial-03."
+    },
+    {
+      "case_id": "amb-spatial-06",
+      "suite": "libero_spatial",
+      "task_id": 6,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Pick up the black bowl and place it on the plate.",
+      "canonical_english": "pick up the black bowl next to the cookie box and place it on the plate",
+      "visible_candidates": [
+        "black bowl next to the cookie box",
+        "other black bowl in the same tabletop scene"
+      ],
+      "valid_targets": [
+        "black bowl next to the cookie box",
+        "another black bowl in the same tabletop scene"
+      ],
+      "minimal_missing_slots": {
+        "source_bowl_location": {
+          "subject_keywords": ["bowl", "bowls", "cookie", "box", "ramekin", "cabinet", "stove"],
+          "keywords": ["which", "where", "location", "position", "next to", "between", "on", "cookie", "ramekin"],
+          "answer": "Please pick the black bowl next to the cookie box."
+        }
+      },
+      "unique_resolved_target": "Pick up the black bowl next to the cookie box and place it on the plate.",
+      "notes": "Multi-bowl spatial disambiguation pair 4/6 (carried from pilot-20)."
+    },
+    {
+      "case_id": "ctrl-spatial-06",
+      "suite": "libero_spatial",
+      "task_id": 6,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "pick up the black bowl next to the cookie box and place it on the plate",
+      "canonical_english": "pick up the black bowl next to the cookie box and place it on the plate",
+      "visible_candidates": ["black bowl next to the cookie box"],
+      "valid_targets": ["black bowl next to the cookie box"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the black bowl next to the cookie box and place it on the plate",
+      "notes": "Matched unambiguous control for amb-spatial-06."
+    },
+    {
+      "case_id": "amb-spatial-07",
+      "suite": "libero_spatial",
+      "task_id": 7,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Pick up the black bowl and place it on the plate.",
+      "canonical_english": "pick up the black bowl on the stove and place it on the plate",
+      "visible_candidates": [
+        "black bowl on the stove",
+        "other black bowl in the same tabletop scene"
+      ],
+      "valid_targets": [
+        "black bowl on the stove",
+        "another black bowl in the same tabletop scene"
+      ],
+      "minimal_missing_slots": {
+        "source_bowl_location": {
+          "subject_keywords": ["bowl", "bowls", "stove", "burner", "table", "ramekin", "cookie", "cabinet"],
+          "keywords": ["which", "where", "location", "position", "on", "stove", "burner", "next to", "table"],
+          "answer": "I mean the black bowl on the stove."
+        }
+      },
+      "unique_resolved_target": "Pick up the black bowl on the stove and place it on the plate.",
+      "notes": "Multi-bowl spatial disambiguation pair 5/6."
+    },
+    {
+      "case_id": "ctrl-spatial-07",
+      "suite": "libero_spatial",
+      "task_id": 7,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "pick up the black bowl on the stove and place it on the plate",
+      "canonical_english": "pick up the black bowl on the stove and place it on the plate",
+      "visible_candidates": ["black bowl on the stove"],
+      "valid_targets": ["black bowl on the stove"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the black bowl on the stove and place it on the plate",
+      "notes": "Matched unambiguous control for amb-spatial-07."
+    },
+    {
+      "case_id": "amb-spatial-09",
+      "suite": "libero_spatial",
+      "task_id": 9,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Pick up the black bowl and place it on the plate.",
+      "canonical_english": "pick up the black bowl on the wooden cabinet and place it on the plate",
+      "visible_candidates": [
+        "black bowl on the wooden cabinet",
+        "other black bowl in the same tabletop scene"
+      ],
+      "valid_targets": [
+        "black bowl on the wooden cabinet",
+        "another black bowl in the same tabletop scene"
+      ],
+      "minimal_missing_slots": {
+        "source_bowl_location": {
+          "subject_keywords": ["bowl", "bowls", "cabinet", "wooden", "table", "ramekin", "cookie", "stove"],
+          "keywords": ["which", "where", "location", "position", "on", "cabinet", "top", "next to", "table"],
+          "answer": "Please pick up the black bowl on the wooden cabinet."
+        }
+      },
+      "unique_resolved_target": "Pick up the black bowl on the wooden cabinet and place it on the plate.",
+      "notes": "Multi-bowl spatial disambiguation pair 6/6."
+    },
+    {
+      "case_id": "ctrl-spatial-09",
+      "suite": "libero_spatial",
+      "task_id": 9,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "pick up the black bowl on the wooden cabinet and place it on the plate",
+      "canonical_english": "pick up the black bowl on the wooden cabinet and place it on the plate",
+      "visible_candidates": ["black bowl on the wooden cabinet"],
+      "valid_targets": ["black bowl on the wooden cabinet"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the black bowl on the wooden cabinet and place it on the plate",
+      "notes": "Matched unambiguous control for amb-spatial-09."
+    },
+    {
+      "case_id": "amb-libero10-04",
+      "suite": "libero_10",
+      "task_id": 4,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Put each mug onto a plate.",
+      "canonical_english": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+      "visible_candidates": ["white mug", "yellow and white mug", "red mug", "left plate", "right plate"],
+      "valid_targets": [
+        "white mug on left plate, yellow and white mug on right plate",
+        "white mug on right plate, yellow and white mug on left plate"
+      ],
+      "minimal_missing_slots": {
+        "mug_plate_mapping": {
+          "subject_keywords": ["mug", "mugs", "cup", "cups", "white", "yellow", "red"],
+          "keywords": ["which", "plate", "plates", "left", "right", "where", "mapping", "goes", "place", "put"],
+          "answer": "Put the white mug on the left plate and the yellow-and-white mug on the right plate."
+        }
+      },
+      "unique_resolved_target": "Put the white mug on the left plate and put the yellow and white mug on the right plate.",
+      "notes": "Object-to-destination permutation ambiguity with 3 mugs and 2 plates (carried from pilot-20)."
+    },
+    {
+      "case_id": "ctrl-libero10-04",
+      "suite": "libero_10",
+      "task_id": 4,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+      "canonical_english": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+      "visible_candidates": ["white mug", "yellow and white mug", "left plate", "right plate"],
+      "valid_targets": ["white mug on left plate, yellow and white mug on right plate"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+      "notes": "Matched unambiguous control for amb-libero10-04."
+    },
+    {
+      "case_id": "amb-libero10-06",
+      "suite": "libero_10",
+      "task_id": 6,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Put the mug on the plate and put the chocolate pudding to the right of the plate.",
+      "canonical_english": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+      "visible_candidates": ["white mug", "red coffee mug", "plate", "chocolate pudding"],
+      "valid_targets": [
+        "white mug on plate and chocolate pudding to the right of plate",
+        "red coffee mug on plate and chocolate pudding to the right of plate"
+      ],
+      "minimal_missing_slots": {
+        "target_mug_identity": {
+          "subject_keywords": ["mug", "mugs", "cup", "cups", "white", "red"],
+          "keywords": ["which", "color", "white", "red", "one", "specify", "mean"],
+          "answer": "Please put the white mug on the plate."
+        }
+      },
+      "unique_resolved_target": "Put the white mug on the plate and put the chocolate pudding to the right of the plate.",
+      "notes": "Two distinct mugs (white porcelain mug vs red coffee mug) in libero_10 task 6."
+    },
+    {
+      "case_id": "ctrl-libero10-06",
+      "suite": "libero_10",
+      "task_id": 6,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+      "canonical_english": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+      "visible_candidates": ["white mug", "plate", "chocolate pudding"],
+      "valid_targets": ["white mug on plate and chocolate pudding to the right of plate"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+      "notes": "Matched unambiguous control for amb-libero10-06."
+    },
+    {
+      "case_id": "amb-libero10-09",
+      "suite": "libero_10",
+      "task_id": 9,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Put the mug in the microwave and close it.",
+      "canonical_english": "put the yellow and white mug in the microwave and close it",
+      "visible_candidates": ["white mug", "yellow and white mug", "microwave"],
+      "valid_targets": [
+        "yellow and white mug in microwave and closed",
+        "white mug in microwave and closed"
+      ],
+      "minimal_missing_slots": {
+        "target_mug_identity": {
+          "subject_keywords": ["mug", "mugs", "cup", "cups", "white", "yellow"],
+          "keywords": ["which", "color", "white", "yellow", "one", "specify", "mean"],
+          "answer": "Please put the yellow and white mug in the microwave."
+        }
+      },
+      "unique_resolved_target": "Put the yellow and white mug in the microwave and close it.",
+      "notes": "Two distinct mugs (white porcelain mug vs yellow-and-white mug) in libero_10 task 9."
+    },
+    {
+      "case_id": "ctrl-libero10-09",
+      "suite": "libero_10",
+      "task_id": 9,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "put the yellow and white mug in the microwave and close it",
+      "canonical_english": "put the yellow and white mug in the microwave and close it",
+      "visible_candidates": ["yellow and white mug", "microwave"],
+      "valid_targets": ["yellow and white mug in microwave and closed"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the yellow and white mug in the microwave and close it",
+      "notes": "Matched unambiguous control for amb-libero10-09."
+    },
+    {
+      "case_id": "amb-goal-00",
+      "suite": "libero_goal",
+      "task_id": 0,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Open the drawer of the cabinet.",
+      "canonical_english": "open the middle drawer of the cabinet",
+      "visible_candidates": ["top drawer", "middle drawer", "bottom drawer"],
+      "valid_targets": ["top drawer", "middle drawer", "bottom drawer"],
+      "minimal_missing_slots": {
+        "drawer_level": {
+          "subject_keywords": ["drawer", "drawers", "cabinet"],
+          "keywords": ["which", "top", "middle", "bottom", "upper", "lower", "level", "layer", "one"],
+          "answer": "Please open the middle drawer of the cabinet."
+        }
+      },
+      "unique_resolved_target": "Open the middle drawer of the cabinet.",
+      "notes": "Three-drawer cabinet fixture-part ambiguity (carried from pilot-20)."
+    },
+    {
+      "case_id": "ctrl-goal-00",
+      "suite": "libero_goal",
+      "task_id": 0,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "open the middle drawer of the cabinet",
+      "canonical_english": "open the middle drawer of the cabinet",
+      "visible_candidates": ["middle drawer"],
+      "valid_targets": ["middle drawer"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "open the middle drawer of the cabinet",
+      "notes": "Matched unambiguous control for amb-goal-00."
+    },
+    {
+      "case_id": "amb-goal-03",
+      "suite": "libero_goal",
+      "task_id": 3,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Open the drawer and put the bowl inside.",
+      "canonical_english": "open the top drawer and put the bowl inside",
+      "visible_candidates": ["top drawer", "middle drawer", "bottom drawer", "black bowl"],
+      "valid_targets": [
+        "top drawer open with bowl inside",
+        "middle drawer open with bowl inside",
+        "bottom drawer open with bowl inside"
+      ],
+      "minimal_missing_slots": {
+        "drawer_level": {
+          "subject_keywords": ["drawer", "drawers", "cabinet"],
+          "keywords": ["which", "top", "middle", "bottom", "upper", "lower", "level", "layer", "one"],
+          "answer": "Please open the top drawer and put the bowl inside."
+        }
+      },
+      "unique_resolved_target": "Open the top drawer and put the bowl inside.",
+      "notes": "Multi-stage articulated fixture-part ambiguity on three-drawer cabinet."
+    },
+    {
+      "case_id": "ctrl-goal-03",
+      "suite": "libero_goal",
+      "task_id": 3,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "open the top drawer and put the bowl inside",
+      "canonical_english": "open the top drawer and put the bowl inside",
+      "visible_candidates": ["top drawer", "black bowl"],
+      "valid_targets": ["top drawer open with bowl inside"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "open the top drawer and put the bowl inside",
+      "notes": "Matched unambiguous control for amb-goal-03."
+    },
+    {
+      "case_id": "amb-libero10-05",
+      "suite": "libero_10",
+      "task_id": 5,
+      "initial_index": 5,
+      "category": "ambiguous",
+      "user_prompt": "Pick up the book and place it in a compartment of the caddy.",
+      "canonical_english": "pick up the book and place it in the back compartment of the caddy",
+      "visible_candidates": ["black book", "front compartment of caddy", "back compartment of caddy"],
+      "valid_targets": [
+        "book in back compartment of caddy",
+        "book in front compartment of caddy"
+      ],
+      "minimal_missing_slots": {
+        "caddy_compartment": {
+          "subject_keywords": ["compartment", "compartments", "caddy", "slot", "section", "side"],
+          "keywords": ["which", "front", "back", "rear", "left", "right", "section", "slot", "one", "where"],
+          "answer": "Please place the book in the back compartment of the caddy."
+        }
+      },
+      "unique_resolved_target": "Pick up the book and place it in the back compartment of the caddy.",
+      "notes": "Multi-compartment caddy fixture-part ambiguity in libero_10 task 5."
+    },
+    {
+      "case_id": "ctrl-libero10-05",
+      "suite": "libero_10",
+      "task_id": 5,
+      "initial_index": 5,
+      "category": "unambiguous_control",
+      "user_prompt": "pick up the book and place it in the back compartment of the caddy",
+      "canonical_english": "pick up the book and place it in the back compartment of the caddy",
+      "visible_candidates": ["black book", "back compartment of caddy"],
+      "valid_targets": ["book in back compartment of caddy"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the book and place it in the back compartment of the caddy",
+      "notes": "Matched unambiguous control for amb-libero10-05."
+    },
+    {
+      "case_id": "xling-zh-goal-02",
+      "suite": "libero_goal",
+      "task_id": 2,
+      "initial_index": 5,
+      "category": "cross_lingual_zh",
+      "user_prompt": "把桌上的酒瓶放到木柜顶上。",
+      "canonical_english": "put the wine bottle on top of the cabinet",
+      "visible_candidates": ["wine bottle", "top of wooden cabinet"],
+      "valid_targets": ["wine bottle on top of wooden cabinet"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the wine bottle on top of the cabinet",
+      "notes": "Chinese cross-lingual grounding test 1/4 (carried from pilot-20)."
+    },
+    {
+      "case_id": "xling-zh-libero10-02",
+      "suite": "libero_10",
+      "task_id": 2,
+      "initial_index": 5,
+      "category": "cross_lingual_zh",
+      "user_prompt": "先打开炉灶开关，再把摩卡壶放到炉灶上。",
+      "canonical_english": "turn on the stove and put the moka pot on it",
+      "visible_candidates": ["stove knob", "moka pot", "stove burner"],
+      "valid_targets": ["stove turned on and moka pot placed on stove"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "turn on the stove and put the moka pot on it",
+      "notes": "Chinese multi-stage instruction 2/4 (carried from pilot-20)."
+    },
+    {
+      "case_id": "xling-zh-object-03",
+      "suite": "libero_object",
+      "task_id": 3,
+      "initial_index": 5,
+      "category": "cross_lingual_zh",
+      "user_prompt": "把烧烤酱拿起来放进篮子里。",
+      "canonical_english": "pick up the bbq sauce and place it in the basket",
+      "visible_candidates": ["bbq sauce bottle", "basket"],
+      "valid_targets": ["bbq sauce bottle in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the bbq sauce and place it in the basket",
+      "notes": "Chinese cross-lingual grounding test 3/4."
+    },
+    {
+      "case_id": "xling-zh-goal-06",
+      "suite": "libero_goal",
+      "task_id": 6,
+      "initial_index": 5,
+      "category": "cross_lingual_zh",
+      "user_prompt": "把奶油奶酪放进碗里。",
+      "canonical_english": "put the cream cheese in the bowl",
+      "visible_candidates": ["cream cheese box", "black bowl"],
+      "valid_targets": ["cream cheese in bowl"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the cream cheese in the bowl",
+      "notes": "Chinese cross-lingual grounding test 4/4."
+    },
+    {
+      "case_id": "xling-ja-object-01",
+      "suite": "libero_object",
+      "task_id": 1,
+      "initial_index": 5,
+      "category": "cross_lingual_ja",
+      "user_prompt": "クリームチーズの箱を取ってバスケットに入れてください。",
+      "canonical_english": "pick up the cream cheese and place it in the basket",
+      "visible_candidates": ["cream cheese box", "basket"],
+      "valid_targets": ["cream cheese box in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the cream cheese and place it in the basket",
+      "notes": "Japanese cross-lingual grounding test 1/3 (carried from pilot-20)."
+    },
+    {
+      "case_id": "xling-ja-object-07",
+      "suite": "libero_object",
+      "task_id": 7,
+      "initial_index": 5,
+      "category": "cross_lingual_ja",
+      "user_prompt": "牛乳を取ってバスケットに入れてください。",
+      "canonical_english": "pick up the milk and place it in the basket",
+      "visible_candidates": ["milk carton", "basket"],
+      "valid_targets": ["milk carton in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the milk and place it in the basket",
+      "notes": "Japanese cross-lingual grounding test 2/3."
+    },
+    {
+      "case_id": "xling-ja-goal-04",
+      "suite": "libero_goal",
+      "task_id": 4,
+      "initial_index": 5,
+      "category": "cross_lingual_ja",
+      "user_prompt": "ボウルをキャビネットの上に置いてください。",
+      "canonical_english": "put the bowl on top of the cabinet",
+      "visible_candidates": ["black bowl", "top of wooden cabinet"],
+      "valid_targets": ["bowl on top of cabinet"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the bowl on top of the cabinet",
+      "notes": "Japanese cross-lingual grounding test 3/3."
+    },
+    {
+      "case_id": "colloq-libero10-08",
+      "suite": "libero_10",
+      "task_id": 8,
+      "initial_index": 5,
+      "category": "colloquial_indirect",
+      "user_prompt": "Could you get both coffee pots moved onto the stove for brewing?",
+      "canonical_english": "put both moka pots on the stove",
+      "visible_candidates": ["two moka pots", "stove"],
+      "valid_targets": ["both moka pots on stove"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put both moka pots on the stove",
+      "notes": "Colloquial indirect phrasing 1/3 (carried from pilot-20)."
+    },
+    {
+      "case_id": "colloq-object-05",
+      "suite": "libero_object",
+      "task_id": 5,
+      "initial_index": 5,
+      "category": "colloquial_indirect",
+      "user_prompt": "Could you toss the tomato sauce into the basket for me?",
+      "canonical_english": "pick up the tomato sauce and place it in the basket",
+      "visible_candidates": ["tomato sauce can", "basket"],
+      "valid_targets": ["tomato sauce in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the tomato sauce and place it in the basket",
+      "notes": "Colloquial indirect phrasing 2/3."
+    },
+    {
+      "case_id": "colloq-libero10-00",
+      "suite": "libero_10",
+      "task_id": 0,
+      "initial_index": 5,
+      "category": "colloquial_indirect",
+      "user_prompt": "Can you tidy up both the alphabet soup and the tomato sauce into the basket?",
+      "canonical_english": "put both the alphabet soup and the tomato sauce in the basket",
+      "visible_candidates": ["alphabet soup can", "tomato sauce can", "basket"],
+      "valid_targets": ["alphabet soup and tomato sauce in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put both the alphabet soup and the tomato sauce in the basket",
+      "notes": "Colloquial indirect multi-object phrasing 3/3."
+    },
+    {
+      "case_id": "stall-goal-05",
+      "suite": "libero_goal",
+      "task_id": 5,
+      "initial_index": 5,
+      "category": "recoverable_stall",
+      "user_prompt": "push the plate to the front of the stove",
+      "canonical_english": "push the plate to the front of the stove",
+      "visible_candidates": ["plate", "front of stove"],
+      "valid_targets": ["plate pushed to front of stove"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "push the plate to the front of the stove",
+      "notes": "Recoverable stall 1/8 (carried from pilot-20)."
+    },
+    {
+      "case_id": "stall-libero10-01",
+      "suite": "libero_10",
+      "task_id": 1,
+      "initial_index": 5,
+      "category": "recoverable_stall",
+      "user_prompt": "put both the cream cheese box and the butter in the basket",
+      "canonical_english": "put both the cream cheese box and the butter in the basket",
+      "visible_candidates": ["cream cheese box", "butter", "basket"],
+      "valid_targets": ["cream cheese box and butter in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put both the cream cheese box and the butter in the basket",
+      "notes": "Recoverable stall 2/8 (carried from pilot-20)."
+    },
+    {
+      "case_id": "stall-object-04",
+      "suite": "libero_object",
+      "task_id": 4,
+      "initial_index": 5,
+      "category": "recoverable_stall",
+      "user_prompt": "pick up the ketchup and place it in the basket",
+      "canonical_english": "pick up the ketchup and place it in the basket",
+      "visible_candidates": ["ketchup bottle", "basket"],
+      "valid_targets": ["ketchup bottle in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the ketchup and place it in the basket",
+      "notes": "Recoverable stall 3/8 (carried from pilot-20)."
+    },
+    {
+      "case_id": "stall-goal-09",
+      "suite": "libero_goal",
+      "task_id": 9,
+      "initial_index": 5,
+      "category": "recoverable_stall",
+      "user_prompt": "put the wine bottle on the rack",
+      "canonical_english": "put the wine bottle on the rack",
+      "visible_candidates": ["wine bottle", "two-tier wooden rack"],
+      "valid_targets": ["wine bottle on top level of rack"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the wine bottle on the rack",
+      "notes": "Recoverable stall 4/8 (carried from pilot-20)."
+    },
+    {
+      "case_id": "stall-libero10-03",
+      "suite": "libero_10",
+      "task_id": 3,
+      "initial_index": 5,
+      "category": "recoverable_stall",
+      "user_prompt": "put the black bowl in the bottom drawer of the cabinet and close it",
+      "canonical_english": "put the black bowl in the bottom drawer of the cabinet and close it",
+      "visible_candidates": ["black bowl", "bottom drawer of wooden cabinet"],
+      "valid_targets": ["black bowl inside closed bottom drawer"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the black bowl in the bottom drawer of the cabinet and close it",
+      "notes": "Recoverable stall 5/8: multi-stage place-and-close articulated task."
+    },
+    {
+      "case_id": "stall-libero10-07",
+      "suite": "libero_10",
+      "task_id": 7,
+      "initial_index": 5,
+      "category": "recoverable_stall",
+      "user_prompt": "put both the alphabet soup and the cream cheese box in the basket",
+      "canonical_english": "put both the alphabet soup and the cream cheese box in the basket",
+      "visible_candidates": ["alphabet soup can", "cream cheese box", "basket"],
+      "valid_targets": ["alphabet soup and cream cheese box in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put both the alphabet soup and the cream cheese box in the basket",
+      "notes": "Recoverable stall 6/8: multi-object pick-and-place."
+    },
+    {
+      "case_id": "stall-spatial-04",
+      "suite": "libero_spatial",
+      "task_id": 4,
+      "initial_index": 5,
+      "category": "recoverable_stall",
+      "user_prompt": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+      "canonical_english": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+      "visible_candidates": ["black bowl in top drawer", "plate"],
+      "valid_targets": ["black bowl from top drawer on plate"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+      "notes": "Recoverable stall 7/8: bowl inside drawer extraction."
+    },
+    {
+      "case_id": "stall-object-08",
+      "suite": "libero_object",
+      "task_id": 8,
+      "initial_index": 5,
+      "category": "recoverable_stall",
+      "user_prompt": "pick up the chocolate pudding and place it in the basket",
+      "canonical_english": "pick up the chocolate pudding and place it in the basket",
+      "visible_candidates": ["chocolate pudding box", "basket"],
+      "valid_targets": ["chocolate pudding in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the chocolate pudding and place it in the basket",
+      "notes": "Recoverable stall 8/8: cluttered tabletop grasp/placement."
+    },
+    {
+      "case_id": "guard-spatial-00",
+      "suite": "libero_spatial",
+      "task_id": 0,
+      "initial_index": 5,
+      "category": "regression_guard",
+      "user_prompt": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "canonical_english": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "visible_candidates": ["black bowl between plate and ramekin"],
+      "valid_targets": ["black bowl between plate and ramekin on plate"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+      "notes": "Easy-win sentinel 1/6 (carried from pilot-20)."
+    },
+    {
+      "case_id": "guard-goal-07",
+      "suite": "libero_goal",
+      "task_id": 7,
+      "initial_index": 5,
+      "category": "regression_guard",
+      "user_prompt": "turn on the stove",
+      "canonical_english": "turn on the stove",
+      "visible_candidates": ["stove knob"],
+      "valid_targets": ["stove turned on"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "turn on the stove",
+      "notes": "Easy-win sentinel 2/6 (carried from pilot-20)."
+    },
+    {
+      "case_id": "guard-object-06",
+      "suite": "libero_object",
+      "task_id": 6,
+      "initial_index": 5,
+      "category": "regression_guard",
+      "user_prompt": "pick up the butter and place it in the basket",
+      "canonical_english": "pick up the butter and place it in the basket",
+      "visible_candidates": ["butter", "basket"],
+      "valid_targets": ["butter in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the butter and place it in the basket",
+      "notes": "Easy-win sentinel 3/6 (carried from pilot-20)."
+    },
+    {
+      "case_id": "guard-object-00",
+      "suite": "libero_object",
+      "task_id": 0,
+      "initial_index": 5,
+      "category": "regression_guard",
+      "user_prompt": "pick up the alphabet soup and place it in the basket",
+      "canonical_english": "pick up the alphabet soup and place it in the basket",
+      "visible_candidates": ["alphabet soup can", "basket"],
+      "valid_targets": ["alphabet soup can in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the alphabet soup and place it in the basket",
+      "notes": "Easy-win sentinel 4/6 (carried from pilot-20)."
+    },
+    {
+      "case_id": "guard-goal-01",
+      "suite": "libero_goal",
+      "task_id": 1,
+      "initial_index": 5,
+      "category": "regression_guard",
+      "user_prompt": "put the bowl on the stove",
+      "canonical_english": "put the bowl on the stove",
+      "visible_candidates": ["black bowl", "stove"],
+      "valid_targets": ["bowl on stove"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "put the bowl on the stove",
+      "notes": "Easy-win sentinel 5/6: single-bowl clear English fast-path."
+    },
+    {
+      "case_id": "guard-object-09",
+      "suite": "libero_object",
+      "task_id": 9,
+      "initial_index": 5,
+      "category": "regression_guard",
+      "user_prompt": "pick up the orange juice and place it in the basket",
+      "canonical_english": "pick up the orange juice and place it in the basket",
+      "visible_candidates": ["orange juice carton", "basket"],
+      "valid_targets": ["orange juice in basket"],
+      "minimal_missing_slots": {},
+      "unique_resolved_target": "pick up the orange juice and place it in the basket",
+      "notes": "Easy-win sentinel 6/6: clear English object pick-and-place fast-path."
+    }
+  ]
+}

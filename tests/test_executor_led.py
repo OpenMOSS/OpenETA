@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
+from eta0.executor_led import EpisodeBudget, ExecutorLed, StallDetector
+from eta0.harness import run
+from eta0.libero_semantics import SemanticEpisode, task_semantics
 from examples.hierarchy_demo import TwoStageRobot, reply
-from executor_led import EpisodeBudget, ExecutorLed, StallDetector
-from harness import run
-from libero_semantics import SemanticEpisode, task_semantics
 
 
 def receipt(*flags):
@@ -389,7 +389,7 @@ def test_unsupported_progress_tool_cannot_reach_a_physical_controller(tmp_path):
 def test_episode_entrypoint_with_real_pack_and_scripted_executor(tmp_path, monkeypatch, override):
     import sys
 
-    import eta0_run
+    from eta0 import run as eta0_run
     from examples.dry_run import FakeRobot, fake_policy
 
     packs = pytest.importorskip("openeta_bench.packs")
@@ -406,7 +406,7 @@ def test_episode_entrypoint_with_real_pack_and_scripted_executor(tmp_path, monke
 
     monkeypatch.setitem(
         sys.modules,
-        "rollout_libero_minimal",
+        "eta0.rollout_libero_minimal",
         SimpleNamespace(ACTION_PROMPT="Use fake_step.", LiberoAdapter=TestAdapter),
     )
     monkeypatch.setattr(eta0_run.ChatEndpoint, "count", lambda *a: 100)
@@ -463,8 +463,7 @@ def test_upper_absolute_timeout_stops_wait_while_lower_has_time():
 
 
 def test_batch_watchdog_reserves_both_budgets(tmp_path, monkeypatch):
-    from deploy import libero40
-
+    from scripts import libero40
     episode = tmp_path / "libero_goal/task-00/teacher/rollout"
     episode.mkdir(parents=True)
     (episode / "RESULT.json").write_text('{"success":true,"upper_wall_s":12,"lower_chat_calls":4}')
@@ -509,8 +508,7 @@ def test_batch_watchdog_reserves_both_budgets(tmp_path, monkeypatch):
     ],
 )
 def test_progress_ablation_reaches_the_paired_runner(tmp_path, monkeypatch, mode, frozen, expected):
-    from deploy import libero40
-
+    from scripts import libero40
     episode = tmp_path / f"libero_spatial/task-00/{mode}/rollout"
     episode.mkdir(parents=True)
     (episode / "RESULT.json").write_text('{"success":true,"completion_queries":0}')

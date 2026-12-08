@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-path = Path(__file__).resolve().parents[1] / "rollout_context.py"
+path = Path(__file__).resolve().parents[1] / "eta0" / "rollout_context.py"
 spec = importlib.util.spec_from_file_location("rollout_context", path)
 context = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(context)

@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.23.5", "Pillow>=10"]
 
 [project.scripts]
-eta0-run = "eta0_run:main"
+eta0-run = "eta0.run:main"
 
 [project.optional-dependencies]
 libero = ["openeta-bench @ git+https://github.com/OpenETA7/OpenETA-Benchmark.git@c39883cd94c3b413c19e048ab82317fc6e024fa1"]
@@ -24,8 +24,7 @@ eta0_sim = ["actions.txt", "libero_catalog.json"]
 eta0_gate = ["*.html", "*.css", "*.js"]
 
 [tool.setuptools]
-packages = ["eta0_sim", "eta0_gate"]
-py-modules = ["harness", "tcp_overlay", "tcp_overlay_adapter", "visual_query", "rollout_context", "hierarchy", "executor_led", "libero_semantics", "request_harness", "preparation_relay", "skill_cards", "eta0_run", "rollout_libero_minimal"]
+packages = ["eta0", "eta0_sim", "eta0_gate", "research"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

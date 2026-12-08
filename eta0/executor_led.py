@@ -11,7 +11,7 @@ import time
 from collections import deque
 from contextlib import contextmanager
 
-from hierarchy import VisualAdvisor
+from eta0.hierarchy import VisualAdvisor
 
 PLAN = """You advise a robot that already solves short manipulation tasks independently.
 Give one brief plan with at most three outcome-level milestones. Preserve the user's object
@@ -84,23 +84,39 @@ class EpisodeBudget:
 
 def tool_configuration(state):
     pose = state.get("eef_pose_base") or {}
-    xyz, quat, width = (
-        pose.get("position_mm"),
-        pose.get("quaternion_wxyz"),
-        state.get("gripper_open_width_mm"),
-    )
+    xyz = pose.get("position_mm")
+    quat = pose.get("quaternion_wxyz")
+    width = state.get("gripper_open_width_mm")
+    if width is None and isinstance(state.get("gripper_openness"), (int, float)):
+        width = float(state["gripper_openness"]) * 80.0
     if not (
         isinstance(xyz, (list, tuple))
         and len(xyz) == 3
-        and isinstance(quat, (list, tuple))
-        and len(quat) == 4
-        and all(isinstance(x, (float, int)) and math.isfinite(x) for x in (*xyz, *quat, width))
+        and isinstance(width, (int, float))
+        and all(isinstance(x, (float, int)) and math.isfinite(x) for x in (*xyz, width))
     ):
         return None
-    norm = math.hypot(*quat)
-    if not norm:
-        return None
-    return tuple(xyz), tuple(value / norm for value in quat), width
+    if isinstance(quat, (list, tuple)) and len(quat) == 4 and all(
+        isinstance(x, (float, int)) and math.isfinite(x) for x in quat
+    ):
+        norm = math.hypot(*quat)
+        if norm:
+            return tuple(xyz), tuple(value / norm for value in quat), float(width)
+    # Fallback when an XML/proprioceptive state supplies rotation_vector_deg instead of quaternion.
+    rotvec = pose.get("rotation_vector_deg") or state.get("rotation_vector_deg")
+    if (
+        isinstance(rotvec, (list, tuple))
+        and len(rotvec) == 3
+        and all(isinstance(x, (float, int)) and math.isfinite(x) for x in rotvec)
+    ):
+        ang = math.radians(math.hypot(*rotvec))
+        if ang < 1e-12:
+            q = (1.0, 0.0, 0.0, 0.0)
+        else:
+            s = math.sin(ang / 2.0) / math.hypot(*rotvec)
+            q = (math.cos(ang / 2.0), rotvec[0] * s, rotvec[1] * s, rotvec[2] * s)
+        return tuple(xyz), q, float(width)
+    return None
 
 
 def same_configuration(a, b):
@@ -117,32 +133,72 @@ class StallDetector:
 
     tracking_window = 8
 
-    def __init__(self, failures=3, plateau=8, *, tracking_mm=30, tracking_count=3):
+    def __init__(
+        self,
+        failures=3,
+        plateau=8,
+        *,
+        tracking_mm=30,
+        tracking_count=3,
+        allow_pose_only_stall=False,
+        stagnation_window=6,
+        stagnation_radius_mm=15.0,
+        stagnation_gripper_mm=4.0,
+        heartbeat_interval=0,
+    ):
         if min(failures, plateau) < 1:
             raise ValueError("stall thresholds must be positive")
         self.failures, self.plateau = failures, plateau
         self.failed = self.flat = 0
         if tracking_mm <= 0 or not 1 <= tracking_count <= self.tracking_window:
             raise ValueError("invalid tracking thresholds")
+        if stagnation_window < 2 or stagnation_radius_mm <= 0 or stagnation_gripper_mm <= 0:
+            raise ValueError("invalid stagnation thresholds")
+        if type(heartbeat_interval) is not int or heartbeat_interval < 0:
+            raise ValueError("invalid heartbeat_interval")
         self.tracking_mm, self.tracking_count = tracking_mm, tracking_count
+        self.allow_pose_only_stall = bool(allow_pose_only_stall)
+        self.stagnation_window = int(stagnation_window)
+        self.stagnation_radius_mm = float(stagnation_radius_mm)
+        self.stagnation_gripper_mm = float(stagnation_gripper_mm)
+        self.heartbeat_interval = int(heartbeat_interval)
         self.poses = deque(maxlen=3 * plateau)
+        self.pose_only_poses = deque(maxlen=3 * plateau)
+        self.pose_only_steps = 0
         self.tracking_errors = deque(maxlen=self.tracking_window)
         self.actions_since_progress = 0
+        self.actions_since_stall_or_progress = 0
         self.tracking_latched = False
         self.previous = None
         self.latched = False
 
-    def persistent_revisit(self, pose):
+    def _persistent_revisit_in(self, pose, history):
         # Three comparable configurations, each separated by a full window of actions.
         last_match = 0
         matches = 0
-        for age, old in enumerate(reversed(self.poses), 1):
+        for age, old in enumerate(reversed(history), 1):
             if age - last_match >= self.plateau and old and same_configuration(pose, old):
                 matches += 1
                 last_match = age
                 if matches == 2:
                     return True
         return False
+
+    def persistent_revisit(self, pose):
+        return self._persistent_revisit_in(pose, self.poses)
+
+    def _spatial_stagnation(self):
+        if len(self.pose_only_poses) < self.stagnation_window:
+            return False
+        recent = list(self.pose_only_poses)[-self.stagnation_window :]
+        if any(item is None for item in recent):
+            return False
+        anchor_xyz, _, anchor_w = recent[0]
+        return all(
+            math.dist(xyz, anchor_xyz) <= self.stagnation_radius_mm
+            and abs(w - anchor_w) <= self.stagnation_gripper_mm
+            for xyz, _, w in recent[1:]
+        )
 
     def persistent_tracking_error(self, feedback, gained):
         if gained:
@@ -181,6 +237,8 @@ class StallDetector:
         feedback = feedback or {}
         failed = kind != "execution" or bool(feedback.get("interrupted") or feedback.get("error"))
         revisited = tracking = False
+        pose_only_reason = None
+        current = None
         if kind == "execution":
             failed |= feedback.get("termination") == "tracking_lag_reobserve"
             failed |= feedback.get("executed_ticks") == 0
@@ -200,6 +258,10 @@ class StallDetector:
             gained = (
                 current is not None and self.previous is not None and bool(current - self.previous)
             )
+            if gained:
+                self.actions_since_stall_or_progress = 0
+            else:
+                self.actions_since_stall_or_progress += 1
             tracking = self.persistent_tracking_error(feedback, gained)
             if current is None or self.previous is None:
                 self.flat = 0
@@ -215,6 +277,22 @@ class StallDetector:
             if pose and current is not None:
                 revisited = self.persistent_revisit(pose)
             self.poses.append(pose)
+            if self.allow_pose_only_stall:
+                if gained:
+                    self.pose_only_steps = 0
+                    self.pose_only_poses.clear()
+                elif current is None:
+                    self.pose_only_steps += 1
+                    revisit_hit = (
+                        pose is not None
+                        and self.pose_only_steps >= self.plateau
+                        and self._persistent_revisit_in(pose, self.pose_only_poses)
+                    )
+                    self.pose_only_poses.append(pose)
+                    if self._spatial_stagnation():
+                        pose_only_reason = "spatial_stagnation"
+                    elif revisit_hit:
+                        pose_only_reason = "pose_revisit_loop"
             self.previous = current
             if not failed and self.flat == 0:
                 self.latched = False
@@ -228,12 +306,37 @@ class StallDetector:
         )
         if reason and not self.latched:
             self.latched = True
+            self.actions_since_stall_or_progress = 0
             if tracking:
                 self.tracking_latched = True
+            if self.allow_pose_only_stall:
+                self.pose_only_steps = 0
+                self.pose_only_poses.clear()
             return reason
         if tracking:
             self.tracking_latched = True
+            self.actions_since_stall_or_progress = 0
+            if self.allow_pose_only_stall:
+                self.pose_only_steps = 0
+                self.pose_only_poses.clear()
             return "repeated_tracking_error"
+        if pose_only_reason:
+            # Reset window immediately after emitting so recovery gets a clean fresh horizon.
+            self.actions_since_stall_or_progress = 0
+            self.pose_only_steps = 0
+            self.pose_only_poses.clear()
+            return pose_only_reason
+        if (
+            kind == "execution"
+            and self.heartbeat_interval > 0
+            and current is None
+            and self.actions_since_stall_or_progress >= self.heartbeat_interval
+        ):
+            self.actions_since_stall_or_progress = 0
+            if self.allow_pose_only_stall:
+                self.pose_only_steps = 0
+                self.pose_only_poses.clear()
+            return "periodic_progress_heartbeat"
         return None
 
 

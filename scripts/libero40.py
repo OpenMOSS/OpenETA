@@ -21,7 +21,7 @@ from pathlib import Path
 SUITES = ("libero_spatial", "libero_object", "libero_goal", "libero_10")
 MODES = ("base", "teacher")
 SEED = 1234
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1] / "deploy"
 WALL = 2700
 
 

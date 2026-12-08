@@ -11,7 +11,7 @@ from PIL import Image
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from request_harness import PROTOCOL
+from eta0.request_harness import PROTOCOL
 
 
 def build(episodes, output):

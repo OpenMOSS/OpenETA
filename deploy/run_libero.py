@@ -19,9 +19,9 @@ if plan:
 else:
     python = env.get("ETA0_SIM_PYTHON", python)
 env["PYTHONPATH"] = os.pathsep.join(paths + [env.get("PYTHONPATH", "")])
-entry = repo / "eta0_run.py"
+entry = repo / "scripts/eta0_run.py"
 args = sys.argv[1:]
 if args[:1] == ["--check-upper"]:
-    entry = repo / "deploy/check_upper.py"
+    entry = repo / "scripts/check_upper.py"
     args = args[1:]
 os.execve(python, [python, str(entry), *args], env)

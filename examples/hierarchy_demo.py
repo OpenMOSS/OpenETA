@@ -6,9 +6,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eta0.harness import run  # noqa: E402
+from eta0.hierarchy import Hierarchy  # noqa: E402
 from examples.dry_run import FakeRobot  # noqa: E402
-from harness import run  # noqa: E402
-from hierarchy import Hierarchy  # noqa: E402
 
 
 def reply(data):

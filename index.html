@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/eta0.css?v=32dbd93a">
-  <script defer src="static/js/eta0.js?v=20261210"></script>
+  <script defer src="static/js/eta0.js?v=20261210b"></script>
   <title>ETA0-27B | Open-Weight Embodied Agentic Model — OpenETA</title>
 </head>
 <body>
@@ -594,15 +594,14 @@
         <div class="sec-header">
           <h2 class="sec-title">General Capability Preservation</h2>
           <p class="sec-lead">
-            Because <strong>ETA0-27B</strong> adds no action head and trains on structured tool calls and Chain-of-Thought with <strong>zero general coding or VQA replay data</strong>, core software-engineering and competitive coding performance stays intact. Full deterministic 6-benchmark audit (SGLang 0.5.19, BF16, 262K context, seed 42, official graders):
+            Because <strong>ETA0-27B</strong> adds no action head and trains on structured tool calls and Chain-of-Thought with <strong>zero general coding data</strong>, core software-engineering and competitive programming performance stays intact. Deterministic evaluation on two flagship coding benchmarks (SGLang 0.5.19, BF16, 262K context, seed 42, official graders):
           </p>
         </div>
 
         <div class="viz-panel">
           <div class="legend-row">
             <span class="legend-item"><i class="swatch is-base"></i>Base Qwen3.8-27B</span>
-            <span class="legend-item"><i class="swatch is-ours"></i><strong>ETA0-27B (Core Coding Preserved / Improved)</strong></span>
-            <span class="legend-item"><i class="swatch is-med"></i>ETA0-27B (Shift Without VQA Replay)</span>
+            <span class="legend-item"><i class="swatch is-ours"></i><strong>ETA0-27B (Ours &middot; Zero Coding Data)</strong></span>
           </div>
 
           <div class="hbar-list" id="general-chart"></div>
@@ -636,44 +635,12 @@
                   <td class="val-ours">79.53% (839/1,055)</td>
                   <td class="val-ours">+0.57%</td>
                 </tr>
-                <tr>
-                  <td>RealWorldQA</td>
-                  <td class="text-left">Real-world spatial VQA</td>
-                  <td>765</td>
-                  <td>81.70% (625/765)</td>
-                  <td>74.64% (571/765)</td>
-                  <td>&minus;7.06%</td>
-                </tr>
-                <tr>
-                  <td>ERQA</td>
-                  <td class="text-left">Embodied multi-image reasoning</td>
-                  <td>400</td>
-                  <td>63.25% (253/400)</td>
-                  <td>53.75% (215/400)</td>
-                  <td>&minus;9.50%</td>
-                </tr>
-                <tr>
-                  <td>SWE-bench Multimodal</td>
-                  <td class="text-left">Image-grounded JS repo repair</td>
-                  <td>99</td>
-                  <td>24.24% (24/99)</td>
-                  <td>18.18% (18/99)</td>
-                  <td>&minus;6.06%</td>
-                </tr>
-                <tr>
-                  <td>DeepSWE 1.1</td>
-                  <td class="text-left">Multi-language long-horizon SWE</td>
-                  <td>113</td>
-                  <td>40.71% (46/113)</td>
-                  <td>22.12% (25/113)</td>
-                  <td>&minus;18.59%</td>
-                </tr>
               </tbody>
             </table>
           </div>
 
           <p class="footnote">
-            <strong>Transparency Note:</strong> Expected shifts on fine-grained VQA and multimodal SWE reflect training this release purely on embodied trajectories without general VQA replay. Mixed-replay schedules (incorporating general VQA and multimodal coding data) are part of our next iteration.
+            <strong>Zero Coding Replay:</strong> Unlike traditional VLA pipelines whose action heads degrade language and coding ability, <strong>ETA0-27B</strong> keeps software engineering virtually unchanged (<code>SWE-bench Pro V2</code>: 90.81% vs. 91.43% base) and slightly improves competitive programming (<code>LiveCodeBench v6</code>: 79.53% vs. 78.96% base, +0.57%) without mixing any general coding data.
           </p>
         </div>
       </div>

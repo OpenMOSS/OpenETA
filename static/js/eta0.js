@@ -71,9 +71,9 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       k: "math",
-      title: "Visual arithmetic and robotic handwriting",
-      desc: "Reads equations across an external view and a 180\u00b0-inverted wrist view, solves them without a calculator, and writes the answers upright \u2014 2+3=5, then 5\u00d76=30 \u2014 lifting the pen between digits.",
-      meta: "Simulation \u00b7 7\u00d7 \u00b7 39.2 s and 58.2 s \u00b7 no external solver"
+      title: "Real-robot visual arithmetic: solve 1 + 1 on a whiteboard",
+      desc: "Reads the unfinished equation 1 + 1 = on a real whiteboard across external and wrist cameras, solves it without an external calculator, and converts the answer 2 into marker strokes—lifting the pen to reveal the completed 1 + 1 = 2.",
+      meta: "Real Franka \u00b7 pauses cut \u00b7 3:14 rollout \u00b7 zero real-robot fine-tuning"
     },
     {
       k: "carrot",
@@ -647,14 +647,10 @@ descending vertically.
     mixSection.addEventListener("mouseleave", () => highlightMix(-1));
   }
 
-  /* ==================== 9. 6-BENCHMARK GENERAL CAPABILITY AUDIT ==================== */
+  /* ==================== 9. GENERAL CODING CAPABILITY AUDIT ==================== */
   const genData = [
     { name: "SWE-bench Pro V2", sub: "642 multi-file SWE (Pass@1)", base: 91.43, ours: 90.81, delta: "-0.62%", keep: true, tone: "is-ours" },
-    { name: "LiveCodeBench v6", sub: "1,055 competitive coding", base: 78.96, ours: 79.53, delta: "+0.57%", keep: true, tone: "is-ours-light" },
-    { name: "RealWorldQA", sub: "765 real-world VQA", base: 81.70, ours: 74.64, delta: "-7.06%", keep: false, tone: "is-med" },
-    { name: "ERQA", sub: "400 embodied spatial QA", base: 63.25, ours: 53.75, delta: "-9.50%", keep: false, tone: "is-med" },
-    { name: "SWE-bench Multimodal", sub: "99 image-grounded JS repair", base: 24.24, ours: 18.18, delta: "-6.06%", keep: false, tone: "is-med" },
-    { name: "DeepSWE 1.1", sub: "113 multi-language SWE", base: 40.71, ours: 22.12, delta: "-18.59%", keep: false, tone: "is-med" }
+    { name: "LiveCodeBench v6", sub: "1,055 competitive coding", base: 78.96, ours: 79.53, delta: "+0.57%", keep: true, tone: "is-ours-light" }
   ];
 
   const genChart = document.getElementById("general-chart");

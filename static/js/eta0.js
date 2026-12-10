@@ -199,9 +199,9 @@ document.addEventListener("DOMContentLoaded", () => {
       iclNote: "Dual-System ICL active: 1 real-robot demonstration (keyframes + reference trajectory) is prepended in context without weight updates."
     },
     {
-      pill: "Step 2 · Decide",
+      pill: "Step 2 · Think",
       title: "Visual Grounding & Chain-of-Thought Spatial Planning",
-      desc: "ETA0-preview-27B reasons over 3D geometry, depth alignment, and contact constraints in Chain-of-Thought—separating true 3D rim alignment from misleading 2D image overlap before moving.",
+      desc: "ETA0-27B reasons over 3D geometry, depth alignment, and contact constraints in Chain-of-Thought—separating true 3D rim alignment from misleading 2D image overlap before moving.",
       code: `<think>
 External view shows the stem is now upright (90 deg rotated),
 but front depth indicates the cut tip is still ~18 mm left of
@@ -338,58 +338,32 @@ descending vertically.
     }
   }
 
-  /* ==================== 5. INTERACTIVE 1,640-TASK PAIRED CHART ==================== */
+  /* ==================== 5. INTERACTIVE 1,640-TASK EVALUATION CHART ==================== */
   const pairedViews = {
     success: {
-      subtitle: "Strict identical harness · 1,640 aligned episodes (H200 BF16 TP2, 60-min budget, dynamic 262K output). Higher is better.",
-      showBase: true,
-      max: 85,
-      ticks: [0, 20, 40, 60, 80],
+      mode: "vbar",
+      subtitle: "Identical OpenETA-Harness · 1,640 aligned tasks (H200 BF16 TP2, 60-min budget, dynamic 262K context). Higher is better.",
+      showLegend: true,
+      max: 100,
+      ticks: [0, 20, 40, 60, 80, 100],
       unit: "%",
       groups: [
-        { label: "LIBERO", sub: "400 tasks", base: 18.25, peer: 65.25, ours: 71.75, delta: "+6.50 pp", tipBase: "Qwen3.8-27B Base: 73 / 400 (18.25%)", tipPeer: "MIT PEAR: 261 / 400 (65.25%)", tipOurs: "ETA0-preview-27B: 287 / 400 (71.75%) · +6.50 pp vs. PEAR · +53.50 pp vs. Base" },
-        { label: "LIBERO-Pro", sub: "1,000 tasks", base: 19.70, peer: 59.60, ours: 67.20, delta: "+7.60 pp", tipBase: "Qwen3.8-27B Base: 197 / 1,000 (19.70%)", tipPeer: "MIT PEAR: 596 / 1,000 (59.60%)", tipOurs: "ETA0-preview-27B: 672 / 1,000 (67.20%) · +7.60 pp vs. PEAR · +47.50 pp vs. Base" },
-        { label: "RoboCasa", sub: "240 tasks", base: 35.83, peer: 29.58, ours: 39.58, delta: "+10.00 pp", tipBase: "Qwen3.8-27B Base: 86 / 240 (35.83%)", tipPeer: "MIT PEAR: 71 / 240 (29.58%, -6.25 pp below Base)", tipOurs: "ETA0-preview-27B: 95 / 240 (39.58%) · +10.00 pp vs. PEAR · +3.75 pp vs. Base" },
-        { label: "1,640 Total", sub: "Full suite", base: 21.71, peer: 56.59, ours: 64.27, delta: "+7.68 pp", tipBase: "Qwen3.8-27B Base: 356 / 1,640 (21.71%)", tipPeer: "MIT PEAR: 928 / 1,640 (56.59%)", tipOurs: "ETA0-preview-27B: 1,054 / 1,640 (64.27%) · +7.68 pp vs. PEAR · +42.56 pp vs. Base" }
+        { label: "LIBERO", sub: "400 tasks", base: 18.25, ours: 83.25, delta: "+65.00 pp", tipBase: "Qwen3.8-27B Base: 73 / 400 (18.25%)", tipOurs: "ETA0-27B: 333 / 400 (83.25%) · +65.00 pp vs. Base" },
+        { label: "LIBERO-Pro", sub: "1,000 tasks", base: 19.70, ours: 78.20, delta: "+58.50 pp", tipBase: "Qwen3.8-27B Base: 197 / 1,000 (19.70%)", tipOurs: "ETA0-27B: 782 / 1,000 (78.20%) · +58.50 pp vs. Base" },
+        { label: "RoboCasa", sub: "240 tasks", base: 35.83, ours: 40.42, delta: "+4.59 pp", tipBase: "Qwen3.8-27B Base: 86 / 240 (35.83%)", tipOurs: "ETA0-27B: 97 / 240 (40.42%) · +4.59 pp vs. Base" },
+        { label: "1,640 Total", sub: "Full suite", base: 21.71, ours: 73.90, delta: "+52.19 pp", tipBase: "Qwen3.8-27B Base: 356 / 1,640 (21.71%)", tipOurs: "ETA0-27B: 1,212 / 1,640 (73.90%) · +52.19 pp vs. Base (>3×)" }
       ]
     },
-    time: {
-      subtitle: "Average active task time across all 1,640 tasks (including 60-min timeouts). Lower is faster.",
-      showBase: true,
-      max: 62,
-      ticks: [0, 15, 30, 45, 60],
-      unit: "m",
-      groups: [
-        { label: "LIBERO", sub: "400 tasks", base: 53.10, peer: 31.44, ours: 28.54, delta: "-9.2%", tipBase: "Qwen3.8-27B Base avg time: 53.1 min (327/400 timeouts)", tipPeer: "MIT PEAR avg active time: 31.44 min", tipOurs: "ETA0-preview-27B avg active time: 28.54 min (-9.2% vs. PEAR, -46.3% vs. Base)" },
-        { label: "LIBERO-Pro", sub: "1,000 tasks", base: 52.70, peer: 33.77, ours: 31.30, delta: "-7.3%", tipBase: "Qwen3.8-27B Base avg time: 52.7 min (803/1,000 timeouts)", tipPeer: "MIT PEAR avg active time: 33.77 min", tipOurs: "ETA0-preview-27B avg active time: 31.30 min (-7.3% vs. PEAR, -40.6% vs. Base)" },
-        { label: "RoboCasa", sub: "240 tasks", base: 46.40, peer: 49.92, ours: 46.30, delta: "-7.3%", tipBase: "Qwen3.8-27B Base avg time: 46.4 min (154/240 timeouts)", tipPeer: "MIT PEAR avg active time: 49.92 min (slower than Base)", tipOurs: "ETA0-preview-27B avg active time: 46.30 min (-7.3% vs. PEAR)" },
-        { label: "1,640 Total", sub: "Full suite", base: 51.88, peer: 35.57, ours: 32.82, delta: "-7.7%", tipBase: "Qwen3.8-27B Base weighted avg: 51.88 min", tipPeer: "MIT PEAR overall avg: 35.57 min", tipOurs: "ETA0-preview-27B overall avg: 32.82 min (-7.7% vs. PEAR, -36.7% vs. Base)" }
-      ]
-    },
-    cosolved: {
-      subtitle: "Active time on the 727 zero-recovery tasks solved by both PEAR and ETA0. Lower is faster (RoboCasa: ETA0 is 16.79% faster).",
-      showBase: false,
-      max: 30,
-      ticks: [0, 10, 20, 30],
-      unit: "m",
-      groups: [
-        { label: "LIBERO", sub: "210 co-solved", peer: 15.48, ours: 15.54, delta: "~Tie", tipPeer: "MIT PEAR: 15.48 min", tipOurs: "ETA0-preview-27B: 15.54 min" },
-        { label: "LIBERO-Pro", sub: "477 co-solved", peer: 14.67, ours: 15.78, delta: "+7.0%", tipPeer: "MIT PEAR: 14.67 min", tipOurs: "ETA0-preview-27B: 15.78 min" },
-        { label: "RoboCasa", sub: "40 co-solved", peer: 24.08, ours: 20.03, delta: "-16.8%", tipPeer: "MIT PEAR: 24.08 min", tipOurs: "ETA0-preview-27B: 20.03 min (-16.79% faster)" },
-        { label: "727 Total", sub: "All co-solved", peer: 15.42, ours: 15.94, delta: "+0.52m", tipPeer: "MIT PEAR: 15.42 min", tipOurs: "ETA0-preview-27B: 15.94 min" }
-      ]
-    },
-    tps: {
-      subtitle: "Unified ~10s vLLM non-zero output throughput per TP2 replica (tokens/s). ETA0 wins +126 tasks despite lower raw TPS.",
-      showBase: false,
-      max: 300,
-      ticks: [0, 100, 200, 300],
-      unit: "",
-      groups: [
-        { label: "LIBERO", sub: "Bench window", peer: 250.05, ours: 206.42, delta: "206 tps", tipPeer: "PEAR + official PEAR-DFlash2: 250.05 tps/TP2", tipOurs: "ETA0 + Step2500 Draft: 206.42 tps/TP2" },
-        { label: "LIBERO-Pro", sub: "Bench window", peer: 256.81, ours: 206.79, delta: "207 tps", tipPeer: "PEAR + official PEAR-DFlash2: 256.81 tps/TP2", tipOurs: "ETA0 + Step2500 Draft: 206.79 tps/TP2" },
-        { label: "RoboCasa", sub: "Bench window", peer: 240.29, ours: 204.66, delta: "205 tps", tipPeer: "PEAR + official PEAR-DFlash2: 240.29 tps/TP2", tipOurs: "ETA0 + Step2500 Draft: 204.66 tps/TP2" },
-        { label: "All Non-Zero", sub: "161K samples", peer: 261.66, ours: 206.14, delta: "206 tps", tipPeer: "PEAR all non-zero windows: 261.66 tps/TP2", tipOurs: "ETA0 all non-zero windows: 206.14 tps/TP2" }
+    libero_time: {
+      mode: "hbar",
+      subtitle: "LIBERO average runtime per succeeded task (minutes, lower is faster). ETA0-27B achieves 83.25% in 5.96 min — 10.6× faster than Kimi K3.1 Pro.",
+      showLegend: false,
+      max: 70,
+      rows: [
+        { name: "ETA0-27B (Ours)", sub: "83.25% · Same harness · 10.6× faster", val: 5.96, cls: "is-ours", ours: true, tip: "<strong>ETA0-27B (Ours)</strong>: 5.96 min avg per succeeded LIBERO task (83.25% success) — 10.6× faster than Kimi K3.1 Pro, 3.1× faster than Base" },
+        { name: "PEAR (Official Report*)", sub: "74.40% · Official xhigh report", val: 6.61, cls: "is-max", tip: "PEAR official report reference: 6.61 min avg per succeeded LIBERO task (74.40% success)" },
+        { name: "Qwen3.8-27B Base", sub: "18.25% · Same harness", val: 18.62, cls: "is-base", tip: "Qwen3.8-27B Base (same harness): 18.62 min avg per succeeded LIBERO task (18.25% success)" },
+        { name: "Kimi K3.1 Pro", sub: "63.85% · Same harness", val: 63.30, cls: "is-peer", tip: "Kimi K3.1 Pro (same harness): 63.30 min avg per succeeded LIBERO task (63.85% success)" }
       ]
     }
   };
@@ -435,13 +409,32 @@ descending vertically.
 
   const pairedRoot = document.getElementById("paired-chart");
   const pairedSub = document.getElementById("paired-sub");
-  const legBase = document.getElementById("leg-base");
+  const pairedLegend = document.getElementById("paired-legend");
 
   function renderPairedChart(key) {
     const cfg = pairedViews[key];
     if (!pairedRoot || !cfg) return;
     if (pairedSub) pairedSub.textContent = cfg.subtitle;
-    if (legBase) legBase.style.display = cfg.showBase ? "inline-flex" : "none";
+    if (pairedLegend) pairedLegend.style.display = cfg.showLegend ? "flex" : "none";
+
+    if (cfg.mode === "hbar") {
+      pairedRoot.innerHTML = `<div class="hbar-list">${cfg.rows
+        .map((r) => {
+          const w = Math.min(100, (r.val / cfg.max) * 100);
+          return `
+            <div class="hbar-row ${r.ours ? "is-ours-row" : ""}">
+              <div class="hbar-name">${r.name}<small>${r.sub}</small></div>
+              <div class="hbar-track">
+                <div class="hbar-fill ${r.cls}" style="width:${w.toFixed(1)}%" data-tip="${r.tip}"></div>
+              </div>
+              <div class="hbar-score">${r.val.toFixed(2)}m</div>
+            </div>`;
+        })
+        .join("")}</div>`;
+      bindTooltips(pairedRoot);
+      growChart(pairedRoot);
+      return;
+    }
 
     const hlines = cfg.ticks
       .map((t) => {
@@ -452,26 +445,16 @@ descending vertically.
 
     const groupsHtml = cfg.groups
       .map((g) => {
-        const hp = Math.min(100, (g.peer / cfg.max) * 100);
+        const hb = Math.min(100, (g.base / cfg.max) * 100);
         const ho = Math.min(100, (g.ours / cfg.max) * 100);
-        const vp = cfg.unit === "" ? g.peer.toFixed(1) : `${g.peer.toFixed(2)}${cfg.unit}`;
-        const vo = cfg.unit === "" ? g.ours.toFixed(1) : `${g.ours.toFixed(2)}${cfg.unit}`;
-        let baseCol = "";
-        if (cfg.showBase && typeof g.base === "number") {
-          const hb = Math.min(100, (g.base / cfg.max) * 100);
-          const vb = cfg.unit === "m" ? `${g.base.toFixed(1)}m` : `${g.base.toFixed(2)}${cfg.unit}`;
-          baseCol = `
+        const vb = `${g.base.toFixed(2)}${cfg.unit}`;
+        const vo = `${g.ours.toFixed(2)}${cfg.unit}`;
+        return `
+          <div class="vbar-group">
+            <div class="vbar-pair">
               <div class="vbar-col">
                 <span class="vbar-val is-base">${vb}</span>
                 <div class="vbar-bar is-base" style="height:${hb}%" data-tip="${g.tipBase}"></div>
-              </div>`;
-        }
-        return `
-          <div class="vbar-group">
-            <div class="vbar-pair">${baseCol}
-              <div class="vbar-col">
-                <span class="vbar-val is-peer">${vp}</span>
-                <div class="vbar-bar is-peer" style="height:${hp}%" data-tip="${g.tipPeer}"></div>
               </div>
               <div class="vbar-col">
                 <span class="vbar-val is-ours">${vo}</span>
@@ -503,14 +486,15 @@ descending vertically.
 
   /* ==================== 6. FRONTIER LIBERO REFERENCE ==================== */
   const frontierRows = [
-    { name: "Qwen3.8-27B Base", sub: "Same harness · Zero-shot", val: 18.25, cls: "is-base", tip: "Base Qwen3.8-27B under our identical harness: 73 / 400 (18.25%)" },
-    { name: "GPT-6.1 Sol (medium)*", sub: "Closed frontier · PEAR blog ref", val: 48.10, cls: "is-med", tip: "GPT-6.1 Sol medium effort (cited from PEAR blog): 48.1% overall (Goal 22.8% · Object 69.2% · Spatial 58.2% · Long 42.2%)" },
-    { name: "GPT-6 Astra (medium)*", sub: "Closed frontier · PEAR blog ref", val: 49.30, cls: "is-med", tip: "GPT-6 Astra medium effort (cited from PEAR blog): 49.3% overall (Goal 26.0% · Object 67.0% · Spatial 59.4% · Long 44.6%)" },
-    { name: "MIT PEAR (27B RL)", sub: "Same harness · 30k–50k GPU-h RL", val: 65.25, cls: "is-peer", tip: "MIT PEAR under our identical harness: 261 / 400 (65.25%). PEAR blog reports 74.4% under its own xhigh protocol." },
-    { name: "ETA0-preview-27B (Ours)", sub: "Open-Weight 27B SFT · Same harness", val: 71.75, cls: "is-ours", ours: true, tip: "<strong>ETA0-preview-27B (Ours)</strong>: 287 / 400 (71.75%) — beats PEAR same-harness by +6.50 pp" },
-    { name: "GPT-6.1 Sol (max)*", sub: "Closed frontier · PEAR blog ref", val: 76.20, cls: "is-max", tip: "GPT-6.1 Sol max effort (cited from PEAR blog): 76.2% overall (Goal 78.8% · Object 83.4% · Spatial 76.8% · Long 65.8%)" },
-    { name: "GPT-6 Astra (max)*", sub: "Closed frontier · PEAR blog ref", val: 80.60, cls: "is-max", tip: "GPT-6 Astra max effort (cited from PEAR blog): 80.6% overall (Goal 82.6% · Object 82.2% · Spatial 80.2% · Long 77.4%)" },
-    { name: "Qwen / Kimi (Same Harness)", sub: "Same-setting API evals in progress", val: null, cls: "is-tbd", tip: "Same-harness evaluations for latest Qwen and Kimi models are underway and will populate here once verified." }
+    { name: "Qwen3.8-27B Base", sub: "Same harness · Zero-shot · 18.62 min", val: 18.25, cls: "is-base", tip: "Base Qwen3.8-27B under OpenETA-Harness: 73 / 400 (18.25%, 18.62 min avg)" },
+    { name: "GPT-6.1 Sol (medium)*", sub: "Closed frontier · Public report", val: 48.10, cls: "is-med", tip: "GPT-6.1 Sol medium effort (public report): 48.10% overall" },
+    { name: "GPT-6 Astra (medium)*", sub: "Closed frontier · Public report", val: 49.30, cls: "is-med", tip: "GPT-6 Astra medium effort (public report): 49.30% overall" },
+    { name: "Kimi K3.1 Pro", sub: "Open frontier · Same harness · 63.3 min", val: 63.85, cls: "is-peer", tip: "Kimi K3.1 Pro under OpenETA-Harness: 63.85% success, 63.3 min avg per succeeded task" },
+    { name: "PEAR (Same Harness)", sub: "27B Pure RL · OpenETA-Harness", val: 65.25, cls: "is-peer", tip: "PEAR under OpenETA-Harness: 261 / 400 (65.25%)" },
+    { name: "PEAR (Public Report)*", sub: "27B Pure RL · Official xhigh · 6.61 min", val: 74.40, cls: "is-max", tip: "PEAR under its official xhigh evaluation report: 74.40% (6.61 min avg)" },
+    { name: "GPT-6.1 Sol (max)*", sub: "Closed frontier · Public report", val: 76.20, cls: "is-max", tip: "GPT-6.1 Sol max effort (public report): 76.20% overall" },
+    { name: "GPT-6 Astra (max)*", sub: "Closed frontier · Public report", val: 80.60, cls: "is-max", tip: "GPT-6 Astra max effort (public report): 80.60% overall" },
+    { name: "ETA0-27B (Ours)", sub: "Open 27B · Same harness · 5.96 min", val: 83.25, cls: "is-ours", ours: true, tip: "<strong>ETA0-27B (Ours)</strong>: 333 / 400 (83.25%, 5.96 min/task) — surpasses GPT-6 Astra max (80.60%) and +65.00 pp over Base" }
   ];
 
   const frontierRoot = document.getElementById("frontier-chart");
@@ -576,9 +560,9 @@ descending vertically.
   /* ==================== 8. INTERACTIVE 10×10 WAFFLE DATA MIXTURE ==================== */
   const mixData = [
     { pct: 30, label: "Real-Robot Trajectories", sub: "AgiBot dual/single-arm · 18.7K trajectories", color: "#3b8047" },
-    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench & VLABench", color: "#93bf65" },
-    { pct: 25, label: "3D Waypoints & Poses", sub: "Waypoint data · 1.23M trajectories", color: "#1565d8" },
-    { pct: 10, label: "Multi-Step Task Planning", sub: "Planning data · 1.31M multi-step plans", color: "#5b9cf0" },
+    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench, VLABench & strong-model rollouts", color: "#93bf65" },
+    { pct: 25, label: "3D Waypoints & Poses", sub: "Waypoint data · ~1.26M trajectories", color: "#1565d8" },
+    { pct: 10, label: "Multi-Step Task Planning", sub: "Planning data · ~1.34M multi-step plans", color: "#5b9cf0" },
     { pct: 5,  label: "2D Grounding & PointQA", sub: "BBox / Point / Trace / PointQA localization", color: "#a3a399" }
   ];
 
@@ -643,7 +627,7 @@ descending vertically.
     });
     if (idx === -1) {
       if (dcVal) dcVal.textContent = "100 Tiles";
-      if (dcLab) dcLab.textContent = "1 tile = 1% training tokens";
+      if (dcLab) dcLab.textContent = "1 tile = 1% Stage-1 tokens";
       if (dcSub) dcSub.textContent = "Hover or click any category to inspect";
       return;
     }
@@ -684,7 +668,7 @@ descending vertically.
               <div class="hbar-fill is-base" style="width:${g.base}%" data-tip="Base Qwen3.8-27B on ${g.name}: ${g.base.toFixed(2)}%"></div>
             </div>
             <div class="hbar-track" style="height:14px;">
-              <div class="hbar-fill ${g.tone}" style="width:${g.ours}%" data-tip="<strong>ETA0-preview-27B</strong> on ${g.name}: ${g.ours.toFixed(2)}% (${g.delta} vs. base)"></div>
+              <div class="hbar-fill ${g.tone}" style="width:${g.ours}%" data-tip="<strong>ETA0-27B</strong> on ${g.name}: ${g.ours.toFixed(2)}% (${g.delta} vs. base)"></div>
             </div>
           </div>
           <div class="hbar-score">${g.ours.toFixed(2)}%<small style="display:block;font-size:11px;color:${g.keep ? "#2a5f34" : "#6b6b62"}">${g.delta}</small></div>

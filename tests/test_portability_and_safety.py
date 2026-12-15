@@ -10,7 +10,7 @@ from deploy import first_run
 from eta0 import run as eta0_run
 from eta0.harness import run
 from eta0.request_harness import PROTOCOL, DemoLibrary, run_request
-from eta0.rollout_context import strip_historical_examples
+from eta0.rollout_context import HistoryCompactor, strip_historical_examples
 from eta0_gate import RequestGate
 from examples.dry_run import fake_policy
 from examples.hierarchy_demo import TwoStageRobot
@@ -93,7 +93,8 @@ def test_executor_policy_openai_api_style_omits_vllm_only_fields():
     assert "chat_template_kwargs" not in captured
 
 
-def test_gate_live_observation_and_running_stop_halts_without_retry(tmp_path):
+@pytest.mark.parametrize("stop_during", ["observation", "tokenization"])
+def test_gate_live_observation_and_running_stop_halts_without_retry(tmp_path, stop_during):
     gate = RequestGate(0, "Put both items away")
     base, token = gate.url.split("/#")
     auth = {"Authorization": "Bearer " + token}
@@ -110,7 +111,8 @@ def test_gate_live_observation_and_running_stop_halts_without_retry(tmp_path):
             {**auth, "Content-Type": "application/json"},
         )
         with urllib.request.urlopen(req, timeout=3) as r:
-            return r.status
+            assert r.status == 200
+        assert get_state()["stopping"] is True
 
     try:
         robot = TwoStageRobot()
@@ -124,9 +126,14 @@ def test_gate_live_observation_and_running_stop_halts_without_retry(tmp_path):
             gate.observe_live(obs, actions, calls, overlay)
             snap = get_state()
             seen_live.append((snap["live_actions"], snap["live_frame"]))
-            if actions == 1:
-                assert post_stop() == 200
-                assert get_state()["stopping"] is True
+            if actions == 1 and stop_during == "observation":
+                post_stop()
+
+        def count_tokens(messages):
+            if robot.actions == 1:
+                assert stop_during == "tokenization", "tokenized after stop"
+                post_stop()
+            return 100
 
         def attempt(path, budget, obs, context, number):
             return run(
@@ -141,6 +148,9 @@ def test_gate_live_observation_and_running_stop_halts_without_retry(tmp_path):
                 attempt_context=context,
                 on_observation=on_obs,
                 should_stop=gate.stop_requested,
+                context_compactor=HistoryCompactor(
+                    task="Put both items away", count_tokens=count_tokens, summarize=None
+                ),
             )
 
         result = run_request(
@@ -153,6 +163,7 @@ def test_gate_live_observation_and_running_stop_halts_without_retry(tmp_path):
         assert result["reason"] == "user_stopped"
         assert result["success"] is False
         assert len(result["attempts"]) == 1  # never retries after user_stopped
+        assert result["calls"] == 1
         assert robot.actions == 1
         assert seen_live == [(0, True), (1, True)]
     finally:

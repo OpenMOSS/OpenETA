@@ -79,6 +79,10 @@ class SkillLibrary:
             )
         if not self.cards:
             raise ValueError(f"no Markdown skill cards found in {self.root}")
+        if expected_sha256 is not None:
+            missing = sorted(set(expected_sha256) - set(self.cards))
+            if missing:
+                raise ValueError(f"missing expected skill cards: {', '.join(missing)}")
         manifest = json.dumps(
             {k: v["sha256"] for k, v in sorted(self.cards.items())}, sort_keys=True
         ).encode()
@@ -117,7 +121,7 @@ class SkillLibrary:
 def load_profile(path: str | Path, *, base_dir: Path | None = None) -> dict:
     """Load and validate a declarative JSON run profile."""
     profile_path = Path(path).expanduser().resolve()
-    data = json.loads(profile_path.read_text())
+    data = json.loads(profile_path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError("profile must be a JSON object")
     unknown = set(data) - PROFILE_FIELDS

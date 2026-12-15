@@ -282,3 +282,39 @@ def test_try_render_tcp_overlay_fallback_and_franka_eef_label():
     assert ok_img.size == (64, 64)
     assert ok_meta["status"] == "available"
     assert "configured Franka EEF reference" in ok_meta["notice"]
+
+
+def test_skill_library_rejects_missing_expected_card_and_loads_utf8_profile(tmp_path):
+    skills_dir = tmp_path / "skills"
+    skills_dir.mkdir()
+    card_path = skills_dir / "pick-place.md"
+    card_path.write_text("# Pick and place\n- Verify contact.\n", encoding="utf-8")
+    lib = SkillLibrary(skills_dir)
+    valid_sha = lib.get("pick-place")["sha256"]
+
+    # Exact pin succeeds.
+    assert SkillLibrary(skills_dir, expected_sha256={"pick-place": valid_sha}).digest == lib.digest
+
+    # A missing pinned card must fail verification instead of silently loading a subset.
+    with pytest.raises(ValueError, match="missing expected skill card"):
+        SkillLibrary(
+            skills_dir,
+            expected_sha256={"pick-place": valid_sha, "deleted-card": "a" * 64},
+        )
+
+    # UTF-8 profile descriptions/instructions must load regardless of platform default locale.
+    profile_path = tmp_path / "profile.json"
+    profile_path.write_text(
+        json.dumps(
+            {
+                "id": "utf8-check",
+                "description": "抓取任务 — UTF-8 profile",
+                "instruction": "把杯子放到托盘里",
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    loaded = load_profile(profile_path)
+    assert loaded["description"] == "抓取任务 — UTF-8 profile"
+    assert loaded["instruction"] == "把杯子放到托盘里"

@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "openeta_bench.completion.v1"
+        },
+        "benchmark": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_mode": {
+          "enum": [
+            "source_bound_adapter",
+            "synthetic_fixture"
+          ]
+        },
+        "pack_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pack_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "episode_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_action_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "profile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "checked",
+            "pending",
+            "stale",
+            "busy",
+            "unavailable",
+            "unsupported",
+            "budget_exhausted"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "query_budget": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "official": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "success": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "terminal": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "semantics": {
+                  "enum": [
+                    "native_record",
+                    "last_native_evaluation"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "success",
+                "terminal",
+                "semantics",
+                "source"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "feedback": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schema": {
+                  "const": "openeta.semantic_completion_check.v2"
+                },
+                "profile": {
+                  "const": "robodojo_native_coarse_v1"
+                },
+                "feedback_source": {
+                  "const": "privileged_simulator_semantic_oracle"
+                },
+                "feedback_level": {
+                  "const": "coarse"
+                },
+                "source_action_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "native_actions": {
+                  "const": 0
+                },
+                "physics_steps": {
+                  "const": 0
+                },
+                "official_success_recorded": {
+                  "type": "boolean"
+                },
+                "current_conditions_satisfied": {
+                  "type": "null"
+                },
+                "validity": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "enum": [
+                    "checked",
+                    "unavailable"
+                  ]
+                },
+                "coverage": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "native_requirements_recorded": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "evidence": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "relations": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 0
+                      },
+                      "message": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "evidence",
+                      "relations",
+                      "message"
+                    ]
+                  },
+                  "minItems": 0
+                },
+                "issues_truncated": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "task_requirements": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "enum": [
+                          "state",
+                          "event",
+                          "history_constraint"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "description",
+                      "kind"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "schema",
+                "profile",
+                "feedback_source",
+                "feedback_level",
+                "source_action_index",
+                "native_actions",
+                "physics_steps",
+                "official_success_recorded",
+                "current_conditions_satisfied",
+                "validity",
+                "status",
+                "native_requirements_recorded",
+                "issues",
+                "issues_truncated"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schema": {
+                  "const": "openeta_bench.native_goal_feedback.v1"
+                },
+                "profile": {
+                  "const": "native_goal_semantics_v1"
+                },
+                "source_action_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "evidence": {
+                  "const": "last_native_evaluation"
+                },
+                "native_evaluator_calls_added": {
+                  "const": 0
+                },
+                "requirement_id": {
+                  "const": "target_region"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "satisfied_in_last_evaluation": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "schema",
+                "profile",
+                "source_action_index",
+                "evidence",
+                "native_evaluator_calls_added",
+                "requirement_id",
+                "description",
+                "satisfied_in_last_evaluation"
+              ]
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schema": {
+                  "const": "openeta_bench.native_goal_feedback.v2"
+                },
+                "profile": {
+                  "const": "native_goal_conditions_v1"
+                },
+                "source_action_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "evidence": {
+                  "const": "last_native_evaluation"
+                },
+                "native_evaluator_calls_added": {
+                  "const": 0
+                },
+                "conditions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "requirement_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "satisfied_in_last_evaluation": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "requirement_id",
+                      "description",
+                      "satisfied_in_last_evaluation"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "schema",
+                "profile",
+                "source_action_index",
+                "evidence",
+                "native_evaluator_calls_added",
+                "conditions"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "benchmark",
+        "task_id",
+        "evidence_mode",
+        "pack_version",
+        "pack_sha256",
+        "episode_id",
+        "source_action_index",
+        "profile",
+        "status",
+        "reason",
+        "query_count",
+        "query_budget",
+        "official",
+        "feedback"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "openeta_bench.completion.v1"
+        },
+        "status": {
+          "enum": [
+            "disabled",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "completion_queries_disabled",
+            "invalid_request",
+            "provider_unavailable"
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "status",
+        "reason"
+      ]
+    }
+  ]
+}

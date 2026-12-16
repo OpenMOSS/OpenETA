@@ -10,9 +10,8 @@ if __package__:
 else:
     from replay_stalls import replay
 
-from openeta_bench.packs import load_pack
-
 from eta0.executor_led import StallDetector
+from eta0.libero_bench.packs import load_pack
 
 
 def score(rows, rule):

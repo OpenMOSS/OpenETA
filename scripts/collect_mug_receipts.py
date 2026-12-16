@@ -67,8 +67,8 @@ def local_xml(xml, root):
 
 
 def observer(env, pack, root, episode):
-    from openeta_bench.adapters.libero import LiberoAdapter
-    from openeta_bench.tools import CompletionTool
+    from eta0.libero_bench.adapters.libero import LiberoAdapter
+    from eta0.libero_bench.tools import CompletionTool
 
     adapter = LiberoAdapter(pack, TASK, env.env, root)
     adapter.begin_episode(episode)
@@ -236,7 +236,8 @@ def main():
 
     import numpy as np
     from libero.libero.envs.env_wrapper import ControlEnv
-    from openeta_bench.packs import load_pack
+
+    from eta0.libero_bench.packs import load_pack
 
     pack = load_pack("libero")
     bddl = pack.source_path(args.libero_root, pack.task(TASK)["binding"]["task_source"])

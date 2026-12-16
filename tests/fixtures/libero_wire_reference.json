@@ -1,0 +1,347 @@
+{
+  "upstream_revision": "c39883cd94c3b413c19e048ab82317fc6e024fa1",
+  "trace": {
+    "definition": {
+      "name": "check_task_completion",
+      "description": "Read controlled simulator completion evidence for the latest episode and action receipt. Does not execute actions. Pending, stale or unavailable is not failure. Recorded history is not proof of current geometry.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "episode_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action_index": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "episode_id",
+          "action_index"
+        ]
+      }
+    },
+    "pending": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 0,
+      "profile": "native_goal_conditions_v1",
+      "status": "pending",
+      "reason": "no_native_evaluation",
+      "query_count": 1,
+      "query_budget": null,
+      "official": null,
+      "feedback": null
+    },
+    "partial": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 1,
+      "profile": "native_goal_conditions_v1",
+      "status": "checked",
+      "reason": "ok",
+      "query_count": 2,
+      "query_budget": null,
+      "official": {
+        "success": false,
+        "terminal": null,
+        "semantics": "last_native_evaluation",
+        "source": "libero._check_success"
+      },
+      "feedback": {
+        "schema": "openeta_bench.native_goal_feedback.v2",
+        "profile": "native_goal_conditions_v1",
+        "source_action_index": 1,
+        "evidence": "last_native_evaluation",
+        "native_evaluator_calls_added": 0,
+        "conditions": [
+          {
+            "requirement_id": "goal_1",
+            "description": "Close the top drawer of the cabinet into its required closed range.",
+            "satisfied_in_last_evaluation": true
+          },
+          {
+            "requirement_id": "goal_2",
+            "description": "Place the black-and-white patterned bowl on the top exterior surface of the cabinet, within the native placement region.",
+            "satisfied_in_last_evaluation": false
+          }
+        ]
+      }
+    },
+    "short_circuit": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 2,
+      "profile": "native_goal_conditions_v1",
+      "status": "checked",
+      "reason": "ok",
+      "query_count": 3,
+      "query_budget": null,
+      "official": {
+        "success": false,
+        "terminal": null,
+        "semantics": "last_native_evaluation",
+        "source": "libero._check_success"
+      },
+      "feedback": {
+        "schema": "openeta_bench.native_goal_feedback.v2",
+        "profile": "native_goal_conditions_v1",
+        "source_action_index": 2,
+        "evidence": "last_native_evaluation",
+        "native_evaluator_calls_added": 0,
+        "conditions": [
+          {
+            "requirement_id": "goal_1",
+            "description": "Close the top drawer of the cabinet into its required closed range.",
+            "satisfied_in_last_evaluation": null
+          },
+          {
+            "requirement_id": "goal_2",
+            "description": "Place the black-and-white patterned bowl on the top exterior surface of the cabinet, within the native placement region.",
+            "satisfied_in_last_evaluation": null
+          }
+        ]
+      }
+    },
+    "unknown_leaf": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 3,
+      "profile": "native_goal_conditions_v1",
+      "status": "checked",
+      "reason": "ok",
+      "query_count": 4,
+      "query_budget": null,
+      "official": {
+        "success": false,
+        "terminal": null,
+        "semantics": "last_native_evaluation",
+        "source": "libero._check_success"
+      },
+      "feedback": {
+        "schema": "openeta_bench.native_goal_feedback.v2",
+        "profile": "native_goal_conditions_v1",
+        "source_action_index": 3,
+        "evidence": "last_native_evaluation",
+        "native_evaluator_calls_added": 0,
+        "conditions": [
+          {
+            "requirement_id": "goal_1",
+            "description": "Close the top drawer of the cabinet into its required closed range.",
+            "satisfied_in_last_evaluation": true
+          },
+          {
+            "requirement_id": "goal_2",
+            "description": "Place the black-and-white patterned bowl on the top exterior surface of the cabinet, within the native placement region.",
+            "satisfied_in_last_evaluation": null
+          }
+        ]
+      }
+    },
+    "success": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 4,
+      "profile": "native_goal_conditions_v1",
+      "status": "checked",
+      "reason": "ok",
+      "query_count": 5,
+      "query_budget": null,
+      "official": {
+        "success": true,
+        "terminal": null,
+        "semantics": "last_native_evaluation",
+        "source": "libero._check_success"
+      },
+      "feedback": {
+        "schema": "openeta_bench.native_goal_feedback.v2",
+        "profile": "native_goal_conditions_v1",
+        "source_action_index": 4,
+        "evidence": "last_native_evaluation",
+        "native_evaluator_calls_added": 0,
+        "conditions": [
+          {
+            "requirement_id": "goal_1",
+            "description": "Close the top drawer of the cabinet into its required closed range.",
+            "satisfied_in_last_evaluation": true
+          },
+          {
+            "requirement_id": "goal_2",
+            "description": "Place the black-and-white patterned bowl on the top exterior surface of the cabinet, within the native placement region.",
+            "satisfied_in_last_evaluation": true
+          }
+        ]
+      }
+    },
+    "repeat": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 4,
+      "profile": "native_goal_conditions_v1",
+      "status": "checked",
+      "reason": "ok",
+      "query_count": 6,
+      "query_budget": null,
+      "official": {
+        "success": true,
+        "terminal": null,
+        "semantics": "last_native_evaluation",
+        "source": "libero._check_success"
+      },
+      "feedback": {
+        "schema": "openeta_bench.native_goal_feedback.v2",
+        "profile": "native_goal_conditions_v1",
+        "source_action_index": 4,
+        "evidence": "last_native_evaluation",
+        "native_evaluator_calls_added": 0,
+        "conditions": [
+          {
+            "requirement_id": "goal_1",
+            "description": "Close the top drawer of the cabinet into its required closed range.",
+            "satisfied_in_last_evaluation": true
+          },
+          {
+            "requirement_id": "goal_2",
+            "description": "Place the black-and-white patterned bowl on the top exterior surface of the cabinet, within the native placement region.",
+            "satisfied_in_last_evaluation": true
+          }
+        ]
+      }
+    },
+    "after_caller_mutation": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 4,
+      "profile": "native_goal_conditions_v1",
+      "status": "checked",
+      "reason": "ok",
+      "query_count": 7,
+      "query_budget": null,
+      "official": {
+        "success": true,
+        "terminal": null,
+        "semantics": "last_native_evaluation",
+        "source": "libero._check_success"
+      },
+      "feedback": {
+        "schema": "openeta_bench.native_goal_feedback.v2",
+        "profile": "native_goal_conditions_v1",
+        "source_action_index": 4,
+        "evidence": "last_native_evaluation",
+        "native_evaluator_calls_added": 0,
+        "conditions": [
+          {
+            "requirement_id": "goal_1",
+            "description": "Close the top drawer of the cabinet into its required closed range.",
+            "satisfied_in_last_evaluation": true
+          },
+          {
+            "requirement_id": "goal_2",
+            "description": "Place the black-and-white patterned bowl on the top exterior surface of the cabinet, within the native placement region.",
+            "satisfied_in_last_evaluation": true
+          }
+        ]
+      }
+    },
+    "stale": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 4,
+      "profile": "native_goal_conditions_v1",
+      "status": "stale",
+      "reason": "episode_or_action_mismatch",
+      "query_count": 8,
+      "query_budget": null,
+      "official": null,
+      "feedback": null
+    },
+    "wrong_episode": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 4,
+      "profile": "native_goal_conditions_v1",
+      "status": "stale",
+      "reason": "episode_or_action_mismatch",
+      "query_count": 9,
+      "query_budget": null,
+      "official": null,
+      "feedback": null
+    },
+    "invalid_request": {
+      "schema": "openeta_bench.completion.v1",
+      "status": "unavailable",
+      "reason": "invalid_request"
+    },
+    "disabled": {
+      "schema": "openeta_bench.completion.v1",
+      "status": "disabled",
+      "reason": "completion_queries_disabled"
+    },
+    "interrupted": {
+      "schema": "openeta_bench.completion.v1",
+      "benchmark": "libero",
+      "task_id": "KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it",
+      "evidence_mode": "source_bound_adapter",
+      "pack_version": "0.3.2",
+      "pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+      "episode_id": "protocol-parity",
+      "source_action_index": 5,
+      "profile": "native_goal_conditions_v1",
+      "status": "unavailable",
+      "reason": "unknown_transition_outcome",
+      "query_count": 10,
+      "query_budget": null,
+      "official": null,
+      "feedback": null
+    },
+    "native_checks_before_queries": 4,
+    "native_checks_after_queries": 4
+  }
+}

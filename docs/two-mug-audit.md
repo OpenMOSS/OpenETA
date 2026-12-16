@@ -16,7 +16,7 @@
 
 ## 逐条件回执能回答什么
 
-0.3.2 的 `native_goal_conditions_v1` 返回两个具名条件。第一项是白杯在初始左盘，第二项是黄白杯在初始右盘。原生 `on` 同时检查高度次序、实际接触和水平中心距离小于 30 mm。审计取每次原生判定后的回执，并核对查询新增的原生评估调用数为零。为检验错盘，另在本地评测环境读取两项交叉支撑关系，顺序为“白杯在右盘、黄白杯在左盘”。这是额外的模拟器状态访问；0.3.2 的公开完成度接口仅提供目标对应的两项。[语义包与绑定](https://github.com/OpenETA7/OpenETA-Benchmark/blob/c39883cd94c3b413c19e048ab82317fc6e024fa1/src/openeta_bench/data/task_packs/libero/full-v1.json) · [LIBERO 的支撑判定](https://github.com/Lifelong-Robot-Learning/LIBERO/blob/8f1084e3132a39270c3a13ebe37270a43ece2a01/libero/libero/envs/object_states/base_object_states.py#L78-L94)
+0.3.2 的 `native_goal_conditions_v1` 返回两个具名条件。第一项是白杯在初始左盘，第二项是黄白杯在初始右盘。原生 `on` 同时检查高度次序、实际接触和水平中心距离小于 30 mm。审计取每次原生判定后的回执，并核对查询新增的原生评估调用数为零。为检验错盘，另在本地评测环境读取两项交叉支撑关系，顺序为“白杯在右盘、黄白杯在左盘”。这是额外的模拟器状态访问；0.3.2 的公开完成度接口仅提供目标对应的两项。[语义包与绑定](../eta0/libero_bench/data/task_packs/libero/full-v1.json) · [LIBERO 的支撑判定](https://github.com/Lifelong-Robot-Learning/LIBERO/blob/8f1084e3132a39270c3a13ebe37270a43ece2a01/libero/libero/envs/object_states/base_object_states.py#L78-L94)
 
 | 在相同场景里核验的状态 | 正确盘（白、黄白） | 错误盘（白、黄白） |
 |---|---|---|

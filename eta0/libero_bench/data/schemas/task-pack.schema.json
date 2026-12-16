@@ -1,0 +1,341 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "pack_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "benchmark": {
+      "type": "string",
+      "minLength": 1
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "path",
+              "sha256",
+              "role"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "repository",
+        "revision",
+        "sources"
+      ]
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "variant": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "binding": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "task_source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evaluator_source": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "task_source",
+              "evaluator_source"
+            ]
+          },
+          "instruction": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "original": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source_ref": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "text",
+                  "source_ref",
+                  "symbol"
+                ]
+              },
+              "revised": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "review": {
+                    "enum": [
+                      "draft",
+                      "source_reviewed",
+                      "simulation_validated"
+                    ]
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "attribution": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 0
+                  },
+                  "remaining_validation": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 0
+                  },
+                  "composition": {
+                    "enum": [
+                      "replace",
+                      "append_native",
+                      "render_public_template"
+                    ]
+                  },
+                  "context_resolver": {
+                    "const": "robodojo_category_baskets_v1"
+                  }
+                },
+                "required": [
+                  "text",
+                  "review",
+                  "rationale",
+                  "attribution",
+                  "remaining_validation"
+                ]
+              }
+            },
+            "required": [
+              "original",
+              "revised"
+            ]
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "enum": [
+                    "state",
+                    "event",
+                    "history_constraint"
+                  ]
+                },
+                "source_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "symbols": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "kind",
+                "source_refs",
+                "symbols"
+              ]
+            },
+            "minItems": 1
+          },
+          "evaluation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "audit": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "classification": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "no_difference",
+                    "omission",
+                    "ambiguity",
+                    "contradiction",
+                    "history_dependent",
+                    "suspected_bug",
+                    "unconfirmed"
+                  ]
+                },
+                "minItems": 1
+              },
+              "notes": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "classification",
+              "notes"
+            ]
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "native_goals": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "requirement_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "predicate": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "requirement_id",
+                "predicate"
+              ]
+            }
+          }
+        },
+        "required": [
+          "task_id",
+          "variant",
+          "source_refs",
+          "binding",
+          "instruction",
+          "requirements",
+          "evaluation",
+          "audit",
+          "profiles"
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "pack_id",
+    "version",
+    "benchmark",
+    "upstream",
+    "tasks"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/OpenETA7/OpenETA-Benchmark/schemas/task-pack.v1",
+  "title": "OpenETA Benchmark semantic task pack v1"
+}

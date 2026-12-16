@@ -122,6 +122,8 @@ uv pip install -e '.[dev]'
 .venv/bin/python -m pytest -q
 ```
 
+LIBERO のタスク意味情報と受動的な完了フィードバックは `eta0.libero_bench` に同梱されており、非公開 Git へのアクセスは不要です。[由来と互換性](eta0/libero_bench/UPSTREAM.md)を参照してください。
+
 ## リポジトリブランチとエコシステム
 
 | ブランチ / リポジトリ | 概要 |

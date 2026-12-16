@@ -91,7 +91,7 @@ def replay(row, pack, failures, plateau, infer_single=False, *, detector=None):
 
 
 def main():
-    from openeta_bench.packs import load_pack
+    from eta0.libero_bench.packs import load_pack
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("traces", type=Path)

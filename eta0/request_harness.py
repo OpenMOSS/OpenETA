@@ -31,37 +31,64 @@ STOPWORDS = {
     "into",
     "onto",
     "please",
+    "it",
 }
 ZH_EN_ALIASES = {
     "抽屉": ("drawer",),
+    "木柜": ("wooden", "cabinet"),
     "柜": ("cabinet",),
+    "桌子": ("table",),
+    "中央": ("center",),
+    "旁边": ("next",),
+    "之间": ("between",),
+    "前面": ("front",),
+    "后面": ("back",),
+    "隔层": ("compartment",),
     "中间": ("middle",),
     "顶": ("top",),
     "最上": ("top",),
     "底": ("bottom",),
     "最下": ("bottom",),
     "碗": ("bowl",),
-    "杯": ("mug", "cup"),
+    "杯": ("mug",),
+    "烤盅": ("ramekin",),
+    "小烤碗": ("ramekin",),
+    "盘边": ("plate", "next"),
+    "饼干盒": ("cookie", "box"),
     "盘": ("plate",),
+    "灶": ("stove",),
     "炉": ("stove",),
     "摩卡壶": ("moka", "pot"),
     "壶": ("pot", "moka"),
     "微波炉": ("microwave",),
     "篮": ("basket",),
+    "开火": ("activate", "stove"),
+    "关火": ("deactivate", "stove"),
+    "开关": ("switch",),
+    "推": ("push",),
+    "拉开": ("open",),
     "打开": ("open",),
     "关": ("close",),
-    "放": ("put", "place"),
+    "放": ("put",),
+    "两": ("both",),
     "拿": ("pick",),
     "抓": ("pick",),
     "捡": ("pick",),
     "黄油": ("butter",),
     "汤": ("soup",),
-    "番茄": ("tomato", "ketchup"),
+    "字母": ("alphabet",),
+    "沙拉酱": ("salad", "dressing"),
+    "烧烤酱": ("bbq", "sauce"),
+    "番茄酱": ("ketchup",),
+    "番茄调味汁": ("tomato", "sauce"),
+    "番茄": ("tomato",),
+    "奶油奶酪": ("cream", "cheese"),
     "奶酪": ("cheese",),
     "牛奶": ("milk",),
     "橙汁": ("orange", "juice"),
     "巧克力": ("chocolate",),
     "布丁": ("pudding",),
+    "酒瓶": ("wine", "bottle"),
     "酒": ("wine",),
     "书": ("book",),
     "架": ("rack", "caddy"),
@@ -73,15 +100,42 @@ ZH_EN_ALIASES = {
     "红": ("red",),
     "黄": ("yellow",),
 }
+EN_ALIASES = {
+    "barbecue": "bbq",
+    "beside": "next",
+    "cup": "mug",
+    "pick up": "pick",
+    "place": "put",
+    "pots": "pot",
+    "shut": "close",
+    "switch off": "deactivate",
+    "switch on": "activate",
+    "turn off": "deactivate",
+    "turn on": "activate",
+    "two": "both",
+}
+# Regex alternatives are tried left to right. Consume 微波炉 before matching 炉.
+_ZH_TERM = re.compile("|".join(sorted(ZH_EN_ALIASES, key=len, reverse=True)))
+_EN_TERM = re.compile(r"pick up\b|(?:turn|switch) (?:on|off)\b|[a-z0-9]+")
 
 
 def _goal_terms(text_value):
     lowered = text_value.casefold()
-    terms = {w for w in re.findall(r"[a-z0-9]+", lowered) if w not in STOPWORDS}
-    for zh, en_words in ZH_EN_ALIASES.items():
-        if zh in lowered:
-            terms.update(en_words)
+    terms = {EN_ALIASES.get(w, w) for w in _EN_TERM.findall(lowered) if w not in STOPWORDS}
+    for zh in _ZH_TERM.findall(lowered):
+        terms.update(ZH_EN_ALIASES[zh])
     return terms
+
+
+def _goal_overlap(words, terms):
+    shared = words & terms
+    if not shared:
+        return 0.0
+    # Do not reward shared nouns for opposite actions. Keep mixed instructions eligible.
+    for pair in ({"open", "close"}, {"activate", "deactivate"}):
+        if words & pair and terms & pair and not shared & pair:
+            return 0.0
+    return len(shared) / len(words | terms)
 
 
 def _stratified_sample(rows, limit=8):
@@ -149,13 +203,7 @@ class DemoLibrary:
         if not rows:
             return []
 
-        def overlap(row):
-            terms = _goal_terms(row["goal"])
-            if not words or not terms:
-                return 0.0
-            return len(words & terms) / max(1, len(words | terms))
-
-        scored = [(overlap(r), r) for r in rows]
+        scored = [(_goal_overlap(words, _goal_terms(r["goal"])), r) for r in rows]
         if max(s for s, _ in scored) <= 0.0:
             picked = _stratified_sample(rows, limit=8)
         else:

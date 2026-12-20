@@ -32,7 +32,7 @@ python deploy/run_libero.py --mode request --suite libero_goal --task 0 --initia
 | `--retrieve` | 上层在至多 8 条候选中选择 0 或 1 条真实成功示例 | 指定库时开 |
 | `--max-attempts` | 动作、调用或执行时间用完后，从当前物理状态启动新一轮 | 2 |
 
-三个功能均接受 `--no-*`。把三个都关闭即得到同预算的 27B-only 基线，运行时无需上层配置。检索以目标词重合度粗排，用上层模型结合实时图像、候选目标和历史动作摘要选择示例。同初态哈希自动排除。库较大时，文本粗排对跨语言目标的召回能力仍需实测。
+三个功能均接受 `--no-*`。把三个都关闭即得到同预算的 27B-only 基线，运行时无需上层配置。检索以目标词重合度粗排，用上层模型结合实时图像、候选目标和历史动作摘要选择示例。同初态哈希自动排除。可用[离线检索基准](demo-retrieval.md)复现 40 个 LIBERO 任务的中英文召回结果。
 
 ```bash
 python deploy/build_demo_library.py --output /path/to/new-library \

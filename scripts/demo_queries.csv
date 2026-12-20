@@ -1,0 +1,81 @@
+split,suite,task,zh,en
+dev,libero_spatial,0,把盘子和烤盅之间的黑碗放到盘子上,Move the black bowl between the ramekin and plate onto the plate
+dev,libero_spatial,1,拿起小烤碗旁边的黑碗放到盘子里,Transfer the black bowl beside the ramekin to the plate
+dev,libero_spatial,2,请把桌子中央的黑碗摆到盘子上,Take the black bowl from the center of the table to the plate
+dev,libero_spatial,3,把饼干盒上的黑碗移到盘子里,Put the black bowl that sits on the cookie box onto the plate
+dev,libero_spatial,4,从木柜顶层抽屉取出黑碗放到盘上,Move the black bowl from the top drawer of the wooden cabinet to the plate
+dev,libero_spatial,5,拿烤盅上面的黑色碗放在盘子上,Put the black bowl resting on the ramekin on the plate
+dev,libero_spatial,6,把饼干盒旁边的黑碗放在盘子上,Set the black bowl beside the cookie box on the plate
+dev,libero_spatial,7,将灶台上的黑碗放进盘子,Take the black bowl off the stove and put it on the plate
+dev,libero_spatial,8,把盘边的黑碗挪到盘子上,Place the black bowl next to the plate onto it
+dev,libero_spatial,9,把木柜上的黑碗移到盘子上,Bring the black bowl from the wooden cabinet to the plate
+dev,libero_object,0,把字母汤装进篮子,Drop the alphabet soup into the basket
+dev,libero_object,1,请把奶油奶酪放入篮子里,Put the cream cheese in the basket
+dev,libero_object,2,把沙拉酱放进篮子,Move the salad dressing into the basket
+dev,libero_object,3,拿起烧烤酱放进篮子,Place the barbecue sauce in the basket
+dev,libero_object,4,将番茄酱装入篮中,Take the ketchup to the basket
+dev,libero_object,5,把番茄调味汁放到篮子里,Add the tomato sauce to the basket
+dev,libero_object,6,把黄油放到篮子里,Set the butter inside the basket
+dev,libero_object,7,牛奶放进篮子,Make sure the milk goes in the basket
+dev,libero_object,8,把巧克力布丁装进篮子,Transfer the chocolate pudding to the basket
+dev,libero_object,9,拿一盒橙汁放进篮子,Put the orange juice in the basket please
+dev,libero_goal,0,请打开柜子的中间抽屉,Pull open the cabinet's middle drawer
+dev,libero_goal,1,把碗放在炉子上,Set the bowl on the stove
+dev,libero_goal,2,把酒瓶摆到柜顶,Move the bottle of wine to the top of the cabinet
+dev,libero_goal,3,拉开最上面的抽屉并放入碗,Open the upper drawer and place the bowl in it
+dev,libero_goal,4,将碗放到柜子顶部,Set a bowl on top of the cabinet
+dev,libero_goal,5,把盘子推到炉子前面,Slide the plate in front of the stove
+dev,libero_goal,6,把奶油奶酪放进碗里,Drop the cream cheese into the bowl
+dev,libero_goal,7,打开炉灶,Switch on the stove
+dev,libero_goal,8,把碗摆在盘子上,Place a bowl onto the plate
+dev,libero_goal,9,红酒瓶放到架子上,Set the bottle of wine on the rack
+dev,libero_10,0,把字母汤和番茄调味汁都放进篮子,Place the tomato sauce and alphabet soup together in the basket
+dev,libero_10,1,奶油奶酪盒和黄油一起放进篮子,Add butter and the box of cream cheese to the basket
+dev,libero_10,2,打开炉子再把摩卡壶放上去,Switch the stove on and set the moka pot on it
+dev,libero_10,3,把黑碗放到柜子最下层的抽屉再关上,Place the black bowl inside the bottom cabinet drawer and shut it
+dev,libero_10,4,白杯放左盘，黄白杯放右盘,Set the white cup on the left plate and the yellow and white cup on the right one
+dev,libero_10,5,把书放入收纳架后面的隔层,Move the book to the rear compartment of the caddy
+dev,libero_10,6,白杯放盘子上，巧克力布丁放盘子右边,Set the white mug on the plate with chocolate pudding to its right
+dev,libero_10,7,字母汤和奶油奶酪盒都装进篮子,Add the cream cheese box and the alphabet soup to the basket
+dev,libero_10,8,把两个摩卡壶都放到灶台上,Place the two moka pots on the stove
+dev,libero_10,9,把黄白色杯子放进微波炉并关上门,Put the yellow and white cup in the microwave and shut the door
+test,libero_spatial,0,找出夹在烤碗与盘子中间的那个黑碗，把它搁在盘子上,On the plate put the black bowl flanked by the ramekin and the plate
+test,libero_spatial,1,盘子里要放靠着烤盅的那只黑碗,The black bowl near the little ramekin belongs on the plate
+test,libero_spatial,2,桌面正中的黑色小碗请移至盘中,Get the black bowl in the middle of the table onto the plate
+test,libero_spatial,3,从曲奇盒顶上取下黑碗，再置于碟子上,Lift the black bowl off the cookie box and leave it on the plate
+test,libero_spatial,4,请把木头柜子第一层抽屉里的黑色碗拿出来摆上盘子,Fetch the black bowl in the wooden cabinet's highest drawer for the plate
+test,libero_spatial,5,将叠在小烤碗上的那只黑碗放到碟子上,The black bowl on top of the ramekin goes on the plate
+test,libero_spatial,6,饼干盒边上有个黑碗，帮忙移到盘中,From next to the cookie tin take the black bowl and set it on the plate
+test,libero_spatial,7,炉子上那只黑色的碗挪到碟子里,Could you get the black bowl from the stovetop onto the plate?
+test,libero_spatial,8,请拿紧挨着盘子的黑碗，搁到这个盘子上,Grab the black bowl beside the plate and set it down on that plate
+test,libero_spatial,9,从木制柜子上取黑碗，放到碟子上,Shift the black bowl sitting atop the wood cabinet over to the plate
+test,libero_object,0,篮子里加一罐字母面汤,Can you load the basket with alphabet soup?
+test,libero_object,1,奶油芝士请收到提篮里,The basket needs the package of cream cheese
+test,libero_object,2,请往筐里放一瓶色拉酱,Grab the salad dressing bottle for the basket
+test,libero_object,3,烤肉酱也请装到篮子里面,The BBQ sauce should go into the basket
+test,libero_object,4,请将那瓶番茄沙司搁在篮子里,Put a bottle of ketchup into that basket
+test,libero_object,5,往篮子里加一罐西红柿酱汁,Get the can of tomato sauce into the basket
+test,libero_object,6,请拿那块黄油，搁在筐里,Could you pack the butter in the basket?
+test,libero_object,7,将那盒鲜奶装入提篮,Move that carton of milk over to the basket
+test,libero_object,8,篮子里放一份巧克力味的布丁,Load the basket with a chocolate pudding
+test,libero_object,9,请把那瓶橙子汁收进筐中,Into the basket goes the orange juice
+test,libero_goal,0,把橱柜中层那个抽屉拉出来,Slide out the drawer in the middle of the cabinet
+test,libero_goal,1,碗挪到灶上去,Leave the bowl on the stovetop
+test,libero_goal,2,请将葡萄酒移到橱柜的最上方,The wine bottle goes atop the cupboard
+test,libero_goal,3,最上层抽屉打开一下，把碗搁进去,Pull out the top drawer and tuck the bowl inside
+test,libero_goal,4,碗请搁在柜子上方,Can you move the bowl onto the cabinet top?
+test,libero_goal,5,往前推盘子，停在灶台的正前方,Push that plate until it is just in front of the cooker
+test,libero_goal,6,往碗中加些奶油芝士,Get the block of cream cheese into the bowl
+test,libero_goal,7,请把灶台的火点起来,Turn the burner on please
+test,libero_goal,8,把这只碗搁到碟子上,The bowl should end up on the plate
+test,libero_goal,9,那瓶葡萄酒请摆上酒架,Take the wine and place it on the bottle rack
+test,libero_10,0,往提篮里装一罐番茄酱汁和一罐字母面汤,Fill the basket with both tomato sauce and a can of alphabet soup
+test,libero_10,1,黄油连同那盒奶油芝士都装到筐里,Load the basket with the cream cheese package plus the butter
+test,libero_10,2,点燃灶台，把摩卡咖啡壶搁到上面,Light the burner then put a moka pot on top
+test,libero_10,3,将黑色的碗收进柜子底层抽屉，随后合上抽屉,Stow the black bowl in the cabinet's lowest drawer then close the drawer
+test,libero_10,4,左边的碟子上摆白色马克杯，右边的摆黄白相间的马克杯,Put the yellow and white mug on the right plate and the plain white one on the left plate
+test,libero_10,5,拿起那本书，插进置物架最后一格,Tuck the book into the caddy's back slot
+test,libero_10,6,巧克力布丁摆在盘右侧，白色杯子摆上盘,Place the pudding to the right of the plate and a white cup on it
+test,libero_10,7,请把一盒奶油芝士和字母面汤一起收到提篮里,Pack both the alphabet soup and the boxed cream cheese in the basket
+test,libero_10,8,两把摩卡壶一起挪到炉子上,Move each of the two moka coffee pots onto the burner
+test,libero_10,9,请将黄白相间的马克杯送入微波炉，记得把炉门合上,Close the microwave after placing the two-tone yellow and white mug inside

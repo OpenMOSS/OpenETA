@@ -6,7 +6,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-[📄 論文](https://arxiv.org/abs/2608.03924) ·
+[📄 論文 (η₀)](https://arxiv.org/abs/2612.40976) ·
+[📄 論文 (ETA)](https://arxiv.org/abs/2608.03924) ·
 [🌐 プロジェクトページ](https://openmoss.ai/OpenETA/) ·
 [🤗 モデル重み (HuggingFace)](https://huggingface.co/collections/OpenMOSS-Team/openeta) ·
 [💻 GitHub](https://github.com/OpenMOSS/OpenETA)
@@ -172,6 +173,16 @@ OpenETA WeChat 技術コミュニティへは上記 QR コードからご参加�
 研究で OpenETA をご利用の際は以下をご引用ください：
 
 ```bibtex
+@misc{zhang2026eta0emergencerobotuse,
+      title={$\eta_0$: On the Emergence of Robot Use Capabilities in Agentic Models},
+      author={Yifei Zhang and Zezheng Huai and Jinhao Wu and Yitong Chen and Yubang Wang and Yang Wang and Changyi Li and Yuhao Xu and Haocheng Xu and Jiahao Lu and Shicheng Fang and Sixian Li and Haozhe Zhang and Xuyang Ge and Lei Xiao and Pengfang Qian and Qiming Fan and Yikang Zhou and Jingjing Gong and Yang Gao and Jing Huo and Jie Tang and Hechang Chen and Yuxin Wang and Kai Lv and Xipeng Qiu},
+      year={2026},
+      eprint={2612.40976},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2612.40976}
+}
+
 @misc{chen2026etanewagenticparadigm,
       title={ETA: A New Agentic Paradigm for Embodied Tasks},
       author={Yitong Chen and Zezheng Huai and Sixian Li and Yubang Wang and Haozhe Zhang and Yifei Zhang and Hechang Chen and Jingjing Gong and Yu-Gang Jiang and Xipeng Qiu},

@@ -85,24 +85,44 @@ handoffs after budget exhaustion. The previous Stage 2 multi-tool harness is pre
 - **2026-07-25** — **Physical Hello World:** OpenETA's first public release, extending the agentic
   loop from the digital domain into the physical world.
 
+## Key Results ([Technical Report, arXiv:2612.40976](https://arxiv.org/abs/2612.40976))
+
+### Simulation Benchmarks (1,640 Trials)
+
+| Model | LIBERO (400) | LIBERO-Pro (1,000) | RoboCasa Cosmos (240) | LIBERO-10 (100) | LIBERO-Pro-10 (250) |
+|---|---:|---:|---:|---:|---:|
+| Qwen3.8-27B Base | 18.0% | 17.2% | 25.0% | 10.0% | 9.6% |
+| Kimi K3.1 Pro (Teacher†) | 64.0% | 62.3% | 28.5% | 45.0% | 39.6% |
+| PEAR (27B RL) | 72.0% | 61.5% | 33.8% | 47.0% | 34.8% |
+| Stage 1 (3.92M Embodied Pre-training) | 68.3% | 64.3% | 35.0% | 42.0% | 39.2% |
+| Stage 2 only (2,083 LIBERO eps, no S1) | 85.5% | 79.9% | 50.4% | 63.0% | 51.2% |
+| **η₀ / ETA0-27B (Full, S1+S2)** | **88.5%** | **82.0%** | **53.3%** | **69.0%** | **51.6%** |
+
+- **Perturbation Robustness (LIBERO-Pro):** η₀ reaches **82.0%** overall (vs. 44.0%–53.0% for VLAs $\pi_0$ / OpenVLA / $\pi_{0.5}$ and 45.6%–51.4% for WAMs Cosmos Policy / Fast-WAM), achieving **81.0%** on task changes (vs. 0.0%–0.8% for VLAs) and **82.0%** on position shifts (vs. 0.0%–20.8%). Within 10 minutes per trial, η₀ already solves **668 / 1,000** (66.8%) LIBERO-Pro trials (mean 7.48 min / median 4.02 min across all 820 successes).
+- **Zero-Shot Physical Transfer & One-Shot Skill Transfer:** Without real-robot fine-tuning, η₀ completes **29 / 30** Franka trials (**10/10** blocks, **10/10** food vs. 1/20 for Qwen Base, **4/5** multi-object rule sorting, **5/5** mid-reach displaced-block recovery—also 5/5 for Stage 2 only), coordinates both arms zero-shot on an unseen **Piper** dual-arm platform (long-horizon cooking task), and exhibits **one-shot skill transfer** (arranging a bare-stem sunflower and writing **ETA** on a whiteboard after seeing only the digit `2` once).
+
 ## Model Weights & Inference Serving ([HuggingFace Collection](https://huggingface.co/collections/OpenMOSS-Team/openeta))
 
-| Weights | Purpose | HuggingFace Repository |
-|---|---|---|
-| **ETA0-preview-27B** | Main embodied executor (BF16, Qwen3.8-27B derivative, supports standard vLLM and DFlash2) | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
-| **ETA0-preview-27B-1204** | Updated XML-action embodied executor checkpoint aligned with dual-system v2 (`xml_action` protocol) | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
-| **ETA0-preview-27B-DFlash2** | Companion DFlash2 speculative decoding draft weights (~1.92B BF16, **fast single-GPU RTX 5090 local deployment**) | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
+| Artifact | Type / Precision | Purpose | HuggingFace Repository |
+|---|---|---|---|
+| **ETA0-27B** | Model · BF16 (27.8B) | **Official release** (Stage 1 + Stage 2 JSON Step 2279, Qwen3.8-27B derivative; primary checkpoint evaluated in `arXiv:2612.40976`) | [OpenMOSS-Team/ETA0-27B](https://huggingface.co/OpenMOSS-Team/ETA0-27B) |
+| **ETA0-preview-27B-1204** | Model · BF16 (27.4B) | Continued-training XML tool-call preview checkpoint (+1,575 steps from step6000; aligned with dual-system v2 `xml_action` protocol) | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
+| **ETA0-preview-27B-1204-NVFP4** | Model · NVFP4 / FP8 (~22.9 GB) | Mixed-precision quantized `1204` checkpoint (NVIDIA Model Optimizer 0.48.0; **single-GPU RTX 5090 local deployment**) | [OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4) |
+| **ETA0-preview-27B-1204-DFlash2** | Draft · BF16 (~1.92B / 3.85 GB) | Adapted DFlash2 speculative decoding draft for both `ETA0-preview-27B-1204` (BF16) and `ETA0-preview-27B-1204-NVFP4` | [OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2) |
+| **ETA0-preview-27B** | Model · BF16 (27.4B) | Earlier Stage-1 preview checkpoint (step6000) | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
+| **ETA0-preview-27B-DFlash2** | Draft · BF16 (~1.92B / 3.85 GB) | Companion DFlash2 speculative decoding draft for `ETA0-preview-27B` | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
+| **ETA0-PostTraining-Data** | Dataset · Parquet | Simulation portions of the official ETA0 Stage 1 & Stage 2 post-training recipes (`stage1_curated_v4_sim`, `stage1_theme4_sim`, `stage2_kimi_json`, `stage2_kimi_xml`) | [OpenMOSS-Team/ETA0-PostTraining-Data](https://huggingface.co/datasets/OpenMOSS-Team/ETA0-PostTraining-Data) |
 
 This repository ships a portable, cluster-agnostic launcher [deploy/serve_vllm.py](deploy/serve_vllm.py) that detects local NVIDIA GPUs and VRAM, selects tensor parallelism and context length automatically, verifies multimodal inference with a 512×512 visual canary, and writes a private `client.json`:
 
 ```bash
-# Option 1: Standard vLLM (auto TP and context length based on detected GPUs)
-python3 deploy/serve_vllm.py --model OpenMOSS-Team/ETA0-preview-27B
+# Option 1: Official ETA0-27B BF16 via standard vLLM (auto TP and context length)
+python3 deploy/serve_vllm.py --model OpenMOSS-Team/ETA0-27B
 
-# Option 2: vLLM + DFlash2 speculative decoding (e.g. fast local single-GPU RTX 5090)
+# Option 2: Single-GPU RTX 5090 local deployment (NVFP4 + DFlash2 speculative decoding)
 python3 deploy/serve_vllm.py \
-  --model OpenMOSS-Team/ETA0-preview-27B \
-  --draft OpenMOSS-Team/ETA0-preview-27B-DFlash2
+  --model OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4 \
+  --draft OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2
 ```
 
 See the [27B Serving Guide](docs/serving.md) for single-RTX-5090 / multi-GPU profiles, quantization options, `--dry-run` inspection, and remote access.

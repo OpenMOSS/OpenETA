@@ -45,24 +45,44 @@ OpenETA は、デジタルエージェント（Digital Agent）から物理エ�
 
 - **2026-07-25** — **Physical Hello World：** エージェントループを物理世界へ拡張する OpenETA 初回公開。
 
+## 主要な評価結果（[テクニカルレポート arXiv:2612.40976](https://arxiv.org/abs/2612.40976)）
+
+### シミュレーションベンチマーク（計 1,640 試行）
+
+| モデル | LIBERO (400) | LIBERO-Pro (1,000) | RoboCasa Cosmos (240) | LIBERO-10 (100) | LIBERO-Pro-10 (250) |
+|---|---:|---:|---:|---:|---:|
+| Qwen3.8-27B Base | 18.0% | 17.2% | 25.0% | 10.0% | 9.6% |
+| Kimi K3.1 Pro（教師モデル†） | 64.0% | 62.3% | 28.5% | 45.0% | 39.6% |
+| PEAR（27B RL） | 72.0% | 61.5% | 33.8% | 47.0% | 34.8% |
+| Stage 1（392 万件の身体性事前学習） | 68.3% | 64.3% | 35.0% | 42.0% | 39.2% |
+| Stage 2 only（LIBERO 2,083 軌跡のみ） | 85.5% | 79.9% | 50.4% | 63.0% | 51.2% |
+| **η₀ / ETA0-27B（フル S1+S2）** | **88.5%** | **82.0%** | **53.3%** | **69.0%** | **51.6%** |
+
+- **摂動ロバスト性（LIBERO-Pro）：** η₀ は全体で **82.0%**（VLA の 44.0%–53.0%、WAM の 45.6%–51.4% を大幅に上回る）を達成し、タスク変更で **81.0%**（VLA は 0.0%–0.8%）、位置変化で **82.0%**（VLA は 0.0%–20.8%）を記録しました。1 試行 10 分以内で **668 / 1,000**（66.8%）を完遂しています（成功 820 試行の平均 7.48 分・中央値 4.02 分）。
+- **ゼロショット実機転移＆ワンショットスキル転移：** 実機追加学習なしで Franka 単腕 **29 / 30** 試行を完遂（ブロック **10/10**、食材 **10/10**（Qwen Base は 1/20）、ルール仕分け **4/5**、移動中ブロック変位からの回復 **5/5**（Stage 2 only も 5/5））。学習時に未見の **Piper 双腕** へゼロショット転移して長尺調理タスクを完遂し、数字 `2` の 1 回のデモからホワイトボードに **ETA** を書くワンショットスキル転移も確認されました。
+
 ## モデル重みと推論配備（[HuggingFace コレクション](https://huggingface.co/collections/OpenMOSS-Team/openeta)）
 
-| 重み | 用途 | HuggingFace リポジトリ |
-|---|---|---|
-| **ETA0-preview-27B** | メイン実行モデル（BF16、Qwen3.8-27B ベース、標準 vLLM / DFlash2 対応） | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
-| **ETA0-preview-27B-1204** | デュアルシステム v2（`xml_action` プロトコル）整合の更新版 XML アクション実行重み | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
-| **ETA0-preview-27B-DFlash2** | DFlash2 投機的デコーディング用ドラフト重み（~1.92B BF16、**RTX 5090 単GPU での高速ローカル起動に対応**） | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
+| アーティファクト | 種別・精度 | 用途・概要 | HuggingFace リポジトリ |
+|---|---|---|---|
+| **ETA0-27B** | モデル · BF16 (27.8B) | **正式リリース版**（Stage 1 + Stage 2 JSON Step 2279、Qwen3.8-27B ベース、`arXiv:2612.40976` 主評価重み） | [OpenMOSS-Team/ETA0-27B](https://huggingface.co/OpenMOSS-Team/ETA0-27B) |
+| **ETA0-preview-27B-1204** | モデル · BF16 (27.4B) | XML ツール呼び出し追加学習プレビュー版（step6000 から +1,575 ステップ、デュアルシステム v2 `xml_action` 整合） | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
+| **ETA0-preview-27B-1204-NVFP4** | モデル · NVFP4 / FP8 (~22.9 GB) | `1204` の混合精度量子化版（NVIDIA Model Optimizer 0.48.0、**RTX 5090 単GPU ローカル配備向け**） | [OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4) |
+| **ETA0-preview-27B-1204-DFlash2** | ドラフト · BF16 (~1.92B / 3.85 GB) | `ETA0-preview-27B-1204`（BF16）および `1204-NVFP4` 共用の DFlash2 投機的デコーディング用ドラフト | [OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2) |
+| **ETA0-preview-27B** | モデル · BF16 (27.4B) | 初期 Stage 1 事前学習プレビュー重み（step6000） | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
+| **ETA0-preview-27B-DFlash2** | ドラフト · BF16 (~1.92B / 3.85 GB) | `ETA0-preview-27B` 向け DFlash2 投機的デコーディング用ドラフト | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
+| **ETA0-PostTraining-Data** | データセット · Parquet | 正式 ETA0 Stage 1 / Stage 2 事後学習レシピのシミュレーションデータ（Parquet） | [OpenMOSS-Team/ETA0-PostTraining-Data](https://huggingface.co/datasets/OpenMOSS-Team/ETA0-PostTraining-Data) |
 
 本リポジトリには社内パス依存を排除した汎用起動スクリプト [deploy/serve_vllm.py](deploy/serve_vllm.py) が含まれており、ローカル NVIDIA GPU の枚数と VRAM を自動検出して TP・コンテキスト長を決定し、512×512 画像カナリア検証後に `client.json` を自動出力します：
 
 ```bash
-# 方式 1：標準 vLLM（GPU 枚数・VRAM に応じて TP とコンテキスト長を自動設定）
-python3 deploy/serve_vllm.py --model OpenMOSS-Team/ETA0-preview-27B
+# 方式 1：正式版 ETA0-27B（BF16 標準 vLLM、GPU 構成に応じ TP とコンテキスト長を自動設定）
+python3 deploy/serve_vllm.py --model OpenMOSS-Team/ETA0-27B
 
-# 方式 2：vLLM + DFlash2 投機的デコーディング（例：RTX 5090 単GPU ローカル高速配備）
+# 方式 2：RTX 5090 単GPU ローカル高速配備（NVFP4 + DFlash2 投機的デコーディング）
 python3 deploy/serve_vllm.py \
-  --model OpenMOSS-Team/ETA0-preview-27B \
-  --draft OpenMOSS-Team/ETA0-preview-27B-DFlash2
+  --model OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4 \
+  --draft OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2
 ```
 
 RTX 5090 単GPU／マルチ GPU 推奨設定、量子化オプション、`--dry-run` 確認、リモート接続手順は[27B モデル配備ガイド](docs/serving.md)を参照してください。

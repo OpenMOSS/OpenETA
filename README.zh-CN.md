@@ -58,24 +58,44 @@ OpenETA 将从数字智能体（Digital Agent）到物理智能体（Physical Ag
 
 - **2026-07-25** — **物理世界 Hello World：** OpenETA 首次公开发布，将智能体循环从数字领域延伸至物理世界。
 
+## 核心评测结果（[技术报告 arXiv:2612.40976](https://arxiv.org/abs/2612.40976)）
+
+### 仿真基准评测（共 1,640 次评测）
+
+| 模型 | LIBERO (400) | LIBERO-Pro (1,000) | RoboCasa Cosmos (240) | LIBERO-10 (100) | LIBERO-Pro-10 (250) |
+|---|---:|---:|---:|---:|---:|
+| Qwen3.8-27B Base | 18.0% | 17.2% | 25.0% | 10.0% | 9.6% |
+| Kimi K3.1 Pro（教师模型†） | 64.0% | 62.3% | 28.5% | 45.0% | 39.6% |
+| PEAR（27B RL） | 72.0% | 61.5% | 33.8% | 47.0% | 34.8% |
+| Stage 1（392 万条具身预训练） | 68.3% | 64.3% | 35.0% | 42.0% | 39.2% |
+| Stage 2 only（仅 2,083 条 LIBERO 轨迹） | 85.5% | 79.9% | 50.4% | 63.0% | 51.2% |
+| **η₀ / ETA0-27B（完整 S1+S2）** | **88.5%** | **82.0%** | **53.3%** | **69.0%** | **51.6%** |
+
+- **LIBERO-Pro 五维扰动鲁棒性**：η₀ 总体达 **82.0%**（显著领先 VLA 模型 $\pi_0$ / OpenVLA / $\pi_{0.5}$ 的 44.0%–53.0% 与世界动作模型 Cosmos Policy / Fast-WAM 的 45.6%–51.4%）；在需要重规划的 **Task 目标变化** 上取得 **81.0%**（对比 VLA 的 0.0%–0.8%），在 **Position 位置偏移** 上取得 **82.0%**（对比 VLA 的 0.0%–20.8%）。单任务 10 分钟内即可解出 **668 / 1,000**（66.8%），820 次成功评测平均耗时 7.48 分钟（中位数 4.02 分钟）。
+- **零样本真机迁移与单样本技能迁移**：无需任何真机微调，η₀ 在 Franka 单臂上完成 **29 / 30** 次实验（木块抓取 **10/10**、食物抓取 **10/10**，对比 Qwen Base 仅 1/20；多物体规则分类 **4/5**；抓取中途目标位移恢复 **5/5**，Stage 2 only 同样 **5/5**），零样本迁移至未见过构型的 **Piper 双臂平台** 完成长程双臂协同烹饪任务，并在无权重更新条件下展现出**单样本技能迁移**（插花任务自适应抓取裸花茎，白板仅示范一次写数字 `2` 后自主写出 **ETA**）。
+
 ## 模型权重与推理部署（[HuggingFace 合集](https://huggingface.co/collections/OpenMOSS-Team/openeta)）
 
-| 权重 | 用途 | HuggingFace 仓库 |
-|---|---|---|
-| **ETA0-preview-27B** | 主执行模型（BF16，基于 Qwen3.8-27B 微调，支持标准 vLLM 与 DFlash2） | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
-| **ETA0-preview-27B-1204** | 更新版 XML 动作协议主执行权重，与双系统 v2（`xml_action` 模式）对齐 | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
-| **ETA0-preview-27B-DFlash2** | 配套 DFlash2 投机解码草稿权重（~1.92B BF16，支持**单卡 RTX 5090 本地高速开箱部署**） | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
+| 资产 | 类型 / 精度 | 定位与说明 | HuggingFace 仓库 |
+|---|---|---|---|
+| **ETA0-27B** | 模型 · BF16 (27.8B) | **正式发布版本**（Stage 1 + Stage 2 JSON Step 2279，基于 Qwen3.8-27B；对应 `arXiv:2612.40976` 主评测权重） | [OpenMOSS-Team/ETA0-27B](https://huggingface.co/OpenMOSS-Team/ETA0-27B) |
+| **ETA0-preview-27B-1204** | 模型 · BF16 (27.4B) | XML 工具调用续训预览权重（step6000 后续训 1,575 步，对齐双系统 v2 `xml_action` 协议） | [OpenMOSS-Team/ETA0-preview-27B-1204](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) |
+| **ETA0-preview-27B-1204-NVFP4** | 模型 · NVFP4 / FP8 (~22.9 GB) | `1204` 混合精度量化版本（NVIDIA Model Optimizer 0.48.0，**支持单卡 RTX 5090 本地高速部署**） | [OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4) |
+| **ETA0-preview-27B-1204-DFlash2** | 草稿模型 · BF16 (~1.92B / 3.85 GB) | 适配 `ETA0-preview-27B-1204`（BF16）与 `1204-NVFP4` 的 DFlash2 投机解码草稿权重 | [OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2) |
+| **ETA0-preview-27B** | 模型 · BF16 (27.4B) | 早期 Stage 1 具身预训练预览权重（step6000） | [OpenMOSS-Team/ETA0-preview-27B](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B) |
+| **ETA0-preview-27B-DFlash2** | 草稿模型 · BF16 (~1.92B / 3.85 GB) | 配套 `ETA0-preview-27B` 的 DFlash2 投机解码草稿权重 | [OpenMOSS-Team/ETA0-preview-27B-DFlash2](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2) |
+| **ETA0-PostTraining-Data** | 数据集 · Parquet | ETA0 正式 Stage 1 与 Stage 2 后训练仿真配方数据（`stage1_curated_v4_sim`、`stage1_theme4_sim`、`stage2_kimi_json`、`stage2_kimi_xml`） | [OpenMOSS-Team/ETA0-PostTraining-Data](https://huggingface.co/datasets/OpenMOSS-Team/ETA0-PostTraining-Data) |
 
 本仓库提供无内网路径硬编码的通用启动脚本 [deploy/serve_vllm.py](deploy/serve_vllm.py)，自动按本地 GPU 数量与显存配置 TP 和上下文长度、完成 512×512 视觉验收并生成 `client.json`：
 
 ```bash
-# 方案 1：标准 vLLM（自动按卡数配置 TP 与上下文）
-python3 deploy/serve_vllm.py --model OpenMOSS-Team/ETA0-preview-27B
+# 方案 1：正式版 ETA0-27B（BF16 标准 vLLM，自动按卡数配置 TP 与上下文）
+python3 deploy/serve_vllm.py --model OpenMOSS-Team/ETA0-27B
 
-# 方案 2：vLLM + DFlash2 投机解码（如单卡 RTX 5090 本地高速部署）
+# 方案 2：单卡 RTX 5090 本地高速部署（NVFP4 量化 + DFlash2 投机解码）
 python3 deploy/serve_vllm.py \
-  --model OpenMOSS-Team/ETA0-preview-27B \
-  --draft OpenMOSS-Team/ETA0-preview-27B-DFlash2
+  --model OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4 \
+  --draft OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2
 ```
 
 更多单卡 RTX 5090 / 多卡参数、量化选项、`--dry-run` 预览与跨机访问说明见[27B 模型部署指南](docs/serving.md)。

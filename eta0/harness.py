@@ -295,6 +295,8 @@ def run(
                     context = dict(context, completion=completion)
                     if not actions:
                         event("completion_evidence", receipt=completion)
+                if should_stop is not None and should_stop():
+                    return finish("user_stopped")
 
             inference = messages
             boundary_hint = None
@@ -395,6 +397,9 @@ def run(
                 )
                 if bind_observation_ids:
                     wire = bind_observation_examples(wire)
+            # Preparing the context can itself wait for a remote tokenizer.
+            if should_stop is not None and should_stop():
+                return finish("user_stopped")
             response = policy(wire)
             calls += 1
             event("response", response=response)

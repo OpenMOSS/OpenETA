@@ -38,10 +38,10 @@ def task_semantics(pack, task_id, suite):
 
 class SemanticEpisode:
     def __init__(self, adapter, mode, completion_enabled, source_root=None):
-        from openeta_bench.adapters.libero import LiberoAdapter
-        from openeta_bench.instructions import materialize_instruction
-        from openeta_bench.packs import load_pack
-        from openeta_bench.tools import CompletionTool
+        from eta0.libero_bench.adapters.libero import LiberoAdapter
+        from eta0.libero_bench.instructions import materialize_instruction
+        from eta0.libero_bench.packs import load_pack
+        from eta0.libero_bench.tools import CompletionTool
 
         self.adapter = adapter
         self.pack = pack = load_pack("libero")

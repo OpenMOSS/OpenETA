@@ -250,7 +250,7 @@ def test_short_task_proceeds_without_planner(tmp_path):
 
 
 def test_bind_all_revised_instructions_and_task_lengths(monkeypatch):
-    packs = pytest.importorskip("openeta_bench.packs")
+    from eta0.libero_bench import packs
     pack = packs.load_pack("libero")
     monkeypatch.setattr(packs, "load_pack", lambda name: pack)
     sizes = Counter()
@@ -275,13 +275,13 @@ def test_bind_all_revised_instructions_and_task_lengths(monkeypatch):
 
 
 def test_official_passive_query_reads_latest_transition(tmp_path, monkeypatch):
-    libero = pytest.importorskip("openeta_bench.adapters.libero")
+    from eta0.libero_bench.adapters import libero
     pack = libero.TaskPack
     # Only source attestation is substituted for this simulator double.
     monkeypatch.setattr(pack, "verify_sources", lambda *a: None)
     monkeypatch.setattr(libero, "require_method_source", lambda *a: None)
     key = "put_the_wine_bottle_on_the_rack"
-    from openeta_bench.packs import load_pack
+    from eta0.libero_bench.packs import load_pack
 
     p = load_pack("libero")
 
@@ -390,9 +390,8 @@ def test_episode_entrypoint_with_real_pack_and_scripted_executor(tmp_path, monke
     import sys
 
     from eta0 import run as eta0_run
+    from eta0.libero_bench import packs
     from examples.dry_run import FakeRobot, fake_policy
-
-    packs = pytest.importorskip("openeta_bench.packs")
     key = "put_the_wine_bottle_on_the_rack"
 
     class TestAdapter(FakeRobot):

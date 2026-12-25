@@ -185,6 +185,8 @@ uv pip install -e '.[dev]'
 .venv/bin/python -m pytest -q
 ```
 
+LIBERO task semantics and passive completion feedback are bundled in `eta0.libero_bench`; no private Git access is required. See the [bundled runtime provenance](eta0/libero_bench/UPSTREAM.md).
+
 ## Repository Branches & Ecosystem
 
 | Branch / Repo | Scope |

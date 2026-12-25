@@ -1,0 +1,55 @@
+{
+  "repository": "https://github.com/OpenETA7/OpenETA-Benchmark",
+  "revision": "c39883cd94c3b413c19e048ab82317fc6e024fa1",
+  "scope": "LIBERO runtime dependency closure only",
+  "semantic_pack_version": "0.3.2",
+  "semantic_pack_sha256": "1325eeaca2d9eb257b788bf3732108426798a4fadb819cbb0f1a639fda7bd94f",
+  "adaptations": [
+    "Package namespace is eta0.libero_bench; frozen archive aliases may use openeta_bench.",
+    "importlib.resources resolves the current package namespace.",
+    "Only the LIBERO bundled-pack registry entry is included.",
+    "Python formatting conforms to the public repository. Protocol schema identifiers, data and evaluation logic are retained."
+  ],
+  "files": [
+    {
+      "source": "src/openeta_bench/packs.py",
+      "path": "packs.py",
+      "upstream_sha256": "58f4576e5e50999c378956e4810b71746ddf0d69f2298390c3324b83792aa109"
+    },
+    {
+      "source": "src/openeta_bench/instructions.py",
+      "path": "instructions.py",
+      "upstream_sha256": "4f3bbefe6ea3010c0dcc74a7a2cea5928643cd7a94fa304898b654a3ae01d6cf"
+    },
+    {
+      "source": "src/openeta_bench/tools.py",
+      "path": "tools.py",
+      "upstream_sha256": "f554e779220c2b7012864721a0772c4c6ccbfe9819fe6f6bc398435205f9d90a"
+    },
+    {
+      "source": "src/openeta_bench/adapters/libero.py",
+      "path": "adapters/libero.py",
+      "upstream_sha256": "395c1064e4fdbc72284c5eef54a8ce36a6f59fa837b32f8b0aa7eb124227146b"
+    },
+    {
+      "source": "src/openeta_bench/protocol.py",
+      "path": "protocol.py",
+      "upstream_sha256": "0590cf5e1169333ccf88b20a4496c452562928124f51fc67340a88d7052be049"
+    },
+    {
+      "source": "src/openeta_bench/data/schemas/completion.schema.json",
+      "path": "data/schemas/completion.schema.json",
+      "upstream_sha256": "53de1617ec1d8341cc34fd6b1047a663fc2681190f1a924d4ab5c54dcc2c6d87"
+    },
+    {
+      "source": "src/openeta_bench/data/schemas/task-pack.schema.json",
+      "path": "data/schemas/task-pack.schema.json",
+      "upstream_sha256": "cfff6e76d468b78518bcad06c30063b66ded232a7edd69f068ed483513cb4a83"
+    },
+    {
+      "source": "src/openeta_bench/data/task_packs/libero/full-v1.json",
+      "path": "data/task_packs/libero/full-v1.json",
+      "upstream_sha256": "8e0377b4f2d62a40ea48f77825b86ca0b4e590bb5838b0a7a79db2f4f4688592"
+    }
+  ]
+}

@@ -45,9 +45,9 @@
 
 ## 语义包与仿真绑定
 
-单独在仿真解释器安装本项目的 `libero` extra，例如从本仓库运行 `uv pip install --python "$SIM_PYTHON" '.[libero]'`。依赖固定在 OpenETA-Benchmark 的 `c39883cd94c3b413c19e048ab82317fc6e024fa1`。运行时同时检查 0.3.2 版本和包摘要，按 suite 与原生任务名解析，默认显式选择 revised。自定义 `--instruction` 优先，运行日志保存用户措辞、基准措辞及原生措辞。[固定版本的语义包](https://github.com/OpenETA7/OpenETA-Benchmark/blob/c39883cd94c3b413c19e048ab82317fc6e024fa1/src/openeta_bench/data/task_packs/libero/full-v1.json)
+单独在仿真解释器安装本项目的 `libero` extra，例如从本仓库运行 `uv pip install --python "$SIM_PYTHON" '.[libero]'`。LIBERO 语义与完成度适配已内置于 `eta0.libero_bench`，无需访问私有 Git 仓库；`libero` extra 保留为兼容安装选项。运行时同时检查 0.3.2 版本和包摘要，按 suite 与原生任务名解析，默认显式选择 revised。自定义 `--instruction` 优先，运行日志保存用户措辞、基准措辞及原生措辞。[固定版本的语义包](../eta0/libero_bench/data/task_packs/libero/full-v1.json)
 
-完成度工具需要带 Git 元数据的 LIBERO checkout，固定在 `8f1084e3132a39270c3a13ebe37270a43ece2a01`。单条及批量入口接受 `--libero-source-root PATH`，单条还可读取 `ETA0_LIBERO_ROOT`。入口在导入模拟器前选择该 checkout，并写 episode 私有的 LIBERO 路径配置，让实际运行的源码、BDDL 及资产来自同一位置。11 月 23 日只读核对了旧云端快照，语义包引用的 277 个文件摘要全部一致，但其目录缺少 Git 元数据，解释器也尚未安装 OpenETA-Benchmark。未来恢复云测前需准备独立的固定 checkout 和依赖。[固定版本的 LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO/tree/8f1084e3132a39270c3a13ebe37270a43ece2a01)
+完成度工具需要带 Git 元数据的 LIBERO checkout，固定在 `8f1084e3132a39270c3a13ebe37270a43ece2a01`。单条及批量入口接受 `--libero-source-root PATH`，单条还可读取 `ETA0_LIBERO_ROOT`。入口在导入模拟器前选择该 checkout，并写 episode 私有的 LIBERO 路径配置，让实际运行的源码、BDDL 及资产来自同一位置。11 月 23 日只读核对了旧云端快照，语义包引用的 277 个文件摘要全部一致，但其目录缺少 Git 元数据，解释器也尚未安装当时的独立语义包。未来恢复云测前需准备独立的固定 checkout 和依赖。[固定版本的 LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO/tree/8f1084e3132a39270c3a13ebe37270a43ece2a01)
 
 在已有环境的每个物理动作内，官方适配器观察原生评估并封存 `native_goal_conditions_v1` 回执。执行器发送 `{"stage":"check_task_completion","observation_id":"当前观测 ID"}` 读取最新结果。重复读取不推进物理，也不额外运行评分，并与视觉查询共享每观测 4 次上限。reset 后可以得到 pending，叶条件缺证据时可以是 null。主动查询和提前 finish 的回执保存在 events.jsonl。提示词消融可选 `--instruction-mode original`，工具消融可选 `--no-completion-query`。
 

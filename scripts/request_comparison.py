@@ -528,10 +528,12 @@ def execute(args):
             check=True,
         )
         lib = lib / "library.json"
-    # Place the pinned OpenETA package ahead of site packages in the simulation runtime.
+    # Keep the frozen runner's import name while using the bundled, pinned LIBERO runtime.
     pack = source / "openeta_bench"
     if not pack.exists():
-        pack.symlink_to(ARCHIVE / "source/openeta_bench", target_is_directory=True)
+        pack.symlink_to(
+            Path(__file__).resolve().parents[1] / "eta0/libero_bench", target_is_directory=True
+        )
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     if not args.resume_from:
         manifest = dict(

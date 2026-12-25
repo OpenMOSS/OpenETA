@@ -13,3 +13,11 @@ jobs:
       - run: python -m pip install -e '.[dev]'
       - run: python -m pytest -q
       - run: python -m ruff check .
+      - name: Verify installed wheel without private dependencies
+        run: |
+          python -m pip install build
+          python -m build
+          python -m venv "$RUNNER_TEMP/openeta-wheel"
+          "$RUNNER_TEMP/openeta-wheel/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/openeta-wheel/bin/python" -I "$GITHUB_WORKSPACE/scripts/smoke_libero_semantics.py"

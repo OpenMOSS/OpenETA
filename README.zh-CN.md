@@ -158,6 +158,8 @@ uv pip install -e '.[dev]'
 .venv/bin/python -m pytest -q
 ```
 
+LIBERO 任务语义和被动完成度反馈已内置于 `eta0.libero_bench`，安装无需私有 Git 权限。详见[内置运行时来源说明](eta0/libero_bench/UPSTREAM.md)。
+
 ## 仓库分支与生态导航
 
 | 分支 / 仓库 | 定位与内容 |

@@ -79,13 +79,13 @@ document.addEventListener("DOMContentLoaded", () => {
       k: "carrot",
       title: "Cluttered pick-and-place: carrot into a woven basket",
       desc: "Zero real-robot fine-tuning on a table full of distractors: the carrot is localised from external and wrist RGB-D views and placed in the basket in seven physical actions.",
-      meta: "Real Franka \u00b7 4\u00d7 \u00b7 9/10 \u00b7 14 model calls \u00b7 153 s"
+      meta: "Real Franka \u00b7 4\u00d7 \u00b7 20/20 PnP \u00b7 14 model calls \u00b7 153 s"
     },
     {
       k: "chips",
       title: "Unseen everyday object: chip canister into the basket",
       desc: "Zero-shot on a cylindrical canister that never appeared in training: the grasp pose is adjusted before lifting, then the canister is placed in the basket.",
-      meta: "Real Franka \u00b7 5\u00d7 \u00b7 3/5 on unseen objects"
+      meta: "Real Franka \u00b7 5\u00d7 \u00b7 zero-shot unseen object"
     },
     {
       k: "can",
@@ -338,32 +338,53 @@ descending vertically.
     }
   }
 
-  /* ==================== 5. INTERACTIVE 1,640-TASK EVALUATION CHART ==================== */
+  /* ==================== 5. INTERACTIVE 1,640-TRIAL EVALUATION CHART (arXiv:2612.40976) ==================== */
   const pairedViews = {
     success: {
       mode: "vbar",
-      subtitle: "Identical OpenETA-Harness · 1,640 aligned tasks (H200 BF16 TP2, 60-min budget, dynamic 262K context). Higher is better.",
+      subtitle: "OpenETA minimal harness · 1,640 fixed-start trials (2×H200 BF16 TP2, vLLM + DFlash2 K=7, 1-hour budget). Higher is better.",
       showLegend: true,
+      legendBase: "Qwen3.8-27B Base (OpenETA)",
+      legendOurs: "η₀ / ETA0-27B (Ours · S1+S2)",
       max: 100,
       ticks: [0, 20, 40, 60, 80, 100],
       unit: "%",
       groups: [
-        { label: "LIBERO", sub: "400 tasks", base: 18.25, ours: 83.25, delta: "+65.00 pp", tipBase: "Qwen3.8-27B Base: 73 / 400 (18.25%)", tipOurs: "ETA0-27B: 333 / 400 (83.25%) · +65.00 pp vs. Base" },
-        { label: "LIBERO-Pro", sub: "1,000 tasks", base: 19.70, ours: 78.20, delta: "+58.50 pp", tipBase: "Qwen3.8-27B Base: 197 / 1,000 (19.70%)", tipOurs: "ETA0-27B: 782 / 1,000 (78.20%) · +58.50 pp vs. Base" },
-        { label: "RoboCasa", sub: "240 tasks", base: 35.83, ours: 40.42, delta: "+4.59 pp", tipBase: "Qwen3.8-27B Base: 86 / 240 (35.83%)", tipOurs: "ETA0-27B: 97 / 240 (40.42%) · +4.59 pp vs. Base" },
-        { label: "1,640 Total", sub: "Full suite", base: 21.71, ours: 73.90, delta: "+52.19 pp", tipBase: "Qwen3.8-27B Base: 356 / 1,640 (21.71%)", tipOurs: "ETA0-27B: 1,212 / 1,640 (73.90%) · +52.19 pp vs. Base (>3×)" }
+        { label: "LIBERO", sub: "400 trials", base: 18.0, ours: 88.5, delta: "+70.5 pp", tipBase: "Qwen3.8-27B Base: 18.0% (72 / 400)", tipOurs: "η₀ (ETA0-27B): 88.5% (354 / 400) · +70.5 pp vs. Base (Stage 2 only: 85.5%)" },
+        { label: "LIBERO-Pro", sub: "1,000 trials", base: 17.2, ours: 82.0, delta: "+64.8 pp", tipBase: "Qwen3.8-27B Base: 17.2% (172 / 998 valid)", tipOurs: "η₀ (ETA0-27B): 82.0% (820 / 1,000) · +64.8 pp vs. Base (Stage 2 only: 79.9%)" },
+        { label: "RoboCasa", sub: "240 trials", base: 25.0, ours: 53.3, delta: "+28.3 pp", tipBase: "Qwen3.8-27B Base: 25.0% (60 / 240)", tipOurs: "η₀ (ETA0-27B): 53.3% (128 / 240) · >2× Base (Stage 2 only: 50.4%)" },
+        { label: "1,640 Total", sub: "Full suite", base: 18.6, ours: 79.4, delta: "+60.8 pp", tipBase: "Qwen3.8-27B Base: 18.6% (304 / 1,638 valid)", tipOurs: "η₀ (ETA0-27B): 79.4% (1,302 / 1,640) · +60.8 pp vs. Base (>4.2×)" }
+      ]
+    },
+    pro_axes: {
+      mode: "vbar",
+      subtitle: "LIBERO-Pro 5D perturbation breakdown (arXiv:2612.40976 Fig. 6a): η₀ vs. π₀.₅ (strongest VLA baseline). η₀ stays 81.0–83.5% across all 5 axes, beating VLAs by ~80 pp on Task changes.",
+      showLegend: true,
+      legendBase: "π₀.₅ (Strongest VLA · Official Leaderboard)",
+      legendOurs: "η₀ / ETA0-27B (Ours · OpenETA)",
+      max: 100,
+      ticks: [0, 20, 40, 60, 80, 100],
+      unit: "%",
+      groups: [
+        { label: "Position", sub: "Replan required", base: 20.8, ours: 82.0, delta: "+61.2 pp", tipBase: "π₀.₅ (VLA): 20.8% (OpenVLA 0.0%, π₀ 0.0%)", tipOurs: "η₀ (ETA0-27B): 82.0% (164 / 200) · +61.2 pp vs. π₀.₅" },
+        { label: "Task", sub: "Goal changed", base: 0.8, ours: 81.0, delta: "+80.2 pp", tipBase: "π₀.₅ (VLA): 0.8% (OpenVLA 0.0%, π₀ 0.0%)", tipOurs: "η₀ (ETA0-27B): 81.0% (162 / 200) · +80.2 pp vs. π₀.₅" },
+        { label: "Object", sub: "Identity swap", base: 96.0, ours: 81.0, delta: "81.0%", tipBase: "π₀.₅ (VLA): 96.0% (OpenVLA 93.0%, π₀ 90.5%)", tipOurs: "η₀ (ETA0-27B): 81.0% (162 / 200)" },
+        { label: "Language", sub: "Paraphrased", base: 95.8, ours: 83.5, delta: "83.5%", tipBase: "π₀.₅ (VLA): 95.8% (OpenVLA 97.3%, π₀ 90.5%)", tipOurs: "η₀ (ETA0-27B): 83.5% (167 / 200)" },
+        { label: "Layout", sub: "Scene rearranged", base: 52.8, ours: 82.5, delta: "+29.7 pp", tipBase: "π₀.₅ (VLA): 52.8% (OpenVLA 68.0%, π₀ 38.8%)", tipOurs: "η₀ (ETA0-27B): 82.5% (165 / 200) · +29.7 pp vs. π₀.₅" }
       ]
     },
     libero_time: {
       mode: "hbar",
-      subtitle: "LIBERO average runtime per succeeded task (minutes, lower is faster). ETA0-27B achieves 83.25% in 5.96 min — 10.6× faster than Kimi K3.1 Pro.",
+      subtitle: "LIBERO-Pro mean evaluation time per succeeded trial (minutes, lower is faster; arXiv:2612.40976 Table 3). On 613 paired trials, Stage 2 cuts mean time from 13.83 → 5.98 min (2.3× faster) and tokens by 79%.",
       showLegend: false,
-      max: 70,
+      max: 18,
       rows: [
-        { name: "ETA0-27B (Ours)", sub: "83.25% · Same harness · 10.6× faster", val: 5.96, cls: "is-ours", ours: true, tip: "<strong>ETA0-27B (Ours)</strong>: 5.96 min avg per succeeded LIBERO task (83.25% success) — 10.6× faster than Kimi K3.1 Pro, 3.1× faster than Base" },
-        { name: "PEAR (Official Report*)", sub: "74.40% · Official xhigh report", val: 6.61, cls: "is-max", tip: "PEAR official report reference: 6.61 min avg per succeeded LIBERO task (74.40% success)" },
-        { name: "Qwen3.8-27B Base", sub: "18.25% · Same harness", val: 18.62, cls: "is-base", tip: "Qwen3.8-27B Base (same harness): 18.62 min avg per succeeded LIBERO task (18.25% success)" },
-        { name: "Kimi K3.1 Pro", sub: "63.85% · Same harness", val: 63.30, cls: "is-peer", tip: "Kimi K3.1 Pro (same harness): 63.30 min avg per succeeded LIBERO task (63.85% success)" }
+        { name: "η₀ (Paired 613)", sub: "Matched starts w/ Stage 1 · Median 3.69m · −79% tokens", val: 5.98, cls: "is-ours", ours: true, tip: "<strong>η₀ on 613 paired LIBERO-Pro trials</strong>: 5.98 min mean / 3.69 min median vs. Stage 1's 13.83 min mean (saves 7.85 min &amp; 79% tokens)" },
+        { name: "PEAR†", sub: "615 successes · Median 4.02m", val: 6.00, cls: "is-peer", tip: "PEAR (615 LIBERO-Pro successes): 6.00 min mean / 4.02 min median (estimated from checkpoint timestamps)" },
+        { name: "Stage 2 only", sub: "799 successes · Median 4.08m", val: 7.30, cls: "is-ours-light", tip: "Stage 2 only (799 LIBERO-Pro successes): 7.30 min mean / 4.08 min median" },
+        { name: "η₀ / ETA0-27B (All 820)", sub: "820 successes · Median 4.02m · 668 in ≤10m", val: 7.48, cls: "is-ours", ours: true, tip: "<strong>η₀ across all 820 LIBERO-Pro successes</strong>: 7.48 min mean / 4.02 min median (668 solved within 10 minutes)" },
+        { name: "Stage 1 (All 643)", sub: "643 successes · Median 9.14m (13.83m on paired 613)", val: 13.96, cls: "is-med", tip: "Stage 1 embodied pre-training (643 successes): 13.96 min mean / 9.14 min median" },
+        { name: "Qwen3.8-27B Base", sub: "172 successes · Median 10.08m", val: 15.94, cls: "is-base", tip: "Qwen3.8-27B Base (172 successes): 15.94 min mean / 10.08 min median" }
       ]
     }
   };
@@ -410,12 +431,20 @@ descending vertically.
   const pairedRoot = document.getElementById("paired-chart");
   const pairedSub = document.getElementById("paired-sub");
   const pairedLegend = document.getElementById("paired-legend");
+  const legBase = document.getElementById("leg-base");
+  const legOurs = document.getElementById("leg-ours");
 
   function renderPairedChart(key) {
     const cfg = pairedViews[key];
     if (!pairedRoot || !cfg) return;
     if (pairedSub) pairedSub.textContent = cfg.subtitle;
     if (pairedLegend) pairedLegend.style.display = cfg.showLegend ? "flex" : "none";
+    if (cfg.showLegend && legBase && cfg.legendBase) {
+      legBase.innerHTML = `<i class="swatch is-base"></i>${cfg.legendBase}`;
+    }
+    if (cfg.showLegend && legOurs && cfg.legendOurs) {
+      legOurs.innerHTML = `<i class="swatch is-ours"></i><strong>${cfg.legendOurs}</strong>`;
+    }
 
     if (cfg.mode === "hbar") {
       pairedRoot.innerHTML = `<div class="hbar-list">${cfg.rows
@@ -447,8 +476,8 @@ descending vertically.
       .map((g) => {
         const hb = Math.min(100, (g.base / cfg.max) * 100);
         const ho = Math.min(100, (g.ours / cfg.max) * 100);
-        const vb = `${g.base.toFixed(2)}${cfg.unit}`;
-        const vo = `${g.ours.toFixed(2)}${cfg.unit}`;
+        const vb = `${g.base.toFixed(1)}${cfg.unit}`;
+        const vo = `${g.ours.toFixed(1)}${cfg.unit}`;
         return `
           <div class="vbar-group">
             <div class="vbar-pair">
@@ -484,25 +513,52 @@ descending vertically.
   });
   renderPairedChart("success");
 
-  /* ==================== 6. FRONTIER LIBERO REFERENCE ==================== */
-  const frontierRows = [
-    { name: "Qwen3.8-27B Base", sub: "Same harness · Zero-shot · 18.62 min", val: 18.25, cls: "is-base", tip: "Base Qwen3.8-27B under OpenETA-Harness: 73 / 400 (18.25%, 18.62 min avg)" },
-    { name: "GPT-6.1 Sol (medium)*", sub: "Closed frontier · Public report", val: 48.10, cls: "is-med", tip: "GPT-6.1 Sol medium effort (public report): 48.10% overall" },
-    { name: "GPT-6 Astra (medium)*", sub: "Closed frontier · Public report", val: 49.30, cls: "is-med", tip: "GPT-6 Astra medium effort (public report): 49.30% overall" },
-    { name: "Kimi K3.1 Pro", sub: "Open frontier · Same harness · 63.3 min", val: 63.85, cls: "is-peer", tip: "Kimi K3.1 Pro under OpenETA-Harness: 63.85% success, 63.3 min avg per succeeded task" },
-    { name: "PEAR (Same Harness)", sub: "27B Pure RL · OpenETA-Harness", val: 65.25, cls: "is-peer", tip: "PEAR under OpenETA-Harness: 261 / 400 (65.25%)" },
-    { name: "PEAR (Public Report)*", sub: "27B Pure RL · Official xhigh · 6.61 min", val: 74.40, cls: "is-max", tip: "PEAR under its official xhigh evaluation report: 74.40% (6.61 min avg)" },
-    { name: "GPT-6.1 Sol (max)*", sub: "Closed frontier · Public report", val: 76.20, cls: "is-max", tip: "GPT-6.1 Sol max effort (public report): 76.20% overall" },
-    { name: "GPT-6 Astra (max)*", sub: "Closed frontier · Public report", val: 80.60, cls: "is-max", tip: "GPT-6 Astra max effort (public report): 80.60% overall" },
-    { name: "ETA0-27B (Ours)", sub: "Open 27B · Same harness · 5.96 min", val: 83.25, cls: "is-ours", ours: true, tip: "<strong>ETA0-27B (Ours)</strong>: 333 / 400 (83.25%, 5.96 min/task) — surpasses GPT-6 Astra max (80.60%) and +65.00 pp over Base" }
-  ];
+  /* ==================== 6. CROSS-PARADIGM REFERENCE (LIBERO & LIBERO-Pro · arXiv:2612.40976) ==================== */
+  const frontierViews = {
+    libero: {
+      subtitle: "LIBERO (400 fixed-start trials): open-weight 27B η₀ (88.5%) and simulation-only Stage 2 (85.5%) both surpass closed frontier GPT-6 Astra (max 80.6%) and GPT-6.1 Sol (max 76.2%).",
+      rows: [
+        { name: "Qwen3.8-27B Base", sub: "OpenETA · Zero-shot", val: 18.0, cls: "is-base", tip: "Qwen3.8-27B Base (OpenETA): 18.0% (72 / 400)" },
+        { name: "GPT-6.1 Sol (medium)*", sub: "Closed frontier · PEAR blog ref", val: 48.1, cls: "is-med", tip: "GPT-6.1 Sol medium effort (PEAR blog ref): 48.1%" },
+        { name: "GPT-6 Astra (medium)*", sub: "Closed frontier · PEAR blog ref", val: 49.3, cls: "is-med", tip: "GPT-6 Astra medium effort (PEAR blog ref): 49.3%" },
+        { name: "Kimi K3.1 Pro (Teacher)", sub: "Open frontier · OpenETA", val: 64.0, cls: "is-peer", tip: "Kimi K3.1 Pro (Stage 2 teacher on OpenETA): 64.0% (256 / 400)" },
+        { name: "Stage 1 (Pre-training)", sub: "3.92M embodied examples · OpenETA", val: 68.3, cls: "is-peer", tip: "Stage 1 embodied pre-training (OpenETA): 68.3% (273 / 400)" },
+        { name: "PEAR (27B RL)", sub: "Higher of native & OpenETA", val: 72.0, cls: "is-peer", tip: "PEAR (higher of native harness and OpenETA): 72.0%" },
+        { name: "GPT-6.1 Sol (max)*", sub: "Closed frontier · PEAR blog ref", val: 76.2, cls: "is-max", tip: "GPT-6.1 Sol max effort (PEAR blog ref): 76.2%" },
+        { name: "GPT-6 Astra (max)*", sub: "Closed frontier · PEAR blog ref", val: 80.6, cls: "is-max", tip: "GPT-6 Astra max effort (PEAR blog ref): 80.6%" },
+        { name: "Stage 2 only (Ours)", sub: "2,083 LIBERO eps · No Stage 1", val: 85.5, cls: "is-ours-light", tip: "<strong>Stage 2 only (Sim-only SFT)</strong>: 85.5% (342 / 400) — surpasses GPT-6 Astra max with 2,083 LIBERO episodes alone" },
+        { name: "η₀ / ETA0-27B (Ours)", sub: "Full S1+S2 · OpenETA · LIBERO-10: 69.0%", val: 88.5, cls: "is-ours", ours: true, tip: "<strong>η₀ / ETA0-27B (Ours)</strong>: 88.5% (354 / 400; LIBERO-10: 69.0%) — +70.5 pp over Base" }
+      ]
+    },
+    libero_pro: {
+      subtitle: "LIBERO-Pro (1,000 trials, 5D perturbations · arXiv:2612.40976 Fig. 6b): η₀ (82.0%) outperforms all evaluated VLAs (44.0–53.0%), WAMs (45.6–51.4%), and agentic baselines (61.5–62.3%).",
+      rows: [
+        { name: "Qwen3.8-27B Base", sub: "OpenETA · Zero-shot", val: 17.2, cls: "is-base", tip: "Qwen3.8-27B Base (OpenETA): 17.2% (172 / 998 valid)" },
+        { name: "π₀ (VLA)*", sub: "Official leaderboard · 0.0% Task", val: 44.0, cls: "is-med", tip: "π₀ (VLA, official leaderboard): 44.0% overall (0.0% Task, 0.0% Position)" },
+        { name: "Cosmos Policy (WAM)*", sub: "World action model · Published", val: 45.6, cls: "is-max", tip: "Cosmos Policy (WAM, published): 45.63% overall" },
+        { name: "Fast-WAM (WAM)*", sub: "World action model · Published", val: 51.4, cls: "is-max", tip: "Fast-WAM (WAM, published): 51.4% overall" },
+        { name: "OpenVLA (VLA)*", sub: "Official leaderboard · 0.0% Task", val: 52.0, cls: "is-med", tip: "OpenVLA (VLA, official leaderboard): 52.0% overall (0.0% Task, 0.0% Position)" },
+        { name: "π₀.₅ (VLA)*", sub: "Official leaderboard · 0.8% Task", val: 53.0, cls: "is-med", tip: "π₀.₅ (VLA, official leaderboard): 53.0% overall (0.8% Task, 20.8% Position)" },
+        { name: "PEAR (27B RL)", sub: "Agentic · Higher of native & OpenETA", val: 61.5, cls: "is-peer", tip: "PEAR: 61.5% (615 / 1,000)" },
+        { name: "Kimi K3.1 Pro (Teacher)", sub: "Agentic · OpenETA (up to 12h)", val: 62.3, cls: "is-peer", tip: "Kimi K3.1 Pro: 62.3% (623 / 1,000)" },
+        { name: "Stage 1 (Pre-training)", sub: "3.92M embodied examples · OpenETA", val: 64.3, cls: "is-peer", tip: "Stage 1 embodied pre-training: 64.3% (643 / 1,000)" },
+        { name: "Stage 2 only (Ours)", sub: "2,083 LIBERO eps · Zero Pro S1 data", val: 79.9, cls: "is-ours-light", tip: "<strong>Stage 2 only</strong>: 79.9% (799 / 1,000) without seeing any LIBERO-Pro records" },
+        { name: "η₀ / ETA0-27B (Ours)", sub: "Full S1+S2 · 81.0% Task · 82.0% Pos", val: 82.0, cls: "is-ours", ours: true, tip: "<strong>η₀ / ETA0-27B (Ours)</strong>: 82.0% (820 / 1,000; 81.0% Task, 82.0% Pos, 83.5% Lang)" }
+      ]
+    }
+  };
 
   const frontierRoot = document.getElementById("frontier-chart");
-  if (frontierRoot) {
-    frontierRoot.innerHTML = frontierRows
+  const frontierSub = document.getElementById("frontier-sub");
+
+  function renderFrontierChart(key) {
+    const cfg = frontierViews[key];
+    if (!frontierRoot || !cfg) return;
+    if (frontierSub) frontierSub.textContent = cfg.subtitle;
+    frontierRoot.innerHTML = cfg.rows
       .map((r) => {
         const w = r.val === null ? 100 : r.val;
-        const txt = r.val === null ? "Pending" : `${r.val.toFixed(2)}%`;
+        const txt = r.val === null ? "Pending" : `${r.val.toFixed(1)}%`;
         return `
           <div class="hbar-row ${r.ours ? "is-ours-row" : ""}">
             <div class="hbar-name">${r.name}<small>${r.sub}</small></div>
@@ -516,6 +572,14 @@ descending vertically.
     bindTooltips(frontierRoot);
     growChart(frontierRoot);
   }
+
+  document.querySelectorAll("[data-frontier-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-frontier-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderFrontierChart(btn.dataset.frontierTab);
+    });
+  });
+  renderFrontierChart("libero");
 
   /* ==================== 7. REAL-ROBOT DOT-MATRIX ==================== */
   const dotTracks = document.querySelectorAll("[data-dots-total]");
@@ -557,13 +621,13 @@ descending vertically.
     revealDots();
   }
 
-  /* ==================== 8. INTERACTIVE 10×10 WAFFLE DATA MIXTURE ==================== */
+  /* ==================== 8. INTERACTIVE 10×10 WAFFLE DATA MIXTURE (arXiv:2612.40976 Table 2) ==================== */
   const mixData = [
-    { pct: 30, label: "Real-Robot Trajectories", sub: "AgiBot dual/single-arm · 18.7K trajectories", color: "#3b8047" },
-    { pct: 30, label: "Simulation Trajectories", sub: "8 sources incl. LIBERO, LIBERO-Pro, RLBench, VLABench & strong-model rollouts", color: "#93bf65" },
-    { pct: 25, label: "3D Waypoints & Poses", sub: "Waypoint data · ~1.26M trajectories", color: "#1565d8" },
-    { pct: 10, label: "Multi-Step Task Planning", sub: "Planning data · ~1.34M multi-step plans", color: "#5b9cf0" },
-    { pct: 5,  label: "2D Grounding & PointQA", sub: "BBox / Point / Trace / PointQA localization", color: "#a3a399" }
+    { pct: 30, label: "Native Robot Commands", sub: "AgiBot PhysicalReasoning · 18,738 44-DoF command sequences", color: "#3b8047" },
+    { pct: 30, label: "Simulated Interactions", sub: "7,476 full episodes & action windows (BEHAVIOR-1K, LIBERO, LIBERO-Pro, RLBench, VLABench)", color: "#93bf65" },
+    { pct: 25, label: "End-Effector Waypoints", sub: "1,230,440 timed poses & gripper states across 13 robot datasets", color: "#1565d8" },
+    { pct: 10, label: "Multi-Step Task Planning", sub: "1,312,668 coarse and fine subtask sequences", color: "#5b9cf0" },
+    { pct: 5,  label: "2D Visual Grounding", sub: "1,355,047 image points, boxes, and paths", color: "#a3a399" }
   ];
 
   const waffleGrid = document.getElementById("waffle-grid");

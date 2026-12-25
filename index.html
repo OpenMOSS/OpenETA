@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="title" content="ETA0-27B: An Open-Weight Embodied Agentic Model">
-  <meta name="description" content="OpenETA Phase 2 introduces ETA0-27B, an open-weight embodied agentic model achieving 83.25% on LIBERO (surpassing GPT-6 Astra max 80.60%) and 73.90% across 1,640 tasks, transferring zero-shot to real Franka & Piper robots, running locally on a single RTX 5090 (NVFP4 + DFlash2, 160.2 tok/s), and preserving core coding intelligence.">
-  <meta name="keywords" content="OpenETA, ETA0-27B, open-weight embodied agentic model, embodied agent, robotics, closed-loop control, LIBERO, LIBERO-Pro, RoboCasa, Franka, Piper">
+  <meta name="title" content="ETA0-27B (η₀): An Open-Weight Embodied Agentic Model">
+  <meta name="description" content="OpenETA Phase 2 introduces η₀ (ETA0-27B), an open-weight embodied agentic model achieving 88.5% on LIBERO (surpassing GPT-6 Astra max 80.6%), 82.0% on LIBERO-Pro (81.0% under task changes vs. 0.0–0.8% VLAs), 53.3% on RoboCasa (79.4% across 1,640 tasks), 29/30 zero-shot real Franka trials, zero-shot Piper dual-arm transfer, and one-shot skill transfer.">
+  <meta name="keywords" content="OpenETA, ETA0-27B, eta0, open-weight embodied agentic model, embodied agent, robotics, closed-loop control, LIBERO, LIBERO-Pro, RoboCasa, Franka, Piper">
   <meta name="author" content="OpenETA Team">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OpenMOSS">
-  <meta property="og:title" content="ETA0-27B: An Open-Weight Embodied Agentic Model">
-  <meta property="og:description" content="Open-weight 27B embodied agentic model: 83.25% on LIBERO (surpassing GPT-6 Astra max 80.60%), 73.90% across 1,640 tasks, 5.96 min/task, zero-shot Franka & Piper transfer, single RTX 5090 local deployment.">
+  <meta property="og:title" content="ETA0-27B (η₀): An Open-Weight Embodied Agentic Model">
+  <meta property="og:description" content="Open-weight 27B embodied agentic model: 88.5% LIBERO, 82.0% LIBERO-Pro (81.0% on task changes vs. 0.0–0.8% VLAs), 53.3% RoboCasa, 29/30 zero-shot Franka trials, and Piper dual-arm transfer.">
   <meta property="og:url" content="https://openmoss.ai/OpenETA/">
   <meta property="og:image" content="https://openmoss.ai/OpenETA/static/images/eta0/reel/flower.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ETA0-27B: An Open-Weight Embodied Agentic Model">
-  <meta name="twitter:description" content="83.25% on LIBERO (surpassing GPT-6 Astra max 80.60%), 73.90% across 1,640 tasks, 5.96 min avg solve time, zero-shot Franka & Piper real-robot transfer, and 90.81% SWE-bench Pro V2 / 79.53% LiveCodeBench v6.">
+  <meta name="twitter:title" content="ETA0-27B (η₀): An Open-Weight Embodied Agentic Model">
+  <meta name="twitter:description" content="88.5% LIBERO, 82.0% LIBERO-Pro (81.0% task changes), 53.3% RoboCasa (79.4% across 1,640 tasks), 29/30 zero-shot Franka trials, Piper dual-arm transfer, and 90.81% SWE-bench Pro V2 / 79.53% LiveCodeBench v6.">
   <meta name="twitter:image" content="https://openmoss.ai/OpenETA/static/images/eta0/reel/flower.jpg">
   <meta name="theme-color" content="#f5f4ed">
   <link rel="canonical" href="https://openmoss.ai/OpenETA/">
@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/eta0.css?v=32dbd93a">
-  <script defer src="static/js/eta0.js?v=20261210b"></script>
+  <script defer src="static/js/eta0.js?v=20261226"></script>
   <title>ETA0-27B | Open-Weight Embodied Agentic Model — OpenETA</title>
 </head>
 <body>
@@ -63,7 +63,7 @@
           An Open-Weight Embodied Agentic Model for Physical Closed Loops.
         </p>
         <p class="hero-deck">
-          Unlike traditional VLAs that bolt an action head onto a VLM, <strong>ETA0-27B</strong> lets a multimodal reasoning model directly control robot arms inside a continuous <em>Observe &rarr; Think &rarr; Act &rarr; Verify</em> loop via five minimalist primitives—reaching <strong>83.25%</strong> on LIBERO (surpassing GPT-6 Astra max 80.60%), transferring zero-shot to Franka &amp; Piper robots, and running locally on a single RTX 5090.
+          Unlike traditional VLAs that bolt an action head onto a VLM, <strong>&eta;&#x2080; (ETA0-27B)</strong> lets a multimodal reasoning model directly control robot arms inside a continuous <em>Observe &rarr; Think &rarr; Act &rarr; Verify</em> loop via five minimalist OpenETA commands—reaching <strong>88.5%</strong> on LIBERO, <strong>82.0%</strong> on LIBERO-Pro (<strong>81.0%</strong> under task changes vs. 0.0–0.8% for VLAs), <strong>53.3%</strong> on RoboCasa, completing <strong>29/30</strong> zero-shot real Franka trials, transferring to an unseen dual-arm Piper platform, and exhibiting one-shot skill transfer.
         </p>
         <p class="hero-authors">
           <strong>OpenETA Team</strong> &middot; Shanghai Innovation Institute
@@ -84,27 +84,27 @@
           <a class="btn" href="v1.html">OpenETA v1 Archive ↗</a>
         </div>
 
-        <!-- Flat Hairline-Separated Metric Strip (Measured Results Only) -->
+        <!-- Flat Hairline-Separated Metric Strip (Measured Results Only · arXiv:2612.40976) -->
         <dl class="metric-strip">
           <div class="metric-item">
-            <dt>LIBERO (400 Tasks)</dt>
-            <dd class="metric-val is-ours">83.25%</dd>
-            <dd class="metric-note">Surpasses GPT-6 Astra max (80.60%) &middot; Avg 5.96 min/task (10.6&times; faster than Kimi)</dd>
+            <dt>LIBERO (400 Trials)</dt>
+            <dd class="metric-val is-ours">88.5%</dd>
+            <dd class="metric-note">354/400 (+70.5 pp vs. Base) &middot; Stage 2 only: 85.5% &middot; Surpasses GPT-6 Astra max (80.6%)</dd>
           </div>
           <div class="metric-item">
-            <dt>1,640-Task Same-Harness</dt>
-            <dd class="metric-val is-ours">73.90%</dd>
-            <dd class="metric-note">1,212/1,640 across LIBERO, LIBERO-Pro &amp; RoboCasa &middot; +52.19 pp over Base (&gt;3&times;)</dd>
+            <dt>LIBERO-Pro (1,000 Trials)</dt>
+            <dd class="metric-val is-ours">82.0%</dd>
+            <dd class="metric-note">820/1,000 &middot; 81.0% on Task Changes vs. 0.0–0.8% VLAs &middot; 66.8% solved within 10 min</dd>
+          </div>
+          <div class="metric-item">
+            <dt>RoboCasa (240 Trials)</dt>
+            <dd class="metric-val is-ours">53.3%</dd>
+            <dd class="metric-note">128/240 (&gt;2&times; Base 25.0%) &middot; 50.4% from LIBERO-only SFT &middot; 79.4% across 1,640 trials</dd>
           </div>
           <div class="metric-item">
             <dt>Real Franka Zero-Shot</dt>
-            <dd class="metric-val">9/10 &middot; 3/5</dd>
-            <dd class="metric-note">Tabletop PnP &amp; unseen OOD &middot; 1-shot flower arranging &middot; Piper dual-arm</dd>
-          </div>
-          <div class="metric-item">
-            <dt>General Code Retention</dt>
-            <dd class="metric-val">90.81%</dd>
-            <dd class="metric-note">SWE-bench Pro V2 (base 91.43%) &middot; LiveCodeBench v6 79.53% (+0.57 pp)</dd>
+            <dd class="metric-val">29 / 30</dd>
+            <dd class="metric-note">20/20 PnP &middot; 4/5 Sorting &middot; 5/5 Displaced Block &middot; Zero-shot Piper Dual-Arm &amp; 1-Shot Writing</dd>
           </div>
         </dl>
       </div>
@@ -116,7 +116,7 @@
         <div class="sec-header">
           <h2 class="sec-title">OpenETA Evolution</h2>
           <p class="sec-lead">
-            Long-horizon physical manipulation requires a reliable closed loop rather than brittle single-step scripts. <strong>ETA0-27B</strong> brings the OpenETA paradigm into an open-weight 27B model trained via two-stage multi-source SFT and tool-call fine-tuning—reaching <strong>83.25%</strong> on LIBERO, <strong>73.90%</strong> across 1,640 tasks, transferring zero-shot to real robots, and retaining foundation coding ability.
+            Long-horizon physical manipulation requires a reliable closed loop rather than brittle single-step scripts. <strong>&eta;&#x2080; (ETA0-27B)</strong> brings the OpenETA paradigm into an open-weight 27B model trained via two-stage supervised fine-tuning (3.92M embodied pre-training examples + 2,083 LIBERO trajectories)—reaching <strong>88.5%</strong> on LIBERO, <strong>82.0%</strong> on LIBERO-Pro, <strong>53.3%</strong> on RoboCasa (<strong>79.4%</strong> across 1,640 trials), completing <strong>29/30</strong> zero-shot real Franka trials, and retaining foundation coding ability.
           </p>
         </div>
 
@@ -137,8 +137,8 @@
           <li class="evo-item is-current">
             <div class="evo-marker"></div>
             <div class="evo-date">Dec 2026 &middot; Phase 2 (This Release)</div>
-            <h3>ETA0-27B Open-Weight Model</h3>
-            <p>Two-stage multi-source 262K SFT + closed-loop tool-call fine-tuning on open 27B weights: 83.25% LIBERO (5.96 min/task), 73.90% across 1,640 tasks, zero-shot Franka &amp; Piper transfer, and single-RTX 5090 NVFP4 deployment (160.2 tok/s) (<code>arXiv:2612.40976</code>).</p>
+            <h3>ETA0-27B (&eta;&#x2080;) Open-Weight Model</h3>
+            <p>Two-stage training (3.92M embodied pre-training + 2,083 LIBERO agentic SFT trajectories) on open 27B weights: 88.5% LIBERO, 82.0% LIBERO-Pro (81.0% on task changes), 53.3% RoboCasa, 29/30 zero-shot real Franka trials, Piper dual-arm transfer, and single-RTX 5090 NVFP4 deployment (<code>arXiv:2612.40976</code>).</p>
             <a class="inline-link" href="https://arxiv.org/abs/2612.40976" target="_blank" rel="noopener">ETA0 Technical Report (arXiv) &rarr;</a>
           </li>
         </ol>
@@ -180,37 +180,53 @@
             <p id="reel-desc">Given only one real-robot demonstration in context and no coordinate hints, the model completes a continuous 181&nbsp;s rollout: grasp the flexible stem, rotate it 90&deg; upright, align depth across the side and front views, insert into the narrow dark-blue vase, release.</p>
           </div>
         </div>
-        <!-- Real-Robot Cross-Embodiment Summary (Flat Dot-Matrix + Booktabs Table) -->
+        <!-- Real-Robot Cross-Embodiment Summary (Flat Dot-Matrix + Booktabs Table · arXiv:2612.40976 Table 4) -->
         <div class="sub-block">
           <div class="sub-head">
-            <h3>Zero-Shot Real-Robot Transfer</h3>
-            <p>Evaluated directly on unseen Franka single-arm and Songling Piper dual-arm hardware without hardware-specific fine-tuning.</p>
+            <h3>Zero-Shot Real-Robot Transfer &amp; One-Shot Skill Transfer</h3>
+            <p>Evaluated directly on held-out Franka single-arm setups (<strong>29 / 30</strong> completed) and an unseen Songling Piper dual-arm embodiment without real-robot fine-tuning (<code>arXiv:2612.40976</code>, Table 4 &amp; Section 5).</p>
           </div>
 
           <div class="dot-matrix" id="robot-dot-matrix">
             <div class="dot-row">
               <div class="dot-meta">
-                <strong>Franka Single-Arm</strong>
-                <span>Standard Tabletop Pick-and-Place</span>
+                <strong>Franka Single-Arm &middot; Blocks</strong>
+                <span>Zero-Shot Held-Out Tabletop Placement (Qwen Base: 0/10)</span>
               </div>
-              <div class="dot-track" data-dots-hit="9" data-dots-total="10" data-dots-tone="ours" aria-label="9 out of 10 succeeded"></div>
-              <div class="dot-score is-ours">9 / 10</div>
+              <div class="dot-track" data-dots-hit="10" data-dots-total="10" data-dots-tone="ours" aria-label="10 out of 10 succeeded"></div>
+              <div class="dot-score is-ours">10 / 10</div>
             </div>
             <div class="dot-row">
               <div class="dot-meta">
-                <strong>Franka Single-Arm</strong>
-                <span>Unseen Everyday OOD Objects</span>
+                <strong>Franka Single-Arm &middot; Food</strong>
+                <span>Zero-Shot Held-Out Food Placement (Qwen Base: 1/10)</span>
               </div>
-              <div class="dot-track" data-dots-hit="3" data-dots-total="5" data-dots-tone="ours-light" aria-label="3 out of 5 succeeded"></div>
-              <div class="dot-score is-ours">3 / 5</div>
+              <div class="dot-track" data-dots-hit="10" data-dots-total="10" data-dots-tone="ours" aria-label="10 out of 10 succeeded"></div>
+              <div class="dot-score is-ours">10 / 10</div>
+            </div>
+            <div class="dot-row">
+              <div class="dot-meta">
+                <strong>Franka Single-Arm &middot; Multi-Object Sorting</strong>
+                <span>4-Object Rule Following incl. Reversed Destinations</span>
+              </div>
+              <div class="dot-track" data-dots-hit="4" data-dots-total="5" data-dots-tone="ours-light" aria-label="4 out of 5 succeeded"></div>
+              <div class="dot-score is-ours">4 / 5</div>
+            </div>
+            <div class="dot-row">
+              <div class="dot-meta">
+                <strong>Franka Single-Arm &middot; Displaced Block</strong>
+                <span>Unexpected Mid-Reach Perturbation (Stage 2 Only: also 5/5)</span>
+              </div>
+              <div class="dot-track" data-dots-hit="5" data-dots-total="5" data-dots-tone="ours" aria-label="5 out of 5 succeeded"></div>
+              <div class="dot-score is-ours">5 / 5</div>
             </div>
             <div class="dot-row">
               <div class="dot-meta">
                 <strong>Songling Piper Dual-Arm</strong>
-                <span>3-View Coordinated Transfer &middot; Bone &times; Purple Sweet Potato</span>
+                <span>Unseen Embodiment &middot; Coordinated Bimanual Cooking Task</span>
               </div>
-              <div class="dot-track" data-dots-hit="2" data-dots-total="2" data-dots-tone="ours" aria-label="Dual-arm transfer confirmed"></div>
-              <div class="dot-score is-ours">Dual-Arm Pass</div>
+              <div class="dot-track" data-dots-hit="1" data-dots-total="1" data-dots-tone="ours" aria-label="Bimanual transfer confirmed"></div>
+              <div class="dot-score is-ours">Bimanual Pass</div>
             </div>
           </div>
 
@@ -218,36 +234,48 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>Platform &amp; Group</th>
-                  <th>Task &amp; Object Coverage</th>
+                  <th>Platform &amp; Task</th>
+                  <th>Protocol &amp; Coverage</th>
                   <th class="col-ours">Measured Result</th>
-                  <th>Closed-Loop Behavior</th>
+                  <th>Median Cost &amp; Closed-Loop Behavior</th>
                 </tr>
               </thead>
               <tbody>
                 <tr class="row-ours">
-                  <td>DROID Franka Single-Arm<span class="cell-sub">Standard Tabletop (10 trials)</span></td>
-                  <td class="text-left">Cluttered multi-material PnP: carrot, cucumber, eggplant, potato, sponge, wooden/colored blocks &rarr; basket or plate</td>
-                  <td class="val-ours">9 / 10 (90.0%)</td>
-                  <td class="text-left">6–8 physical actions (103–166s); detects slips and re-grasps autonomously across dual views.</td>
+                  <td>Franka Single-Arm<span class="cell-sub">Blocks (10 trials)</span></td>
+                  <td class="text-left">Held-out tabletop block placements (Robotiq 2F, 3 views). Qwen3.8-27B Base scores <strong>0 / 10</strong> (75.1% rejected calls across PnP).</td>
+                  <td class="val-ours">10 / 10 (100%)</td>
+                  <td class="text-left">11.5 calls &middot; 6 actions &middot; 4.5 queries &middot; 116.1 s (only 4.2% rejected calls across 20 PnP trials).</td>
                 </tr>
                 <tr class="row-ours">
-                  <td>DROID Franka Single-Arm<span class="cell-sub">Unseen OOD (5 trials)</span></td>
-                  <td class="text-left">Objects absent from training: cylindrical chip canister, medicine box, narrow upright silver can, thin marker</td>
-                  <td class="val-ours">3 / 5 (60.0%)</td>
-                  <td class="text-left">Zero-shot success on chip canister, medicine box, and relational upright can; thin slippery marker remains hard.</td>
+                  <td>Franka Single-Arm<span class="cell-sub">Food (10 trials)</span></td>
+                  <td class="text-left">Held-out food items (carrot, cucumber, eggplant, potato, etc.) into bin/plate. Qwen3.8-27B Base scores <strong>1 / 10</strong>.</td>
+                  <td class="val-ours">10 / 10 (100%)</td>
+                  <td class="text-left">15 calls &middot; 8.5 actions &middot; 5 queries &middot; 178.9 s; autonomously detects missed grasps and reaches lower on retry.</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>Franka Single-Arm<span class="cell-sub">Rule Sorting (5 trials)</span></td>
+                  <td class="text-left">Sort 2 cubes &amp; 2 cylinders by rule (3 standard + 2 reversed destinations), revisiting misplaced items mid-episode.</td>
+                  <td class="val-ours">4 / 5 (80%)</td>
+                  <td class="text-left">42 calls &middot; 30 actions &middot; 12 queries &middot; 329.0 s; succeeds on both reversed-rule trials.</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>Franka Single-Arm<span class="cell-sub">Mid-Reach Perturbation (5 trials)</span></td>
+                  <td class="text-left">Pause arm below 100 mm, move wooden block unexpectedly, resume with fresh views only. Simulation-only Stage 2 also scores <strong>5 / 5</strong>.</td>
+                  <td class="val-ours">5 / 5 (100%)</td>
+                  <td class="text-left">13 calls &middot; 9 actions &middot; 4 queries &middot; 235.3 s; &eta;&#x2080; approaches from &ge;120 mm and grasps on 1st attempt in 5/5 trials.</td>
                 </tr>
                 <tr>
-                  <td>DROID Franka Single-Arm<span class="cell-sub">1-Shot ICL Deformable</span></td>
-                  <td class="text-left">Live yellow sunflower lying on table &rarr; narrow dark-blue vase (1 real demo in prompt, zero coordinate hints)</td>
-                  <td class="val-ours">Single-Run Pass</td>
-                  <td class="text-left">181s continuous closed loop (16 model calls, 10 motions): stem grasp &rarr; 90&deg; upright flip &rarr; 3D alignment &rarr; insertion.</td>
+                  <td>Franka Single-Arm<span class="cell-sub">1-Shot Skill Transfer</span></td>
+                  <td class="text-left">Zero weight updates: (1) bare-stem sunflower into narrow vase from sleeved-flower demo; (2) write <strong>ETA</strong> on whiteboard after seeing digit <code>2</code> once.</td>
+                  <td class="val-ours">Both Transferred</td>
+                  <td class="text-left">Reuses demonstrated physical technique for unseen geometry and unseen letter strokes without retraining.</td>
                 </tr>
                 <tr>
-                  <td>Songling Piper Dual-Arm<span class="cell-sub">Zero-Shot Cross-Embodiment</span></td>
-                  <td class="text-left">3-view synchronized dual-arm grasping &amp; plating (bone &times; purple sweet potato) on a cooking workspace</td>
-                  <td class="val-ours">Dual-Arm Confirmed</td>
-                  <td class="text-left">Validates same-model, same-protocol portability across single-arm and coordinated dual-arm kinematics.</td>
+                  <td>Songling Piper Dual-Arm<span class="cell-sub">Unseen Embodiment</span></td>
+                  <td class="text-left">3-view synchronized bimanual cooking (bone toy + purple sweet potato into shared tray); garment folding &amp; drawer storage also probed.</td>
+                  <td class="val-ours">Cooking Completed</td>
+                  <td class="text-left">879.7 s &middot; 32 calls &middot; 15 actions &middot; 14 visual queries; validates zero-shot cross-embodiment transfer.</td>
                 </tr>
               </tbody>
             </table>
@@ -361,7 +389,7 @@
         <div class="sub-block" id="training-paradigm">
           <div class="sub-head">
             <h3>Two Cold-Start Training Paradigms</h3>
-            <p>Both approaches start from the same <code>Qwen3.8-27B</code> backbone (same-harness base success rate: <strong>18.25%</strong> LIBERO, <strong>21.71%</strong> across 1,640 tasks).</p>
+            <p>Both approaches start from the same <code>Qwen3.8-27B</code> backbone (OpenETA base success rate: <strong>18.0%</strong> LIBERO, <strong>17.2%</strong> LIBERO-Pro, <strong>25.0%</strong> RoboCasa; <strong>18.6%</strong> across 1,638 valid trials).</p>
           </div>
 
           <div class="paradigm-list">
@@ -387,7 +415,7 @@
                 <div class="p-conn is-muted" aria-hidden="true"><span class="p-dot"></span></div>
                 <div class="p-node is-muted-end">
                   <strong>PEAR</strong>
-                  <span>65.25% LIBERO*</span>
+                  <span>72.0% LIBERO &middot; 61.5% Pro</span>
                 </div>
               </div>
             </div>
@@ -396,30 +424,30 @@
             <div class="p-row is-highlight">
               <div class="p-row-head">
                 <div>
-                  <span class="p-row-title is-brand">Two-Stage SFT-First, Then RL</span>
-                  <span class="p-row-sub">OpenETA Roadmap (Two-Stream Data Pipeline &rarr; 2-Stage SFT)</span>
+                  <span class="p-row-title is-brand">Two-Stage Offline SFT (&eta;&#x2080;), Then RL</span>
+                  <span class="p-row-sub">Stage 1 Embodied Pre-training (3.92M) &rarr; Stage 2 Agentic SFT (2,083 LIBERO eps)</span>
                 </div>
-                <span class="p-row-cost is-brand">Multi-Source 262K SFT + Tool-Call FT</span>
+                <span class="p-row-cost is-brand">Offline SFT &middot; No Online Rollouts</span>
               </div>
               <div class="p-flow">
                 <div class="p-node is-brand-border">
                   <strong>Qwen3.8-27B</strong>
-                  <span>Base Model</span>
+                  <span>Base (18.0%)</span>
                 </div>
                 <div class="p-conn is-brand" aria-hidden="true"><span class="p-dot"></span></div>
                 <div class="p-node is-brand-border">
-                  <strong>2-Stage SFT</strong>
-                  <span>262K Mix + Tool-Call FT</span>
+                  <strong>Stage 1 &rarr; Stage 2</strong>
+                  <span>3.92M + 2,083 eps</span>
                 </div>
                 <div class="p-conn is-brand" aria-hidden="true"><span class="p-dot"></span></div>
                 <div class="p-node is-brand-solid">
-                  <strong>ETA0-27B</strong>
-                  <span>Open-Sourced &middot; 83.25%</span>
+                  <strong>&eta;&#x2080; (ETA0-27B)</strong>
+                  <span>88.5% LIBERO &middot; 82.0% Pro</span>
                 </div>
                 <div class="p-conn is-brand-dashed" aria-hidden="true"><span class="p-dot"></span></div>
                 <div class="p-node is-next-stage">
-                  <strong>On-Policy RL</strong>
-                  <span>Next Stage</span>
+                  <strong>OpenETA-RL</strong>
+                  <span><a href="https://github.com/OpenMOSS/OpenETA-RL" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">RLVR Core ↗</a></span>
                 </div>
               </div>
             </div>
@@ -434,27 +462,28 @@
         <div class="sec-header">
           <h2 class="sec-title">Evaluation</h2>
           <p class="sec-lead">
-            For directly verifiable evaluation, we ran <strong>ETA0-27B</strong> and the un-finetuned <strong>Qwen3.8-27B Base</strong> model end-to-end inside the identical <code>OpenETA-Harness</code> across all <strong>1,640 tasks</strong> (LIBERO 400, LIBERO-Pro 1,000, RoboCasa 240) with byte-identical initial states, system prompts, and 60-min active budget (H200 BF16 TP2, dynamic 262K context, DFlash2).
+            All checkpoints are evaluated end-to-end through the shared <strong>OpenETA</strong> minimal harness across <strong>1,640 fixed-start simulation trials</strong>—LIBERO (400), LIBERO-Pro (1,000 across 5 perturbation axes), and RoboCasa Cosmos (240 unseen kitchen trials)—with a 1-hour wall-clock budget (2&times;H200 BF16 TP2, vLLM + DFlash2 <em>K</em>=7, 262K window; <code>arXiv:2612.40976</code>, Table 1 &amp; Fig. 6).
           </p>
         </div>
 
-        <!-- CHART 1: 1,640-Task Same-Harness Evaluation & LIBERO Efficiency -->
+        <!-- CHART 1: 1,640-Task Evaluation, LIBERO-Pro 5D Axes & Efficiency -->
         <div class="viz-panel">
           <div class="viz-head">
             <div>
-              <h3>1,640-Task Same-Harness Evaluation</h3>
-              <p id="paired-sub">Switch tabs to inspect 1,640-task success rates vs. Qwen3.8-27B Base and LIBERO avg solve time per succeeded task.</p>
+              <h3>1,640-Trial Simulation Evaluation &amp; Efficiency</h3>
+              <p id="paired-sub">Switch tabs to inspect 1,640-trial success rates, LIBERO-Pro 5D perturbation robustness vs. VLAs, and LIBERO-Pro completion time.</p>
             </div>
           </div>
 
           <div class="chart-tabs" role="tablist" aria-label="Evaluation metric">
-            <button class="seg-btn is-active" data-paired-tab="success">Success Rate (1,640 Tasks)</button>
-            <button class="seg-btn" data-paired-tab="libero_time">LIBERO Avg Solve Time (min &darr;)</button>
+            <button class="seg-btn is-active" data-paired-tab="success">Success Rate (1,640 Trials)</button>
+            <button class="seg-btn" data-paired-tab="pro_axes">LIBERO-Pro 5D Perturbations</button>
+            <button class="seg-btn" data-paired-tab="libero_time">LIBERO-Pro Mean Time (min &darr;)</button>
           </div>
 
           <div class="legend-row" id="paired-legend">
-            <span class="legend-item" id="leg-base"><i class="swatch is-base"></i>Qwen3.8-27B Base (Same Harness)</span>
-            <span class="legend-item" id="leg-ours"><i class="swatch is-ours"></i><strong>ETA0-27B (Ours &middot; Same Harness)</strong></span>
+            <span class="legend-item" id="leg-base"><i class="swatch is-base"></i>Qwen3.8-27B Base (OpenETA)</span>
+            <span class="legend-item" id="leg-ours"><i class="swatch is-ours"></i><strong>&eta;&#x2080; / ETA0-27B (Ours &middot; S1+S2)</strong></span>
           </div>
 
           <div class="vbar-chart" id="paired-chart"></div>
@@ -463,66 +492,97 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>Benchmark (Scale)</th>
-                  <th>Qwen3.8-27B Base</th>
-                  <th class="col-ours">ETA0-27B (Ours)</th>
-                  <th>Gain over Base</th>
+                  <th>Model</th>
+                  <th>LIBERO<span class="cell-sub">400 trials</span></th>
+                  <th>LIBERO-Pro<span class="cell-sub">1,000 trials</span></th>
+                  <th>RoboCasa<span class="cell-sub">240 trials</span></th>
+                  <th>LIBERO-10<span class="cell-sub">100 long-horizon</span></th>
+                  <th>LIBERO-Pro-10<span class="cell-sub">250 long-horizon</span></th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>LIBERO<span class="cell-sub">400 tasks</span></td>
-                  <td>18.25% (73/400)<span class="cell-sub">Avg solve time 18.62m</span></td>
-                  <td class="val-ours">83.25% (333/400)<span class="cell-sub">Avg solve time 5.96m (3.1&times; faster)</span></td>
-                  <td class="val-ours">+65.00 pp<span class="cell-sub">+260 tasks</span></td>
+                  <td>Qwen3.8-27B Base</td>
+                  <td>18.0%</td>
+                  <td>17.2%</td>
+                  <td>25.0%</td>
+                  <td>10.0%</td>
+                  <td>9.6%</td>
                 </tr>
                 <tr>
-                  <td>LIBERO-Pro<span class="cell-sub">1,000 tasks (5D perturbations)</span></td>
-                  <td>19.70% (197/1,000)</td>
-                  <td class="val-ours">78.20% (782/1,000)</td>
-                  <td class="val-ours">+58.50 pp<span class="cell-sub">+585 tasks</span></td>
+                  <td>Kimi K3.1 Pro<span class="cell-sub">Stage 2 Teacher&dagger;</span></td>
+                  <td>64.0%</td>
+                  <td>62.3%</td>
+                  <td>28.5%</td>
+                  <td>45.0%</td>
+                  <td>39.6%</td>
                 </tr>
                 <tr>
-                  <td>RoboCasa<span class="cell-sub">240 unseen kitchen tasks</span></td>
-                  <td>35.83% (86/240)</td>
-                  <td class="val-ours">40.42% (97/240)</td>
-                  <td class="val-ours">+4.59 pp<span class="cell-sub">+11 tasks</span></td>
+                  <td>PEAR<span class="cell-sub">Higher of native &amp; OpenETA</span></td>
+                  <td>72.0%</td>
+                  <td>61.5%</td>
+                  <td>33.8%</td>
+                  <td>47.0%</td>
+                  <td>34.8%</td>
                 </tr>
-                <tr class="row-total">
-                  <td>1,640-Task Full Suite</td>
-                  <td>21.71% (356/1,640)</td>
-                  <td class="val-ours">73.90% (1,212/1,640)</td>
-                  <td class="val-ours">+52.19 pp<span class="cell-sub">+856 tasks (&gt;3&times; Base)</span></td>
+                <tr>
+                  <td>Stage 1<span class="cell-sub">3.92M Embodied Pre-training</span></td>
+                  <td>68.3%</td>
+                  <td>64.3%</td>
+                  <td>35.0%</td>
+                  <td>42.0%</td>
+                  <td>39.2%</td>
+                </tr>
+                <tr>
+                  <td>Stage 2 only<span class="cell-sub">2,083 LIBERO eps, no S1</span></td>
+                  <td>85.5%</td>
+                  <td>79.9%</td>
+                  <td>50.4%</td>
+                  <td>63.0%</td>
+                  <td>51.2%</td>
+                </tr>
+                <tr class="row-ours row-total">
+                  <td><strong>&eta;&#x2080; / ETA0-27B (Ours)</strong><span class="cell-sub">Full S1 + S2 &middot; 79.4% (1,302/1,640)</span></td>
+                  <td class="val-ours"><strong>88.5%</strong></td>
+                  <td class="val-ours"><strong>82.0%</strong></td>
+                  <td class="val-ours"><strong>53.3%</strong></td>
+                  <td class="val-ours"><strong>69.0%</strong></td>
+                  <td class="val-ours"><strong>51.6%</strong></td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <p class="footnote">
-            <strong>Higher Success, Shorter Runtime:</strong> Across all 1,640 tasks under the identical <code>OpenETA-Harness</code>, <strong>ETA0-27B</strong> lifts total success from <code>21.71%</code> to <strong>73.90%</strong> (+52.19 pp, more than 3&times; the base model) and improves across every benchmark including unseen RoboCasa kitchens (+4.59 pp). On LIBERO, <strong>ETA0-27B</strong> averages just <strong>5.96 min</strong> per succeeded task—<strong>10.6&times; faster</strong> than same-harness <strong>Kimi K3.1 Pro</strong> (63.3 min at 63.85% success) and <strong>3.1&times; faster</strong> than <strong>Qwen3.8-27B Base</strong> (18.62 min at 18.25% success), while PEAR reports 6.61 min (74.40%) under its official protocol.
+            <strong>Higher Success, Shorter Runtime (<code>arXiv:2612.40976</code>, Tables 1 &amp; 3):</strong> Across 1,640 trials, <strong>&eta;&#x2080;</strong> lifts overall success from <code>18.6%</code> (Base) to <strong>79.4%</strong> (1,302/1,640, &gt;4.2&times; Base). Fine-tuning directly on 2,083 LIBERO episodes alone (<code>Stage 2 only</code>) already more than doubles unseen RoboCasa success (<code>25.0% &rarr; 50.4%</code>). On LIBERO-Pro, <strong>&eta;&#x2080;</strong> solves <strong>668/1,000 (66.8%)</strong> within 10 minutes (exceeding full-hour Stage 1 [643] and PEAR [615]), and on the <strong>613</strong> trials solved by both Stage 1 and &eta;&#x2080;, cuts mean time from <strong>13.83 &rarr; 5.98 min</strong> (&minus;7.85 min), motions by 31%, and generated tokens by <strong>79%</strong> (95,470 &rarr; 19,620). Excludes two Qwen Base infra errors and one Kimi RoboCasa API outage; &dagger;Kimi runs with up to 12 h / 40 motions.
           </p>
         </div>
 
-        <!-- CHART 2: Frontier LIBERO Reference -->
+        <!-- CHART 2: Cross-Paradigm Reference on LIBERO & LIBERO-Pro -->
         <div class="viz-panel">
           <div class="viz-head">
             <div>
-              <h3>Cross-Paradigm Reference on LIBERO</h3>
-              <p>Hover any bar for details. Open-weight 27B <strong>ETA0-27B</strong> (83.25%) surpasses closed frontier GPT-6 Astra (max 80.60%) and GPT-6.1 Sol (max 76.20%).</p>
+              <h3>Cross-Paradigm Reference: LIBERO &amp; LIBERO-Pro</h3>
+              <p id="frontier-sub">Switch tabs to compare <strong>&eta;&#x2080; (ETA0-27B)</strong> against frontier agentic models on LIBERO (88.5%) and against VLAs &amp; world action models on LIBERO-Pro (82.0%).</p>
             </div>
           </div>
 
-          <div class="legend-row">
-            <span class="legend-item"><i class="swatch is-ours"></i><strong>ETA0-27B (Ours &middot; Same Harness)</strong></span>
-            <span class="legend-item"><i class="swatch is-peer"></i>Open Models (Same Harness)</span>
-            <span class="legend-item"><i class="swatch is-med"></i>Public Report (Medium*)</span>
-            <span class="legend-item"><i class="swatch is-max"></i>Public Report (Max / Official*)</span>
+          <div class="chart-tabs" role="tablist" aria-label="Cross-paradigm benchmark">
+            <button class="seg-btn is-active" data-frontier-tab="libero">LIBERO (400 Trials)</button>
+            <button class="seg-btn" data-frontier-tab="libero_pro">LIBERO-Pro vs. VLAs &amp; WAMs (1,000 Trials)</button>
+          </div>
+
+          <div class="legend-row" id="frontier-legend">
+            <span class="legend-item"><i class="swatch is-ours"></i><strong>&eta;&#x2080; / Stage 2 Only (Ours)</strong></span>
+            <span class="legend-item"><i class="swatch is-peer"></i>Open / Agentic Baselines</span>
+            <span class="legend-item"><i class="swatch is-med"></i>VLA / Medium Ref*</span>
+            <span class="legend-item"><i class="swatch is-max"></i>Frontier Max / WAM Ref*</span>
           </div>
 
           <div class="hbar-list" id="frontier-chart"></div>
 
           <p class="footnote">
-            <strong>*Setting Difference:</strong> <code>ETA0-27B</code> (83.25%, 5.96 min/task), <code>PEAR</code> (65.25%), <code>Kimi K3.1 Pro</code> (63.85%, 63.3 min/task), and <code>Qwen3.8-27B Base</code> (18.25%, 18.62 min/task) are evaluated under our unified 400-episode LIBERO harness (<code>OpenETA-Harness</code>, 60-min budget). <code>GPT-6.1 Sol</code> (48.1% medium / 76.2% max), <code>GPT-6 Astra</code> (49.3% medium / 80.6% max), and <code>PEAR</code> official report (74.4%, 6.61 min) are cited from the <a href="https://mit-han-lab.github.io/pear-blog/" target="_blank" rel="noopener">MIT PEAR blog</a> (2,000 episodes, PEAR harness/budget) and serve as cross-paradigm reference only.
+            <strong>*Setting &amp; Source Notes (<code>arXiv:2612.40976</code>, Table 1 &amp; Fig. 6):</strong> <code>&eta;&#x2080;</code> (88.5% LIBERO / 82.0% Pro), <code>Stage 2 only</code> (85.5% / 79.9%), <code>Stage 1</code> (68.3% / 64.3%), <code>Kimi K3.1 Pro</code> (64.0% / 62.3%), and <code>Qwen3.8-27B Base</code> (18.0% / 17.2%) run on OpenETA; <code>PEAR</code> (72.0% / 61.5%) reports the higher of its native harness and OpenETA. Closed frontier references <code>GPT-6.1 Sol</code> (48.1% med / 76.2% max) and <code>GPT-6 Astra</code> (49.3% med / 80.6% max) come from the <a href="https://mit-han-lab.github.io/pear-blog/" target="_blank" rel="noopener">MIT PEAR blog</a>. LIBERO-Pro VLA scores (<code>&pi;&#x2080;.&#x2085;</code> 53.0%, <code>OpenVLA</code> 52.0%, <code>&pi;&#x2080;</code> 44.0%) come from the official LIBERO-Pro leaderboard; WAM scores (<code>Fast-WAM</code> 51.4%, <code>Cosmos Policy</code> 45.6%) come from published papers.
           </p>
         </div>
 
@@ -530,8 +590,8 @@
         <div class="viz-panel" id="data-mixture">
           <div class="viz-head">
             <div>
-              <h3>Two-Stream Data Pipeline &amp; Stage-1 SFT Mixture</h3>
-              <p>Combining <strong>13 public multi-embodiment datasets</strong> (~1.34M planning + ~1.26M 3D waypoint samples, real control &amp; 2D grounding) with <strong>strong-model closed-loop distillation</strong> (success-verified, hash-checked trajectories). Stage 1 trains balanced 262K full-parameter SFT across 5 categories, followed by Stage-2 high-quality tool-call closed-loop fine-tuning.</p>
+              <h3>Two-Stage Training Data &amp; Stage-1 Pre-training Mixture</h3>
+              <p><strong>Stage 1 (Embodied Pre-training):</strong> <strong>3.92M examples</strong> (3,924,369 across 17 sources: 13 single-arm &amp; bimanual robot datasets, 2D grounding, and simulated interactions), balanced across 5 pools by input token budget (6,000 updates on 128&times;H200). <strong>Stage 2 (Agentic SFT):</strong> <strong>2,083 successful LIBERO episodes</strong> from Kimi K3.1 Pro across 38/40 tasks (2,279 fragments, 55,076 teacher turns, 2,279 updates on 16&times;H200; simulation portions open-sourced in <a href="https://huggingface.co/datasets/OpenMOSS-Team/ETA0-PostTraining-Data" target="_blank" rel="noopener"><code>ETA0-PostTraining-Data</code></a>).</p>
             </div>
             <div class="waffle-readout">
               <strong id="dc-val">100 Tiles</strong>
@@ -541,7 +601,7 @@
 
           <div class="mix-grid">
             <div class="waffle-wrap">
-              <div class="waffle-grid" id="waffle-grid" role="img" aria-label="10 by 10 waffle chart of Stage-1 SFT training token mixture: 30% Real-Robot, 30% Simulation, 25% Waypoints, 10% Planning, 5% 2D Grounding"></div>
+              <div class="waffle-grid" id="waffle-grid" role="img" aria-label="10 by 10 waffle chart of Stage-1 embodied pre-training token mixture: 30% Native Robot Commands, 30% Simulated Interactions, 25% End-Effector Waypoints, 10% Planning, 5% 2D Grounding"></div>
               <div class="waffle-caption" id="dc-sub">Hover or click any category to inspect</div>
             </div>
 
@@ -549,40 +609,40 @@
               <div class="mix-item" data-mix="0">
                 <span class="mix-swatch" style="background:#3b8047;"></span>
                 <div class="mix-text">
-                  <h4>Real-Robot Manipulation Trajectories</h4>
-                  <p>AgiBot dual-arm &amp; single-arm interactions (18.7K trajectories) injecting realistic lighting and physical contact priors.</p>
+                  <h4>Native Robot Commands</h4>
+                  <p>18,738 AgiBot PhysicalReasoning 44-DoF command sequences from head-camera RGB and proprioception.</p>
                 </div>
                 <span class="mix-pct">30%</span>
               </div>
               <div class="mix-item" data-mix="1">
                 <span class="mix-swatch" style="background:#93bf65;"></span>
                 <div class="mix-text">
-                  <h4>Multi-Source Simulation Trajectories</h4>
-                  <p>8 simulation sources (LIBERO, LIBERO-Pro, RLBench, VLABench &amp; strong-model closed-loop rollouts) teaching multi-step recovery.</p>
+                  <h4>Simulated Interactions</h4>
+                  <p>7,476 full episodes &amp; action windows across BEHAVIOR-1K, LIBERO, LIBERO-Pro, RLBench, and VLABench.</p>
                 </div>
                 <span class="mix-pct">30%</span>
               </div>
               <div class="mix-item" data-mix="2">
                 <span class="mix-swatch" style="background:#1565d8;"></span>
                 <div class="mix-text">
-                  <h4>3D Action Waypoints &amp; End-Effector Poses</h4>
-                  <p>Waypoint data (~1.26M samples) grounding continuous 3D spatial trajectories and gripper alignments.</p>
+                  <h4>End-Effector Waypoints</h4>
+                  <p>1,230,440 timed poses &amp; gripper states derived from 13 single-arm and bimanual robot demonstration datasets.</p>
                 </div>
                 <span class="mix-pct">25%</span>
               </div>
               <div class="mix-item" data-mix="3">
                 <span class="mix-swatch" style="background:#5b9cf0;"></span>
                 <div class="mix-text">
-                  <h4>High-Level Multi-Step Task Planning</h4>
-                  <p>Planning data (~1.34M samples) strengthening long-horizon subgoal decomposition and phase tracking.</p>
+                  <h4>Multi-Step Task Planning</h4>
+                  <p>1,312,668 coarse and fine subtask sequences strengthening long-horizon decomposition and phase tracking.</p>
                 </div>
                 <span class="mix-pct">10%</span>
               </div>
               <div class="mix-item" data-mix="4">
                 <span class="mix-swatch" style="background:#a3a399;"></span>
                 <div class="mix-text">
-                  <h4>2D Visual Grounding &amp; PointQA</h4>
-                  <p>BBox, Point, Trace, and PointQA calibrating pixel-accurate referring and spatial disambiguation.</p>
+                  <h4>2D Visual Grounding</h4>
+                  <p>1,355,047 image points, bounding boxes, and paths calibrating pixel-accurate referring and spatial localization.</p>
                 </div>
                 <span class="mix-pct">5%</span>
               </div>
@@ -664,12 +724,75 @@
           <div class="deploy-col">
             <div class="deploy-tag">Standard Benchmark Serving</div>
             <h3>vLLM 2&times;H200 (TP2) + DFlash2 (BF16)</h3>
-            <p>Full-precision <strong>BF16 2&times;H200 (TP2)</strong> serving with open-sourced <strong>DFlash2</strong> draft weights averages <strong>206.1 tok/s</strong> per TP2 replica with full 262K context—delivering <strong>83.25%</strong> on LIBERO at <strong>5.96 min</strong> average solve time per task.</p>
+            <p>Full-precision <strong>BF16 2&times;H200 (TP2)</strong> serving of <code>OpenMOSS-Team/ETA0-27B</code> with <strong>DFlash2 (<em>K</em>=7)</strong> and full 262K context—delivering <strong>88.5%</strong> on LIBERO, <strong>82.0%</strong> on LIBERO-Pro (median <strong>4.02 min</strong> / mean <strong>7.48 min</strong>), and <strong>53.3%</strong> on RoboCasa.</p>
           </div>
           <div class="deploy-col">
             <div class="deploy-tag">Consumer Single-GPU Deployment</div>
-            <h3>Single RTX 5090 (NVFP4 + DFlash2 &middot; 160.2 tok/s)</h3>
-            <p>Our open-sourced <strong>NVFP4</strong> quantized checkpoint runs locally on a single consumer <strong>RTX 5090</strong>, reaching <strong>160.2 tok/s</strong> decoding throughput with DFlash2 while retaining <strong>77.50%</strong> task success on LIBERO. For unfamiliar long-horizon tasks, an upper-level frontier model (e.g., GPT-6 Astra, Claude, DeepSeek) or human operator can inject a 1-shot task demonstration directly into the prompt without retraining.</p>
+            <h3>Single RTX 5090 (NVFP4 + DFlash2)</h3>
+            <p>Our mixed-precision quantized <code>OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4</code> (~22.9 GB) paired with <code>ETA0-preview-27B-1204-DFlash2</code> (~3.85 GB) runs locally on a single <strong>RTX 5090</strong>. For unfamiliar long-horizon tasks, an optional System 2 frontier VLM (e.g., GPT-6.3 Astra) or human operator can supply concise distilled language or a 1-shot demonstration without retraining.</p>
+          </div>
+        </div>
+
+        <div class="sub-block" id="model-weights">
+          <div class="sub-head">
+            <h3>Model Weights &amp; Post-Training Collection (<a href="https://huggingface.co/collections/OpenMOSS-Team/openeta" target="_blank" rel="noopener">HuggingFace ↗</a>)</h3>
+            <p>All official checkpoints, quantized single-GPU weights, DFlash2 speculative drafts, and simulation post-training datasets published under the OpenETA collection.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>Artifact</th>
+                  <th>Type / Precision</th>
+                  <th>Role &amp; Highlights</th>
+                  <th>HuggingFace</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-ours">
+                  <td><strong>ETA0-27B</strong></td>
+                  <td>Model &middot; BF16 (27.8B)</td>
+                  <td class="text-left"><strong>Official release</strong> (Stage 1 + Stage 2 JSON Step 2279); primary checkpoint evaluated in <code>arXiv:2612.40976</code></td>
+                  <td><a class="inline-link" href="https://huggingface.co/OpenMOSS-Team/ETA0-27B" target="_blank" rel="noopener">Model ↗</a></td>
+                </tr>
+                <tr>
+                  <td><strong>ETA0-preview-27B-1204</strong></td>
+                  <td>Model &middot; BF16 (27.4B)</td>
+                  <td class="text-left">Continued-training XML tool-call preview (+1,575 steps from step6000; aligned with dual-system v2)</td>
+                  <td><a class="inline-link" href="https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204" target="_blank" rel="noopener">Model ↗</a></td>
+                </tr>
+                <tr>
+                  <td><strong>ETA0-preview-27B-1204-NVFP4</strong></td>
+                  <td>Model &middot; NVFP4/FP8 (~22.9 GB)</td>
+                  <td class="text-left">Mixed-precision quantized <code>1204</code> checkpoint (ModelOpt 0.48.0) for <strong>single RTX 5090</strong> local deployment</td>
+                  <td><a class="inline-link" href="https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204-NVFP4" target="_blank" rel="noopener">Model ↗</a></td>
+                </tr>
+                <tr>
+                  <td><strong>ETA0-preview-27B-1204-DFlash2</strong></td>
+                  <td>Draft &middot; BF16 (~1.92B)</td>
+                  <td class="text-left">Adapted DFlash2 speculative draft (~3.85 GB) for both <code>1204</code> BF16 and <code>1204-NVFP4</code></td>
+                  <td><a class="inline-link" href="https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204-DFlash2" target="_blank" rel="noopener">Draft ↗</a></td>
+                </tr>
+                <tr>
+                  <td><strong>ETA0-preview-27B</strong></td>
+                  <td>Model &middot; BF16 (27.4B)</td>
+                  <td class="text-left">Earlier Stage-1 embodied pre-training preview checkpoint (step6000)</td>
+                  <td><a class="inline-link" href="https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B" target="_blank" rel="noopener">Model ↗</a></td>
+                </tr>
+                <tr>
+                  <td><strong>ETA0-preview-27B-DFlash2</strong></td>
+                  <td>Draft &middot; BF16 (~1.92B)</td>
+                  <td class="text-left">Companion DFlash2 speculative draft (~3.85 GB) for <code>ETA0-preview-27B</code></td>
+                  <td><a class="inline-link" href="https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-DFlash2" target="_blank" rel="noopener">Draft ↗</a></td>
+                </tr>
+                <tr>
+                  <td><strong>ETA0-PostTraining-Data</strong></td>
+                  <td>Dataset &middot; Parquet</td>
+                  <td class="text-left">Simulation portions of official Stage 1 &amp; Stage 2 post-training recipes</td>
+                  <td><a class="inline-link" href="https://huggingface.co/datasets/OpenMOSS-Team/ETA0-PostTraining-Data" target="_blank" rel="noopener">Dataset ↗</a></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

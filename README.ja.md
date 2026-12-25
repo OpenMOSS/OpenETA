@@ -23,6 +23,8 @@ OpenETA は、デジタルエージェント（Digital Agent）から物理エ�
 
 ## 最新情報（What's New）
 
+- **2026-12-25** — **[OpenETA-RL](https://github.com/OpenMOSS/OpenETA-RL)：** 独立した具身エージェント向け RLVR 学習・標準化評価・実機制御フレームワークを公開しました。**Default-Transparent / Denylist-Only** ワークスペース、**Clean MCP** 制御インタフェース、カーネルレベル Landlock + UID 隔離、および 5 つのオープンソース Coding Harness（`pi` / `codex` / `kimi_code` / `opencode` / `deepseek_harness`）を備え、計算基盤非依存の RLVR コア（PEAR Top-K Score Centering、トークン単位 TIS、mean-only GRPO、`episode_token_mean`、Signed Rebalance）、マルチベンチマーク環境（LIBERO / LIBERO-Pro / RoboSuite / RoboCasa / RoboTwin 2.0 / VLABench）、1 kHz Franka FR3 実機ランタイムを提供します。
+
 - **2026-12-08** — **デュアルシステム v2 ＆ `eta0/` パッケージ整理（`main`）：** コア実行系を `eta0/` パッケージ、補助ツールを `scripts/` に整理し、デュアルシステム v2 ハーネス（`research/`）を統合しました。選択的ファストパス・ルーティング、語用的明確化とグラウンディング、停滞トリガー型視覚診断ハンドオフ、4 ブロック接頭辞安定ステージ圧縮、1.5 秒 MuJoCo 物理リリース監査、および公開済み重み [`OpenMOSS-Team/ETA0-preview-27B-1204`](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) 向けネイティブ XML アクション整合を備えています。
 
 - **2026-11-30** — **ETA0-27B & ETA0 System（新 `main`）：** **ETA0-27B** 本体および **DFlash2** 投機的デコーディング用ドラフト重み（**RTX 5090 単GPU での高速ローカル起動に対応**）を公開するとともに、軽量なリクエスト境界ワークベンチをリリースしました。汎用起動スクリプト `deploy/serve_vllm.py`（標準 vLLM / DFlash2）、適応型コンテキスト圧縮、ライブ 2 視点映像・安全停止ボタンを備えたブラウザ **GUI Gate**、宣言的タスクプロファイル＆SHA-256 検証済み読み取り専用スキルカード、およびハードウェア非依存のワンプロンプト配備を提供します。旧 Stage 2 マルチツール基盤は [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) ブランチへアーカイブしました。
@@ -131,6 +133,7 @@ uv pip install -e '.[dev]'
 | [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) | **2026-09-06 Release**：旧 Stage 2 汎用マルチツール基盤（35 MCP ツール契約、TUI、MetaWorld / ManiSkill / RoboCasa / BEHAVIOR / Genesis） |
 | [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) | **2026-08-03 Release**：OpenETA for Codex — LIBERO 向け軽量 Codex TUI 統合 |
 | [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack) | **2026-07-27 Release**：実機配備スタック＆ハードウェアインタフェース（UR5e / RealSense） |
+| [`OpenMOSS/OpenETA-RL`](https://github.com/OpenMOSS/OpenETA-RL) | 独立した具身エージェント向け RLVR コア（PEAR Top-K / TIS / GRPO / Signed Rebalance）、5 種の Coding Harness とマルチ環境 Clean MCP 評価、および 1 kHz Franka FR3 実機ランタイム |
 | [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | マルチロボット＆実機 Franka/DROID 姉妹リポジトリ（`readback → preview → execute`、PiPER、Galaxea R1 Pro）。差し替え可能な `eta0/harness.py` ループを共有 |
 
 ## 詳細 CLI とマルチモード評価

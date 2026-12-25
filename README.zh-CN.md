@@ -23,6 +23,8 @@ OpenETA 将从数字智能体（Digital Agent）到物理智能体（Physical Ag
 
 ## 最新动态
 
+- **2026-12-25** — **[OpenETA-RL](https://github.com/OpenMOSS/OpenETA-RL)：** 正式发布独立的具身智能体 RLVR 训练、标准化评测与真机控制框架，基于**默认透明、仅黑名单**工作区、**Clean MCP** 控制接口与内核级 Landlock + UID 隔离，原生支持 5 种开源 Coding Harness（`pi`、`codex`、`kimi_code`、`opencode`、`deepseek_harness`）。仓库提供算力无关的 RLVR 核心算法（PEAR Top-K Score Centering、Token 级 TIS、无方差归一化 GRPO、等权重 `episode_token_mean` 与 Signed Rebalance）、多基准仿真环境（LIBERO / LIBERO-Pro / RoboSuite / RoboCasa / RoboTwin 2.0 / VLABench）以及 1 kHz Franka FR3 真机控制运行时。
+
 - **2026-12-08** — **双系统 v2 与 `eta0/` 包结构整理（`main`）：** 完成代码仓库结构清理（核心模块归入 `eta0/` 包、辅助脚本归入 `scripts/`），并合入最新验证通过的双系统 v2 框架（`research/`）：包含选择性快速路由、语用澄清与指令落地、停滞触发视觉诊断交接、4-Block 前缀稳定阶段压缩、1.5s MuJoCo 物理释放审计，以及针对已发布权重 [`OpenMOSS-Team/ETA0-preview-27B-1204`](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204) 的原生 XML 动作协议对齐。
 
 - **2026-11-30** — **ETA0-27B 与 ETA0 System（新 `main`）：** 正式开源 **ETA0-27B** 主模型及配套 **DFlash2** 投机解码草稿权重（支持**单卡 RTX 5090 本地高速开箱部署**），同步发布轻量化请求级交接工作台：通用启动器 `deploy/serve_vllm.py`（支持标准 vLLM 与 DFlash2）、自适应长程上下文压缩、带实时双视角画面与安全停止按钮的浏览器 **GUI Gate**、声明式任务 Profile 与 SHA-256 只读 Skill 卡片，以及不预设硬件的一句话 Coding Agent 部署方案。原 Stage 2 多工具框架已归档至 [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) 分支。
@@ -144,6 +146,7 @@ uv pip install -e '.[dev]'
 | [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) | **2026-09-06 Release**：归档的 Stage 2 通用多工具框架（35 个 MCP 工具契约、TUI、MetaWorld / ManiSkill / RoboCasa / BEHAVIOR / Genesis） |
 | [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) | **2026-08-03 Release**：OpenETA for Codex — 轻量 Codex TUI 接入 LIBERO |
 | [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack) | **2026-07-27 Release**：真机部署栈与硬件接口（UR5e / RealSense） |
+| [`OpenMOSS/OpenETA-RL`](https://github.com/OpenMOSS/OpenETA-RL) | 独立具身智能体 RLVR 核心算法（PEAR Top-K / TIS / GRPO / Signed Rebalance）、5 种 Coding Harness 与多仿真基准 Clean MCP 评测及 1 kHz Franka FR3 真机运行时 |
 | [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | 同源多机型与 Franka/DROID 真机兄弟仓库（`readback → preview → execute`、PiPER、Galaxea R1 Pro），共享可插拔 `eta0/harness.py` 主循环 |
 
 ## 进阶 CLI 与多模式评测

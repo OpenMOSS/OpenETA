@@ -39,6 +39,8 @@ handoffs after budget exhaustion. The previous Stage 2 multi-tool harness is pre
 
 ## What's New
 
+- **2026-12-25** — **[OpenETA-RL](https://github.com/OpenMOSS/OpenETA-RL):** Released our standalone embodied agent RLVR training, evaluation, and real-robot control framework built around **Default-Transparent, Denylist-Only** workspaces, a **Clean MCP** interface with kernel-level Landlock + UID isolation, and **5 open-source coding harnesses** (`pi`, `codex`, `kimi_code`, `opencode`, `deepseek_harness`). It pairs a compute-agnostic RLVR core (PEAR Top-K Score Centering, token-level TIS, mean-only GRPO, equal-episode `episode_token_mean`, and Signed Rebalance) with multi-benchmark simulation (LIBERO / LIBERO-Pro / RoboSuite / RoboCasa / RoboTwin 2.0 / VLABench) and a 1 kHz real-robot Franka FR3 runtime.
+
 - **2026-12-08** — **Dual-System v2 & Clean `eta0/` Package Layout (`main`):** Reorganized the core runtime into the `eta0/` package and `scripts/` utilities, and merged the dual-system v2 harness (`research/`) featuring selective fast-path routing, pragmatic clarification & grounding, stall-triggered visual diagnosis/handoff, 4-block prefix-stable stage compaction, 1.5s MuJoCo physical release auditing, and native XML action alignment for [`OpenMOSS-Team/ETA0-preview-27B-1204`](https://huggingface.co/OpenMOSS-Team/ETA0-preview-27B-1204).
 
 - **2026-11-30** — **ETA0-27B & ETA0 System (New `main`):** We open-source **ETA0-27B** and its
@@ -171,6 +173,7 @@ uv pip install -e '.[dev]'
 | [`release/2026-09-06-stage2-mcp-harness`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-09-06-stage2-mcp-harness) | **2026-09-06 Release**: Archived Stage 2 general multi-tool Agent Harness (35 MCP tool contracts, TUI, MetaWorld/ManiSkill/RoboCasa/BEHAVIOR/Genesis) |
 | [`release/2026-08-03-codex-libero`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-08-03-codex-libero) | **2026-08-03 Release**: OpenETA for Codex — lightweight Codex TUI integration for LIBERO |
 | [`release/2026-07-27-real-robot-stack`](https://github.com/OpenMOSS/OpenETA/tree/release/2026-07-27-real-robot-stack) | **2026-07-27 Release**: Real-robot deployment stack and hardware interfaces (UR5e / RealSense) |
+| [`OpenMOSS/OpenETA-RL`](https://github.com/OpenMOSS/OpenETA-RL) | Standalone embodied agent RLVR core (PEAR Top-K, TIS, GRPO, Signed Rebalance), Clean MCP evaluation across 5 coding harnesses & multi-benchmark simulators, and 1 kHz Franka FR3 real-robot runtime |
 | [`OpenETA7/ETA-Harness`](https://github.com/OpenETA7/ETA-Harness) | Sibling multi-embodiment & real Franka/DROID repository (`readback → preview → execute`, PiPER, Galaxea R1 Pro); shares the pluggable `eta0/harness.py` loop |
 
 ## Advanced CLI & Multi-Mode Evaluation

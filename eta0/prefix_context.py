@@ -32,7 +32,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Any
 
-from eta0.rollout_context import observation_ids
+from eta0.rollout_context import observation_ids, observation_reminder
 
 CONTEXT_LAYOUTS = frozenset({"legacy", "prefix_stable", "stage_compact"})
 STAGE_SNAPSHOT_SCHEMA = "four-block-stage-snapshot-v1"
@@ -670,11 +670,7 @@ class FourBlockContextSerializer:
                 and not _is_execution_receipt(msg)
                 and idx in obs_by_index
             ):
-                obs_id_json = json.dumps(obs_by_index[idx], ensure_ascii=False)
-                msg = self._append_text_tail(
-                    msg,
-                    f"For this call the current observation_id is {obs_id_json}.",
-                )
+                msg = self._append_text_tail(msg, observation_reminder(obs_by_index[idx]))
             tail.append(msg)
 
         if boundary_hint and tail:

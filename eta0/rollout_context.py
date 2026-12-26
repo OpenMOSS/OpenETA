@@ -135,6 +135,10 @@ def configure_query_notice(visual_query, harness):
     harness.QUERY_NOTICE = visual_query.QUERY_NOTICE
 
 
+def observation_reminder(obs_id):
+    return f"For this call the current observation_id is {json.dumps(obs_id, ensure_ascii=False)}."
+
+
 def bind_observation_examples(messages):
     """Bind system examples to the actual ID without rewriting model actions."""
     wire = copy.deepcopy(messages)
@@ -154,7 +158,7 @@ def bind_observation_examples(messages):
                 f"<observation_id>{placeholder}</observation_id>",
                 f"<observation_id>{current_raw}</observation_id>",
             )
-        message["content"] += "\nFor this call the current observation_id is " + current + ".\n"
+        message["content"] += f"\n{observation_reminder(current_raw)}\n"
     return wire
 
 
@@ -255,6 +259,18 @@ def observation_ids(messages):
             if obs_id and obs_id not in ids:
                 ids.append(obs_id)
     return ids
+
+
+def _image_observation_id(message):
+    parts = message.get("content")
+    if (
+        message.get("role") != "user"
+        or not isinstance(parts, list)
+        or not any(part.get("type") == "image_url" for part in parts)
+    ):
+        return None
+    ids = observation_ids([message])
+    return ids[0] if ids else None
 
 
 def validate_memory(text, task, allowed_ids):
@@ -424,24 +440,34 @@ class HistoryCompactor:
     def rejected_turn_indices(self, messages):
         """Only discard failed policy turns, never measured state or tool results."""
         pairs = []
+        latest = reminder = None
         for i in range(max(self.cutoff, 1), len(messages) - 1):
+            message = messages[i]
+            if message.get("role") == "user":
+                obs_id = _image_observation_id(message)
+                if obs_id:
+                    reminder = dict(type="text", text=observation_reminder(obs_id))
+                continue
             if i in self.removed_indices or i + 1 in self.removed_indices:
                 continue
-            message, feedback = messages[i : i + 2]
+            feedback = messages[i + 1]
             parts = feedback.get("content")
             if (
                 message.get("role") == "assistant"
                 and feedback.get("role") == "user"
                 and isinstance(parts, list)
-                and len(parts) == 1
+                and parts
                 and parts[0].get("type") == "text"
                 and parts[0]
                 .get("text", "")
                 .startswith(("Rejected: ", "Rejected without executing any action: "))
             ):
-                pairs.append((i, i + 1))
-        # Keep the latest error/attempt verbatim so the next call can repair it.
-        return {i for pair in pairs[:-1] for i in pair}
+                # The newest rejection may also carry a boundary hint. Keep it
+                # for repair and only discard older pairs with no extra evidence.
+                latest = i
+                if len(parts) == 1 or (reminder is not None and parts[1:] == [reminder]):
+                    pairs.append((i, i + 1))
+        return {idx for pair in pairs if pair[0] != latest for idx in pair}
 
     def prepare(self, messages, *, prefix_len=1):
         """Keep the same frozen prefix on each call, including when counting a summary."""
@@ -455,16 +481,10 @@ class HistoryCompactor:
         indices = []
         seen = set()
         for i, message in enumerate(messages[prefix_len:], start=prefix_len):
-            if (
-                message.get("role") != "user"
-                or not isinstance(message.get("content"), list)
-                or not any(part.get("type") == "image_url" for part in message["content"])
-            ):
-                continue
-            ids = observation_ids([message])
-            if ids and ids[0] not in seen:
+            obs_id = _image_observation_id(message)
+            if obs_id and obs_id not in seen:
                 indices.append(i)
-                seen.add(ids[0])
+                seen.add(obs_id)
         current_cutoff = max(self.cutoff, prefix_len)
         cutoff = (
             indices[-self.keep_observations]
@@ -478,6 +498,8 @@ class HistoryCompactor:
         ]
         removed_indices = set(self.removed_indices)
         stripped_indices = set(self.stripped_reasoning_indices)
+        discarded = self.rejected_turn_indices(messages)
+        can_prune_tail = any(i >= cutoff for i in discarded)
         mode = "observation_prefix"
         if self.memory_format == "text":
             # Summarize ALL active history, including the reasoning in the
@@ -493,18 +515,20 @@ class HistoryCompactor:
                 for i, message in enumerate(messages)
                 if i >= cutoff and message.get("role") == "assistant"
             )
-            removed_indices.update(self.rejected_turn_indices(messages))
+            removed_indices.update(discarded)
             mode = "latest_observation_without_old_reasoning"
         elif (
             cutoff <= current_cutoff
-            or self.count([*messages[:prefix_len], *tail]) + self.max_output_tokens
+            # Prefer pruning if it can shrink the retained tail. Otherwise
+            # check the actual summary size against the input trigger below.
+            or self.count([*messages[:prefix_len], *tail])
+            + (self.max_output_tokens if can_prune_tail else 0)
             >= self.threshold
         ):
             # A stalled policy can fill 200K with rejected thinking while only
             # one/two physical observations exist. Summarize those failed turns
             # using the full active history as evidence, retaining ALL raw RGB,
             # query feedback, executed actions/outcomes and the latest rejection.
-            discarded = self.rejected_turn_indices(messages)
             if not discarded:
                 raise CompactionError("no compactable prefix or older rejected policy turns")
             mode = "rejected_policy_turns"
@@ -558,8 +582,6 @@ class HistoryCompactor:
             + strip_historical_examples(prefix[1:])
             + [dict(role="user", content=instruction)]
         )
-        if self.count(request) + self.max_output_tokens > self.max_model_len:
-            raise CompactionError("summary request does not fit the service context")
         errors = []
         for attempt in range(2):
             attempt_request = copy.deepcopy(request)
@@ -577,6 +599,8 @@ class HistoryCompactor:
                         + ". Correct that error. Do not cite any ID outside the allowed list. "
                         + "Do not add extra fields or infer facts that were not observed."
                     )
+            if self.count(attempt_request) + self.max_output_tokens > self.max_model_len:
+                raise CompactionError("summary request does not fit the service context")
             response = self.summarize(attempt_request, attempt, schema)
             try:
                 choice = response["choices"][0]

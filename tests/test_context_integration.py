@@ -133,6 +133,52 @@ def test_compaction_keeps_frozen_request_before_memory(tmp_path, layout, with_co
     assert last_note.startswith(MEMORY_NOTICE) == (layout == "prefix_stable")
 
 
+@pytest.mark.parametrize("layout", ["prefix_stable", "stage_compact"])
+@pytest.mark.parametrize("hint", [None, "Please continue."])
+def test_bound_rejections_keep_last_repair_and_frozen_prefix(tmp_path, layout, hint):
+    seen = []
+
+    def policy(messages):
+        seen.append(messages)
+        if len(seen) > 3:
+            return response()
+        result = response(finish="length")
+        result["choices"][0]["message"]["content"] = f"partial-{len(seen)} " + "x" * 4000
+        return result
+
+    compact = HistoryCompactor(
+        task="test",
+        count_tokens=estimate_tokens,
+        summarize=lambda *_: {
+            "choices": [{"finish_reason": "stop", "message": {"content": "No motion."}}]
+        },
+        threshold=6800,
+        max_model_len=30000,
+        max_output_tokens=1024,
+    )
+    result = run(
+        Robot(),
+        policy,
+        instruction="test",
+        action_prompt="move",
+        output_dir=tmp_path / "run",
+        context_compactor=compact,
+        context_layout=layout,
+        attempt_context=[text({"grounded_instruction": "Move once."})],
+        bind_observation_ids=True,
+        on_step_boundary=lambda **_: dict(action="inject_hint", hint=hint),
+    )
+    assert result["success"] and result["rejections"] == 3 and result["actions"] == 1
+    assert compact.compactions == 2 and seen[-1][:2] == seen[0][:2]
+    assert "partial-1" not in json.dumps(seen[-1])
+    assert "partial-3" in seen[-1][-2]["content"]
+    feedback = seen[-1][-1]["content"]
+    assert "frame-0" in feedback[1]["text"]
+    if hint:
+        assert hint in feedback[-1]["text"]
+    assert "partial-1" in (tmp_path / "run/events.jsonl").read_text()
+
+
 def test_finish_feedback_does_not_stop_or_execute_physics(tmp_path):
     robot, seen = Robot(), []
 

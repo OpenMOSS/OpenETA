@@ -696,6 +696,7 @@ class FourBlockContextSerializer:
             "rolled_over": rolled_over,
             "rollovers": self.rollovers,
             "snapshot_bytes": snapshot_bytes,
+            "block1_messages": len(block1),
             "block1_sha256": canonical_messages_sha256(block1),
             "prefix_sha256": canonical_messages_sha256(wire[:-1]),
         }

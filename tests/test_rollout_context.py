@@ -83,6 +83,43 @@ class HistoryCompactionTests(unittest.TestCase):
             memory_format="json",
         )
 
+    def test_frozen_prefix_counts_toward_compaction_threshold(self):
+        original = history(stop=2)
+        original.insert(1, dict(role="user", content="Frozen task guidance"))
+        events = []
+        # Count one token per message. Two frozen messages, memory and the last
+        # three-message observation group reach the threshold exactly.
+        compactor = context.HistoryCompactor(
+            task="test",
+            count_tokens=len,
+            summarize=lambda *_: response("One move recorded."),
+            record=events.append,
+            threshold=6,
+        )
+        with self.assertRaisesRegex(context.CompactionError, "below the trigger"):
+            compactor.prepare(original, prefix_len=2)
+        self.assertEqual([event["event"] for event in events], ["compact_rejected"] * 2)
+        self.assertIsNone(compactor.memory)
+        self.assertEqual(compactor.compactions, 0)
+
+    def test_compose_does_not_repeat_frozen_messages_before_first_cutoff(self):
+        original = history(stop=1)
+        original.insert(1, dict(role="user", content="Frozen task guidance"))
+        compactor = self.create(lambda *_: response())
+        wire = compactor.compose(original, memory=memory(), prefix_len=2)
+        self.assertEqual(wire[:2], original[:2])
+        self.assertEqual(wire[3:], original[2:])
+
+    def test_json_compaction_keeps_frozen_prefix_across_summaries(self):
+        compactor = self.create(lambda *_: response())
+        for stop in (10, 20):
+            original = history(stop=stop)
+            original.insert(1, dict(role="user", content="Frozen task guidance"))
+            wire = compactor.prepare(tuple(original), prefix_len=2)
+            self.assertEqual(wire[:2], original[:2])
+            self.assertTrue(wire[2]["content"][0]["text"].startswith(context.MEMORY_NOTICE))
+        self.assertEqual(compactor.compactions, 2)
+
     def test_compact_preserves_policy_latest_observations_and_original_audit(self):
         original = history()
         before = copy.deepcopy(original)

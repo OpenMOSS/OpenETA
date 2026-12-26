@@ -377,13 +377,14 @@ class HistoryCompactor:
         self,
         messages,
         *,
+        prefix_len=1,
         memory=None,
         cutoff=None,
         removed_indices=None,
         stripped_reasoning_indices=None,
     ):
         memory = self.memory if memory is None else memory
-        cutoff = self.cutoff if cutoff is None else cutoff
+        cutoff = max(prefix_len, self.cutoff if cutoff is None else cutoff)
         removed_indices = self.removed_indices if removed_indices is None else removed_indices
         stripped_reasoning_indices = (
             self.stripped_reasoning_indices
@@ -417,7 +418,8 @@ class HistoryCompactor:
                 if not message.get("content") and not message.get("tool_calls"):
                     continue
             tail.append(message)
-        return copy.deepcopy([messages[0], note]) + tail
+        # Keep the frozen request ahead of generated memory, including during token checks.
+        return copy.deepcopy([*messages[:prefix_len], note]) + tail
 
     def rejected_turn_indices(self, messages):
         """Only discard failed policy turns, never measured state or tool results."""
@@ -441,8 +443,9 @@ class HistoryCompactor:
         # Keep the latest error/attempt verbatim so the next call can repair it.
         return {i for pair in pairs[:-1] for i in pair}
 
-    def prepare(self, messages):
-        wire = self.compose(messages)
+    def prepare(self, messages, *, prefix_len=1):
+        """Keep the same frozen prefix on each call, including when counting a summary."""
+        wire = self.compose(messages, prefix_len=prefix_len)
         before = self.count(wire)
         self.last_input_tokens = before
         if before < self.threshold and before + self.max_output_tokens <= self.max_model_len:
@@ -451,7 +454,7 @@ class HistoryCompactor:
         # observation groups, including their original RGB/state and all queries.
         indices = []
         seen = set()
-        for i, message in enumerate(messages):
+        for i, message in enumerate(messages[prefix_len:], start=prefix_len):
             if (
                 message.get("role") != "user"
                 or not isinstance(message.get("content"), list)
@@ -462,10 +465,11 @@ class HistoryCompactor:
             if ids and ids[0] not in seen:
                 indices.append(i)
                 seen.add(ids[0])
+        current_cutoff = max(self.cutoff, prefix_len)
         cutoff = (
             indices[-self.keep_observations]
             if len(indices) >= self.keep_observations
-            else self.cutoff
+            else current_cutoff
         )
         tail = [
             message
@@ -492,8 +496,9 @@ class HistoryCompactor:
             removed_indices.update(self.rejected_turn_indices(messages))
             mode = "latest_observation_without_old_reasoning"
         elif (
-            cutoff <= self.cutoff
-            or self.count([messages[0]] + tail) + self.max_output_tokens >= self.threshold
+            cutoff <= current_cutoff
+            or self.count([*messages[:prefix_len], *tail]) + self.max_output_tokens
+            >= self.threshold
         ):
             # A stalled policy can fill 200K with rejected thinking while only
             # one/two physical observations exist. Summarize those failed turns
@@ -503,7 +508,7 @@ class HistoryCompactor:
             if not discarded:
                 raise CompactionError("no compactable prefix or older rejected policy turns")
             mode = "rejected_policy_turns"
-            cutoff = self.cutoff
+            cutoff = current_cutoff
             removed_indices.update(discarded)
             prefix = wire
             allowed = set(observation_ids(wire))
@@ -513,7 +518,7 @@ class HistoryCompactor:
                     for row in self.memory.get(field, []):
                         allowed.update(row["evidence"])
         else:
-            prefix = self.compose(messages[:cutoff])
+            prefix = self.compose(messages[:cutoff], prefix_len=prefix_len)
             allowed = set(observation_ids(messages[:cutoff]))
         source = dict(
             role="user",
@@ -590,6 +595,7 @@ class HistoryCompactor:
                     )
                 candidate = self.compose(
                     messages,
+                    prefix_len=prefix_len,
                     memory=memory,
                     cutoff=cutoff,
                     removed_indices=removed_indices,

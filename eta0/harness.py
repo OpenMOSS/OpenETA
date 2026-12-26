@@ -141,6 +141,8 @@ def run(
     Policy must enforce its own request timeout. This deliberately small loop
     has call/action bounds, not the original batch's wall-time/tick/memory guards.
     Optional context_compactor changes inference history only, never the audit.
+    With a static user message, prepare must accept prefix_len and preserve
+    that many leading messages when rebuilding and counting the request.
     In native_finish_feedback mode a premature model finish receives measured
     failure feedback and continues within the same call/action budgets.
     """
@@ -375,7 +377,11 @@ def run(
                         context_compactor.removed_indices.clear()
                         context_compactor.stripped_reasoning_indices.clear()
                 if context_compactor is not None:
-                    wire = context_compactor.prepare(wire)
+                    prefix_len = layout_meta["block1_messages"]
+                    if prefix_len > 1:
+                        wire = context_compactor.prepare(wire, prefix_len=prefix_len)
+                    else:
+                        wire = context_compactor.prepare(wire)
             else:
                 if boundary_hint:
                     latest = inference[-1]

@@ -221,6 +221,35 @@ def test_provenance_and_unknown_demo(tmp_path, library):
         lib.example(key)
 
 
+def test_corrupt_selected_demo_is_reported_as_preparation_error(tmp_path, library):
+    demo = DemoLibrary(library)
+    key = next(iter(demo.entries))
+    frame = library.parent / demo.entries[key]["frames"][0]["file"]
+    frame.write_bytes(b"corrupt")
+
+    robot = TwoStageRobot()
+    robot.meta = {"initial_state_sha256": "test"}
+    result = run_request(
+        robot,
+        goal="Place the can on the rack.",
+        output=tmp_path / "request",
+        retrieve=True,
+        library=demo,
+        chat=lambda *args, **kwargs: reply({"demo_id": key}),
+        execute_attempt=lambda *args: pytest.fail("executor must not start with a corrupt demo"),
+    )
+
+    assert result["reason"] == "preparation_error"
+    assert result["error_type"] == "ValueError"
+    assert result["attempts"] == []
+    assert (tmp_path / "request/RESULT.json").is_file()
+    events = [
+        json.loads(line)["event"]
+        for line in (tmp_path / "request/events.jsonl").read_text().splitlines()
+    ]
+    assert "preparation_error" in events and "attempt_started" not in events
+
+
 def test_upper_waits_through_query_and_false_finish(tmp_path):
     from eta0.harness import run
 

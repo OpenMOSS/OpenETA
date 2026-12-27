@@ -558,7 +558,6 @@ def run_request(
             demo_id=demo_id,
             skill_ids=active_skills,
         )
-        log("attempt_started", attempt=number, **brief)
         context = []
         if dialogue or instruction != goal:
             context.append(
@@ -570,10 +569,17 @@ def run_request(
                     )
                 )
             )
-        if active_skills and skills is not None:
-            context.extend(skills.context_parts(active_skills))
-        if demo_id:
-            context.extend(library.example(demo_id))
+        try:
+            if active_skills and skills is not None:
+                context.extend(skills.context_parts(active_skills))
+            if demo_id:
+                context.extend(library.example(demo_id))
+        except (ValueError, TypeError, KeyError, IndexError, OSError, RuntimeError) as exc:
+            reason = "preparation_error"
+            error_type = type(exc).__name__
+            log(reason, attempt=number, error_type=error_type)
+            break
+        log("attempt_started", attempt=number, **brief)
         path = output / f"attempt-{number:02d}"
         # Start the executor clock at handoff. Serialization, demo I/O and human wait
         # are still included in request latency.

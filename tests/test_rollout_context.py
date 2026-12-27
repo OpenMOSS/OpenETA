@@ -83,6 +83,107 @@ class HistoryCompactionTests(unittest.TestCase):
             memory_format="json",
         )
 
+    def test_frozen_prefix_counts_toward_compaction_threshold(self):
+        original = history(stop=2)
+        original.insert(1, dict(role="user", content="Frozen task guidance"))
+        events = []
+        # Count one token per message. Two frozen messages, memory and the last
+        # three-message observation group reach the threshold exactly.
+        compactor = context.HistoryCompactor(
+            task="test",
+            count_tokens=len,
+            summarize=lambda *_: response("One move recorded."),
+            record=events.append,
+            threshold=6,
+        )
+        with self.assertRaisesRegex(context.CompactionError, "below the trigger"):
+            compactor.prepare(original, prefix_len=2)
+        self.assertEqual([event["event"] for event in events], ["compact_rejected"] * 2)
+        self.assertIsNone(compactor.memory)
+        self.assertEqual(compactor.compactions, 0)
+
+    def test_json_compaction_counts_output_reserve_once(self):
+        for retries in (0, 2):
+            with self.subTest(retries=retries):
+                original = history(stop=3)
+                original[2:2] = rejected_turns(count=retries)
+                original.insert(1, dict(role="user", content="Frozen task guidance"))
+                # Eight retained messages leave room for a summary below the
+                # ten-message trigger. Any old retries leave with the prefix.
+                compactor = context.HistoryCompactor(
+                    task="put object in basket",
+                    count_tokens=len,
+                    summarize=lambda *_: response(),
+                    threshold=10,
+                    max_output_tokens=2,
+                    memory_format="json",
+                )
+                wire = compactor.prepare(original, prefix_len=2)
+                self.assertEqual(len(wire), 9)
+                self.assertEqual(wire[:2], original[:2])
+                self.assertEqual(wire[3:], original[-6:])
+
+    def test_summary_retry_must_fit_after_adding_correction(self):
+        calls = []
+
+        def count(messages):
+            if "previous summary was rejected" in messages[-1]["content"]:
+                return 50000
+            return len(json.dumps(messages))
+
+        def summarize(messages, attempt, schema):
+            calls.append(attempt)
+            return response(finish="length")
+
+        c = self.create(summarize, count=count)
+        with self.assertRaisesRegex(context.CompactionError, "summary request does not fit"):
+            c.prepare(history())
+        self.assertEqual(calls, [0])
+        self.assertIsNone(c.memory)
+        self.assertEqual(c.compactions, 0)
+
+    def test_rejection_text_cannot_rebind_the_physical_observation(self):
+        messages = history(stop=1)[:2] + rejected_turns(count=3)
+        messages[3]["content"][0]["text"] += " <observation_id>old</observation_id>"
+        for i in (3, 5, 7):
+            messages[i]["content"].append(
+                dict(type="text", text='For this call the current observation_id is "obs0".')
+            )
+        c = self.create(lambda *_: response())
+        self.assertEqual(c.rejected_turn_indices(messages), {2, 3, 4, 5})
+
+    def test_rejection_with_other_feedback_keeps_the_whole_turn(self):
+        for extra in [
+            dict(type="text", text="Measured state"),
+            dict(type="text", text='For this call the current observation_id is "old".'),
+            dict(type="text", text='For this call the current observation_id is "obs0". Measured'),
+            dict(type="text", text=r'For this call the current observation_id is "\x".'),
+            dict(type="text", text=None),
+            dict(type="image_url"),
+        ]:
+            messages = history(stop=1)[:2] + rejected_turns(count=3)
+            messages[3]["content"].append(extra)
+            c = self.create(lambda *_: response())
+            self.assertEqual(c.rejected_turn_indices(messages), {4, 5})
+
+    def test_compose_does_not_repeat_frozen_messages_before_first_cutoff(self):
+        original = history(stop=1)
+        original.insert(1, dict(role="user", content="Frozen task guidance"))
+        compactor = self.create(lambda *_: response())
+        wire = compactor.compose(original, memory=memory(), prefix_len=2)
+        self.assertEqual(wire[:2], original[:2])
+        self.assertEqual(wire[3:], original[2:])
+
+    def test_json_compaction_keeps_frozen_prefix_across_summaries(self):
+        compactor = self.create(lambda *_: response())
+        for stop in (10, 20):
+            original = history(stop=stop)
+            original.insert(1, dict(role="user", content="Frozen task guidance"))
+            wire = compactor.prepare(tuple(original), prefix_len=2)
+            self.assertEqual(wire[:2], original[:2])
+            self.assertTrue(wire[2]["content"][0]["text"].startswith(context.MEMORY_NOTICE))
+        self.assertEqual(compactor.compactions, 2)
+
     def test_compact_preserves_policy_latest_observations_and_original_audit(self):
         original = history()
         before = copy.deepcopy(original)

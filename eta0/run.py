@@ -1165,9 +1165,12 @@ def main():
             )
             release_audit = None
             if result.get("success") is True:
-                from eta0.physical_release_audit import run_mujoco_release_audit
+                from eta0.physical_release_audit import run_physical_release_audit
 
-                release_audit = run_mujoco_release_audit(adapter)
+                release_audit = run_physical_release_audit(
+                    adapter,
+                    enable_retract_diagnostic=research_cfg.post_placement_retract_diagnostic,
+                )
             result.update(
                 lower_chat_calls=lower.chat_calls,
                 lower_chat_s=lower.chat_seconds,

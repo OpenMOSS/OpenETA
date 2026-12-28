@@ -204,9 +204,7 @@ def test_stage_compact_k6_rollover_preserves_block1_and_within_stage_prefix():
     for step in range(15):  # spans Stage 0 (0..5), Stage 1 (6..11), Stage 2 (12..14)
         obs_id = f"obs-{step:03d}"
         messages.append(_xml_obs_msg(obs_id, [100.0 + step, 10.0, 200.0 - step], gripper_mm=78.5))
-        wire, meta = ser.build_wire(
-            messages, attempt_context=handoff, bind_observation_ids=True
-        )
+        wire, meta = ser.build_wire(messages, attempt_context=handoff, bind_observation_ids=True)
         block1_hashes.add(meta["block1_sha256"])
         if meta["rolled_over"]:
             rollover_steps.append(step)
@@ -612,3 +610,312 @@ def test_research_config_and_run_pilot_context_layout_options(tmp_path):
     assert "--context-layout" in cmd and "stage_compact" in cmd
     assert "--stage-stride" in cmd and "6" in cmd
     assert "--no-include-init-image" in cmd
+
+
+def test_dynamic_strides_never_reopen_history_or_resample_queries():
+    observed = []
+    strides = iter([4, 10, 6])
+
+    def decide(state):
+        observed.append(state)
+        return next(strides)
+
+    ser = FourBlockContextSerializer(task="test", xml_mode=True, stride_policy=decide)
+    frozen = FourBlockContextSerializer(task="test", xml_mode=True, stride_policy=lambda _: 6)
+    reference = FourBlockContextSerializer(task="test", xml_mode=True)
+    messages = [{"role": "system", "content": "static"}]
+    boundaries = []
+    anchor = [{"type": "text", "text": "confirmed goal"}]
+    head = None
+    for i in range(22):
+        oid = f"obs-{i:03d}"
+        messages.append(_xml_obs_msg(oid, [i * 3, i * 4, 200], gripper_mm=80 - i))
+        assert frozen.build_wire(messages) == reference.build_wire(messages)
+        wire, meta = ser.build_wire(messages, attempt_context=anchor)
+        if head is None:
+            head = wire[:2]
+        assert wire[:2] == head
+        if meta["rolled_over"]:
+            boundaries.append((i, meta["stage_stride"], meta["compacted_observations"]))
+        messages.append(_xml_mark_point_fb(oid, [0, 0, 100]))
+        more, again = ser.build_wire(messages, attempt_context=anchor)
+        assert more[: len(wire)] == wire and not again["rolled_over"]
+        messages.append(_xml_action_msg(oid, [0, 0, 1]))
+        messages.append(_xml_exec_msg(interrupted=i == 3))
+
+    assert boundaries == [(6, 4, 6), (10, 10, 10), (20, 6, 20)]
+    assert [x.previous_stride for x in observed] == [6, 4, 10]
+    assert [x.queries for x in observed] == [6, 4, 10]
+    assert [x.interruptions for x in observed] == [1, 0, 0]
+    assert observed[0].displacement_mm == 30
+    assert observed[0].gripper_change_mm == -6
+
+
+def test_dynamic_stride_rejects_nonsequential_and_illegal_choices():
+    s_bad_zero = FourBlockContextSerializer(task="test", stage_stride=1, stride_policy=lambda _: 0)
+    msgs = [{"role": "system", "content": "static"}]
+    msgs.extend(_json_obs_msg(f"obs-{i:03d}", [0, 0, i]) for i in range(2))
+    with pytest.raises(ValueError, match="sequential"):
+        s_bad_zero.build_wire(msgs)
+    s_bad_zero.build_wire(msgs[:2])
+    with pytest.raises(ValueError, match="positive integer"):
+        s_bad_zero.build_wire(msgs)
+
+    s_bad_bool = FourBlockContextSerializer(
+        task="test", stage_stride=1, stride_policy=lambda _: True
+    )
+    s_bad_bool.build_wire(msgs[:2])
+    with pytest.raises(ValueError, match="positive integer"):
+        s_bad_bool.build_wire(msgs)
+
+    with pytest.raises(ValueError, match="stage_compact"):
+        FourBlockContextSerializer(task="test", layout="prefix_stable", stride_policy=lambda _: 6)
+    with pytest.raises(ValueError, match="callable"):
+        FourBlockContextSerializer(task="test", layout="stage_compact", stride_policy=6)  # type: ignore[arg-type]
+
+
+def test_future_stride_is_invisible_until_an_actual_rollover():
+    short = FourBlockContextSerializer(task="t", xml_mode=True, stride_policy=lambda _: 4)
+    long = FourBlockContextSerializer(task="t", xml_mode=True, stride_policy=lambda _: 10)
+    messages = [{"role": "system", "content": "static"}]
+    for i in range(11):
+        oid = f"obs-{i:03d}"
+        messages.append(_xml_obs_msg(oid, [i, 1, 200], gripper_mm=70))
+        a, ma = short.build_wire(messages)
+        b, mb = long.build_wire(messages)
+        if i < 10:
+            assert a == b
+        else:
+            assert a != b
+            assert ma["compacted_observations"] == 10
+            assert mb["compacted_observations"] == 6
+        if i >= 6:
+            assert (ma["stage_stride"], mb["stage_stride"]) == (4, 10)
+        messages.append(_xml_action_msg(oid, [0, 0, 1]))
+        messages.append(_xml_exec_msg(interrupted=False))
+
+
+def test_delayed_rollover_and_visual_hint_share_history_until_action_twelve():
+    """Cross the timing of compaction with a single intervention on an identical prefix."""
+    arms = {
+        (k, inject): FourBlockContextSerializer(
+            task="test",
+            xml_mode=True,
+            stride_policy=lambda state, k=k: k if state.folded == 6 else 6,
+        )
+        for k in (6, 10)
+        for inject in (False, True)
+    }
+    messages = [{"role": "system", "content": "static"}]
+    anchor = [{"type": "text", "text": "confirmed preference"}]
+    hint = "<rescue_hint>look again</rescue_hint>"
+    for i in range(17):
+        oid = f"obs-{i:03d}"
+        messages.append(_xml_obs_msg(oid, [i, 2, 5], gripper_mm=45))
+        results = {
+            key: ser.build_wire(
+                messages,
+                attempt_context=anchor,
+                bind_observation_ids=True,
+                boundary_hint=hint if key[1] and i == 12 else None,
+            )
+            for key, ser in arms.items()
+        }
+        if i < 12:
+            assert all(wire == results[6, False][0] for wire, _ in results.values())
+        if i == 12:
+            assert len({json.dumps(wire) for wire, _ in results.values()}) == 4
+            for k, count in ((6, 12), (10, 6)):
+                plain, meta = results[k, False]
+                guided, other = results[k, True]
+                assert meta["compacted_observations"] == count
+                assert (
+                    meta["block1_sha256"]
+                    == other["block1_sha256"]
+                    == results[6, False][1]["block1_sha256"]
+                )
+                assert plain[:-1] == guided[:-1]
+                assert guided[-1]["content"] == plain[-1]["content"] + [
+                    {"type": "text", "text": hint}
+                ]
+            messages.append(_xml_mark_point_fb(oid, [0, 0, 100]))
+            for (k, _), ser in arms.items():
+                again, meta = ser.build_wire(
+                    messages, attempt_context=anchor, bind_observation_ids=True
+                )
+                assert not meta["rolled_over"] and again[:-1] == results[k, False][0]
+        if i == 16:
+            assert results[10, False][1]["compacted_observations"] == 16
+            assert results[6, False][1]["compacted_observations"] == 12
+        messages.append(_xml_action_msg(oid, [0, 0, 1]))
+        messages.append(_xml_exec_msg(interrupted=False))
+
+
+def test_harness_run_accepts_dynamic_stride_policy(tmp_path):
+    from test_harness import Robot, response
+
+    from eta0.harness import run as harness_run
+
+    class _MultiStepRobot(Robot):
+        def success(self):
+            return False
+
+    seen = []
+
+    def policy(messages):
+        oid = f"frame-{len(seen)}"
+        seen.append(messages)
+        return response(oid=oid)
+
+    evidences = []
+
+    def stride_policy(ev):
+        evidences.append(ev)
+        return 3
+
+    res = harness_run(
+        _MultiStepRobot(),
+        policy,
+        instruction="test dynamic stride",
+        action_prompt="emit json",
+        output_dir=tmp_path / "ep",
+        max_calls=8,
+        max_actions=6,
+        context_layout="stage_compact",
+        stage_stride=2,
+        stride_policy=stride_policy,
+    )
+    assert res["dynamic_stride"] is True
+    assert res["initial_stage_stride"] == 2
+    assert "stage_stride" not in res
+    assert res["stage_rollovers"] == 2
+    assert [e.previous_stride for e in evidences] == [2, 3]
+
+    with pytest.raises(ValueError, match="stage_compact"):
+        harness_run(
+            _MultiStepRobot(),
+            policy,
+            instruction="bad layout",
+            action_prompt="emit json",
+            output_dir=tmp_path / "bad",
+            context_layout="legacy",
+            stride_policy=stride_policy,
+        )
+
+
+def test_stage_evidence_tracks_tracking_lag_interruptions_completion_queries_and_static_stride():
+    from research.xml_tools import XmlProtocolFormatter
+
+    receipt = {
+        "termination": "tracking_lag_reobserve",
+        "requested_ticks": 12,
+        "executed_ticks": 2,
+        "next_tick": 2,
+    }
+    for xml in (False, True):
+        obs_fn = _xml_obs_msg if xml else _json_obs_msg
+        fb_content = (
+            XmlProtocolFormatter().format_execution(receipt)
+            if xml
+            else [{"type": "text", "text": json.dumps({"execution": receipt})}]
+        )
+        msgs = [{"role": "system", "content": "sys"}, obs_fn("obs-000", [0, 0, 0])]
+        # Include an accepted check_task_completion query before the execution receipt.
+        msgs.append(
+            {
+                "role": "assistant",
+                "content": json.dumps(
+                    {"stage": "check_task_completion", "observation_id": "obs-000"}
+                ),
+            }
+        )
+        msgs.append(
+            {
+                "role": "user",
+                "content": [{"type": "text", "text": json.dumps({"satisfied": False})}],
+            }
+        )
+        msgs.append({"role": "user", "content": fb_content})
+        msgs.append(obs_fn("obs-001", [0, 0, 5]))
+        seen = []
+        ser = FourBlockContextSerializer(
+            task="test",
+            xml_mode=xml,
+            stage_stride=1,
+            stride_policy=lambda ev, out=seen: out.append(ev) or 2,
+        )
+        ser.build_wire(msgs[:2])
+        ser.build_wire(msgs)
+        assert len(seen) == 1
+        assert seen[0].interruptions == 1
+        assert seen[0].queries == 1
+        assert seen[0].displacement_mm == 5.0
+
+    # Static stride mutation before first build must remain reflected in snapshot metadata.
+    static_ser = FourBlockContextSerializer(task="test", stage_stride=6)
+    static_ser.stage_stride = 1
+    msgs = [
+        {"role": "system", "content": "sys"},
+        _json_obs_msg("obs-000", [0, 0, 0]),
+        _json_obs_msg("obs-001", [0, 0, 1]),
+    ]
+    wire, meta = static_ser.build_wire(msgs)
+    assert meta["stage_stride"] == 1
+    assert '"stage_stride":1' in wire[1]["content"][0]["text"]
+
+
+def test_stage_evidence_path_complete_fenced_query_and_xml_rejection():
+    from research.xml_tools import XmlProtocolFormatter
+
+    ok_receipt = {
+        "termination": "path_complete",
+        "requested_ticks": 10,
+        "executed_ticks": 10,
+    }
+    for xml in (False, True):
+        obs_fn = _xml_obs_msg if xml else _json_obs_msg
+        fb_content = (
+            XmlProtocolFormatter().format_execution(ok_receipt)
+            if xml
+            else [{"type": "text", "text": json.dumps({"execution": ok_receipt})}]
+        )
+        rej_content = (
+            XmlProtocolFormatter.format_rejection("query budget exhausted")
+            if xml
+            else [{"type": "text", "text": "Rejected: query budget exhausted"}]
+        )
+        fenced_query = (
+            "```json\n"
+            + json.dumps({"stage": "check_task_completion", "observation_id": "obs-000"})
+            + "\n```"
+        )
+        msgs = [
+            {"role": "system", "content": "sys"},
+            obs_fn("obs-000", [0, 0, 0]),
+            # Accepted fenced-JSON completion query -> queries += 1
+            {"role": "assistant", "content": fenced_query},
+            {
+                "role": "user",
+                "content": [{"type": "text", "text": json.dumps({"satisfied": False})}],
+            },
+            # Rejected completion query (JSON or XML formatter) -> must NOT count as query
+            {"role": "assistant", "content": fenced_query},
+            {"role": "user", "content": rej_content},
+            # Normal path_complete execution -> must NOT count as interruption
+            {"role": "user", "content": fb_content},
+            obs_fn("obs-001", [0, 0, 4]),
+        ]
+        seen = []
+        ser = FourBlockContextSerializer(
+            task="test",
+            xml_mode=xml,
+            stage_stride=1,
+            stride_policy=lambda ev, out=seen: out.append(ev) or 2,
+        )
+        ser.build_wire(msgs[:2])
+        ser.build_wire(msgs)
+        assert len(seen) == 1
+        assert seen[0].interruptions == 0
+        assert seen[0].errors == 0
+        assert seen[0].queries == 1
+        assert seen[0].displacement_mm == 4.0

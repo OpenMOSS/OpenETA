@@ -133,6 +133,7 @@ def run(
     context_layout="legacy",
     stage_stride=6,
     include_init_image=False,
+    stride_policy=None,
 ):
     """Policy(messages) returns a complete chat-completions response.
 
@@ -161,11 +162,17 @@ def run(
         raise ValueError(f"unsupported context_layout: {context_layout}")
     if type(stage_stride) is not int or stage_stride < 1:
         raise ValueError("stage_stride must be a positive integer")
+    if stride_policy is not None:
+        if context_layout != "stage_compact":
+            raise ValueError("stride_policy requires stage_compact")
+        if not callable(stride_policy):
+            raise ValueError("stride_policy must be callable")
     serializer = (
         FourBlockContextSerializer(
             task=instruction,
             layout=context_layout,
             stage_stride=stage_stride,
+            stride_policy=stride_policy,
             include_init_image=include_init_image,
             xml_mode=protocol_formatter is not None,
         )
@@ -230,6 +237,9 @@ def run(
             result["context_layout"] = context_layout
             result["stage_stride"] = None if context_layout == "prefix_stable" else stage_stride
             result["stage_rollovers"] = serializer.rollovers
+            if stride_policy is not None:
+                result["initial_stage_stride"] = result.pop("stage_stride")
+                result["dynamic_stride"] = True
         if budget:
             result.update(budget.metrics())
         if detail:

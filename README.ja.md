@@ -12,6 +12,8 @@
 [🤗 モデル重み (HuggingFace)](https://huggingface.co/collections/OpenMOSS-Team/openeta) ·
 [💻 GitHub](https://github.com/OpenMOSS/OpenETA)
 
+[![Papers with Code: LIBERO-Pro](https://paperswithcode.co/api/v1/papers/136694/leaderboard-badge.svg?eval=53288&live=1)](https://paperswithcode.co/api/v1/papers/136694/leaderboard-badge-link?eval=53288)
+
 > **知能をデジタル世界から物理世界へと拡張する、新しいエージェントパラダイム。**
 
 物理的知能の本質は、現実世界と閉じた因果ループを形成することにあります。すなわち現在の状態を理解し、行動によって世界を変化させ、その実際の結果を観察して信念を更新し、継続的な相互作用を通じて経験を蓄積することです。最先端のエージェントモデルはすでにデジタル領域でこの能力を発揮し始めていますが、そのループを物理世界へ確実に拡張する基盤が依然として不足しています。

@@ -12,6 +12,8 @@
 [🤗 Models (HuggingFace)](https://huggingface.co/collections/OpenMOSS-Team/openeta) ·
 [💻 GitHub](https://github.com/OpenMOSS/OpenETA)
 
+[![Papers with Code: LIBERO-Pro](https://paperswithcode.co/api/v1/papers/136694/leaderboard-badge.svg?eval=53288&live=1)](https://paperswithcode.co/api/v1/papers/136694/leaderboard-badge-link?eval=53288)
+
 > **A new agentic paradigm for moving intelligence from the digital world into the physical world.**
 
 Physical intelligence is fundamentally about closing a causal loop with the world: understanding the

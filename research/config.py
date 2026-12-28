@@ -45,6 +45,7 @@ ALLOWED_FIELDS = frozenset(
         "upper_wall_seconds",
         "max_upper_calls",
         "max_sessions",
+        "post_placement_retract_diagnostic",
     }
 )
 
@@ -79,6 +80,7 @@ class ResearchConfig:
     max_upper_calls: int = 8
     max_sessions: int = 3
     config_sha256: str = ""
+    post_placement_retract_diagnostic: bool = False
 
     def __post_init__(self) -> None:
         if self.schema_version != RESEARCH_CONFIG_SCHEMA:
@@ -107,6 +109,8 @@ class ResearchConfig:
             raise ValueError("max_rescues must be in [0, 6]")
         if self.max_sessions < 1:
             raise ValueError("max_sessions must be >= 1")
+        if type(self.post_placement_retract_diagnostic) is not bool:
+            raise ValueError("post_placement_retract_diagnostic must be a boolean")
         for field_name in (
             "stall_failures",
             "stall_plateau",
@@ -125,6 +129,9 @@ class ResearchConfig:
 
     def to_record(self) -> dict:
         data = dataclasses.asdict(self)
+        if not self.post_placement_retract_diagnostic:
+            # Keep existing config records and their canonical digests stable.
+            del data["post_placement_retract_diagnostic"]
         if not data["config_sha256"]:
             canonical = json.dumps(
                 {k: v for k, v in data.items() if k != "config_sha256"},

@@ -27,8 +27,10 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -228,6 +230,13 @@ def _extract_observation_state(message: dict[str, Any]) -> dict[str, Any]:
     return state
 
 
+def _strip_code_fence(raw: str) -> str:
+    stripped = raw.strip()
+    if stripped.startswith("```") and stripped.endswith("```") and "\n" in stripped:
+        return stripped.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+    return stripped
+
+
 def _extract_assistant_action(message: dict[str, Any]) -> dict[str, Any] | None:
     """Extract a compact action/query summary from an assistant JSON or XML reply."""
     if message.get("role") != "assistant":
@@ -235,7 +244,7 @@ def _extract_assistant_action(message: dict[str, Any]) -> dict[str, Any] | None:
     content = message.get("content")
     if not isinstance(content, str) or not content.strip():
         return None
-    parsed = _try_parse_json(content)
+    parsed = _try_parse_json(_strip_code_fence(content))
     if isinstance(parsed, dict) and isinstance(parsed.get("stage"), str):
         rec: dict[str, Any] = {"stage": parsed["stage"]}
         if parsed.get("delta_position_mm") is not None:
@@ -520,6 +529,111 @@ def format_stage_snapshot_message(
     return {"role": "user", "content": [{"type": "text", "text": body}]}
 
 
+@dataclass(frozen=True)
+class StageEvidence:
+    """Public feedback from the just-completed stage, available before selecting a new stride."""
+
+    folded: int
+    previous_stride: int
+    interruptions: int
+    errors: int
+    queries: int
+    displacement_mm: float | None
+    gripper_change_mm: float | None
+
+
+def _raw_execution_payload(message: dict[str, Any]) -> dict[str, Any] | None:
+    """Return raw execution receipt payload for evidence accounting without altering snapshots."""
+    if not _is_execution_receipt(message):
+        return None
+    for raw in _text_parts(message):
+        parsed = _try_parse_json(raw)
+        if isinstance(parsed, dict) and isinstance(parsed.get("execution"), dict):
+            return parsed["execution"]
+        xml_fb = _parse_xml_fragment(raw, _XML_FEEDBACK_RE)
+        if isinstance(xml_fb, dict):
+            ex = xml_fb.get("execution")
+            return ex if isinstance(ex, dict) else xml_fb
+    return {}
+
+
+_NORMAL_TERMINATIONS = frozenset({"completed", "ok", "success", "done", "path_complete"})
+
+
+def _is_interrupted_execution(fb: dict[str, Any]) -> bool:
+    interrupted = fb.get("interrupted")
+    if isinstance(interrupted, str):
+        if interrupted.strip().lower() in {"true", "1", "yes"}:
+            return True
+    elif interrupted:
+        return True
+    term = fb.get("termination")
+    if isinstance(term, str):
+        norm = term.strip().lower()
+        if norm and norm not in _NORMAL_TERMINATIONS:
+            return True
+    req = fb.get("requested_ticks")
+    exe = fb.get("executed_ticks")
+    try:
+        if req is not None and exe is not None and int(exe) < int(req):
+            return True
+    except (TypeError, ValueError):
+        pass
+    return False
+
+
+def _is_completion_query_reply(messages: list[dict[str, Any]], idx: int) -> bool:
+    if idx <= 0 or messages[idx - 1].get("role") != "assistant":
+        return False
+    act = _extract_assistant_action(messages[idx - 1])
+    if not (isinstance(act, dict) and act.get("stage") == "check_task_completion"):
+        return False
+    texts = _text_parts(messages[idx])
+    if not texts:
+        return False
+    first = texts[0].lstrip().lower()
+    if first.startswith("rejected") or "<rejection" in first:
+        return False
+    return True
+
+
+def _stage_evidence(
+    messages: list[dict[str, Any]],
+    groups: list[ObservationGroup],
+    start: int,
+    end: int,
+) -> StageEvidence:
+    previous = groups[start:end]
+    interruptions = 0
+    errors = 0
+    queries = 0
+    for g in previous:
+        for idx in range(g.start_idx + 1, g.end_idx):
+            msg = messages[idx]
+            if msg.get("role") != "user":
+                continue
+            raw_fb = _raw_execution_payload(msg)
+            if raw_fb is not None:
+                if _is_interrupted_execution(raw_fb):
+                    interruptions += 1
+                if raw_fb.get("error"):
+                    errors += 1
+            elif _has_image_part(msg) or _is_completion_query_reply(messages, idx):
+                queries += 1
+    first, last = (_extract_observation_state(messages[groups[i].start_idx]) for i in (start, end))
+    a, b = (x.get("eef_position_mm") for x in (first, last))
+    u, v = (x.get("gripper_open_width_mm") for x in (first, last))
+    return StageEvidence(
+        folded=end,
+        previous_stride=end - start,
+        interruptions=interruptions,
+        errors=errors,
+        queries=queries,
+        displacement_mm=math.dist(a, b) if a and b and len(a) == len(b) == 3 else None,
+        gripper_change_mm=v - u if u is not None and v is not None else None,
+    )
+
+
 class FourBlockContextSerializer:
     """Build volatility-ordered 4-block wire messages from lossless audit history.
 
@@ -542,6 +656,7 @@ class FourBlockContextSerializer:
         include_init_image: bool = False,
         xml_mode: bool = False,
         max_snapshot_bytes: int = 4096,
+        stride_policy: Callable[[StageEvidence], int] | None = None,
     ) -> None:
         if layout not in ("prefix_stable", "stage_compact"):
             raise ValueError(f"unsupported four-block layout: {layout}")
@@ -549,9 +664,18 @@ class FourBlockContextSerializer:
             raise ValueError("stage_stride must be a positive integer")
         if type(max_snapshot_bytes) is not int or max_snapshot_bytes < 512:
             raise ValueError("max_snapshot_bytes must be >= 512")
+        if stride_policy is not None:
+            if layout != "stage_compact":
+                raise ValueError("stride_policy requires stage_compact")
+            if not callable(stride_policy):
+                raise ValueError("stride_policy must be callable")
         self.task = task
         self.layout = layout
+        self.stride_policy = stride_policy
+        self._stage_start = 0
+        self._observations_seen = 0
         self.stage_stride = stage_stride
+        self._snapshot_stride = stage_stride
         self.include_init_image = bool(include_init_image)
         self.xml_mode = bool(xml_mode)
         self.max_snapshot_bytes = max_snapshot_bytes
@@ -625,8 +749,27 @@ class FourBlockContextSerializer:
             block2: list[dict[str, Any]] = []
             snapshot_bytes = 0
         else:
-            stage_index = (n_obs - 1) // self.stage_stride
-            folded_count = stage_index * self.stage_stride
+            if self.stride_policy is None:
+                stage_index = (n_obs - 1) // self.stage_stride
+                folded_count = stage_index * self.stage_stride
+            else:
+                # Lock each stride choice for its entire stage, including repeat visual queries.
+                if n_obs not in {self._observations_seen, self._observations_seen + 1}:
+                    raise ValueError("dynamic context requires sequential observations")
+                stage_index = self.last_stage_index
+                if n_obs > self._stage_start + self.stage_stride:
+                    evidence = _stage_evidence(messages, groups, self._stage_start, n_obs - 1)
+                    stride = self.stride_policy(evidence)
+                    if type(stride) is not int or stride < 1:
+                        raise ValueError("policy stride must be a positive integer")
+                    # Describe the stage just folded; the next interval is an internal
+                    # scheduling decision and must not change this executor request.
+                    self._snapshot_stride = evidence.previous_stride
+                    self._stage_start = n_obs - 1
+                    self.stage_stride = stride
+                    stage_index += 1
+                self._observations_seen = n_obs
+                folded_count = self._stage_start
             stage_start_idx = groups[folded_count].start_idx
             if stage_index == 0:
                 block2 = []
@@ -642,7 +785,11 @@ class FourBlockContextSerializer:
                         groups[:folded_count],
                         task=self.task,
                         stage_index=stage_index,
-                        stage_stride=self.stage_stride,
+                        stage_stride=(
+                            self.stage_stride
+                            if self.stride_policy is None
+                            else self._snapshot_stride
+                        ),
                         max_snapshot_bytes=self.max_snapshot_bytes,
                     )
                     snap_msg = format_stage_snapshot_message(snap, xml_mode=self.xml_mode)

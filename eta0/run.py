@@ -92,6 +92,12 @@ class UpperRateLimit(RuntimeError):
         self.retry_at = time.time() + retry_after
 
 
+def _endpoint_usage(endpoint):
+    fn = getattr(endpoint, "usage_metrics", None)
+    metrics = fn() if callable(fn) else None
+    return metrics if isinstance(metrics, dict) else None
+
+
 class ChatEndpoint:
     def __init__(
         self,
@@ -122,6 +128,61 @@ class ChatEndpoint:
         self.tokenize_supported = True
         self.chat_calls = 0
         self.chat_seconds = 0.0
+        self.usage_calls = 0
+        self.prompt_tokens_total = 0
+        self.max_prompt_tokens = 0
+        self.completion_tokens_total = 0
+        self.cached_tokens_total = 0
+        self.cached_usage_calls = 0
+        self.cached_prompt_tokens_total = 0
+
+    def usage_metrics(self):
+        return {
+            "usage_calls": self.usage_calls,
+            "prompt_tokens_total": self.prompt_tokens_total,
+            "mean_prompt_tokens": (
+                round(self.prompt_tokens_total / self.usage_calls, 1) if self.usage_calls else None
+            ),
+            "max_prompt_tokens": self.max_prompt_tokens if self.usage_calls else None,
+            "completion_tokens_total": self.completion_tokens_total,
+            "cached_tokens_total": self.cached_tokens_total,
+            "cached_usage_calls": self.cached_usage_calls,
+            "kv_cache_hit_rate": (
+                round(self.cached_tokens_total / self.cached_prompt_tokens_total, 4)
+                if (self.cached_usage_calls and self.cached_prompt_tokens_total > 0)
+                else None
+            ),
+        }
+
+    def _record_usage(self, reply):
+        usage = reply.get("usage") if isinstance(reply, dict) else None
+        if not isinstance(usage, dict):
+            return
+        pt = usage.get("prompt_tokens")
+        ct = usage.get("completion_tokens")
+        valid_pt = type(pt) is int and pt >= 0
+        if valid_pt:
+            self.usage_calls += 1
+            self.prompt_tokens_total += pt
+            if pt > self.max_prompt_tokens:
+                self.max_prompt_tokens = pt
+        if type(ct) is int and ct >= 0:
+            self.completion_tokens_total += ct
+        details = usage.get("prompt_tokens_details")
+        candidates = (
+            (details.get("cached_tokens"), usage.get("cached_tokens"))
+            if isinstance(details, dict)
+            else (usage.get("cached_tokens"),)
+        )
+        if valid_pt:
+            cached = next(
+                (cand for cand in candidates if type(cand) is int and 0 <= cand <= pt),
+                None,
+            )
+            if cached is not None:
+                self.cached_usage_calls += 1
+                self.cached_tokens_total += cached
+                self.cached_prompt_tokens_total += pt
 
     def remaining(self):
         deadline = self.deadline() if callable(self.deadline) else self.deadline
@@ -255,6 +316,7 @@ class ChatEndpoint:
                 raise InvalidPreparation("invalid_response")
             if reply["model"] not in self.allowed_models:
                 raise ValueError("upper endpoint returned a model outside the configured allowlist")
+        self._record_usage(reply)
         return reply
 
     def count(self, messages):
@@ -957,7 +1019,9 @@ def main():
                 result.update(
                     lower_chat_calls=lower.chat_calls,
                     lower_chat_s=lower.chat_seconds,
+                    lower_usage=_endpoint_usage(lower),
                     upper_calls=upper.chat_calls if upper else 0,
+                    upper_usage=_endpoint_usage(upper),
                     episode_wall_s=time.monotonic() - budget.start,
                 )
                 (request_dir / "RESULT.json").write_text(
@@ -1107,7 +1171,9 @@ def main():
             result.update(
                 lower_chat_calls=lower.chat_calls,
                 lower_chat_s=lower.chat_seconds,
+                lower_usage=_endpoint_usage(lower),
                 upper_calls=upper.chat_calls if upper else 0,
+                upper_usage=_endpoint_usage(upper),
                 episode_wall_s=time.monotonic() - budget.start,
                 oracle_summary=oracle.summary() if oracle else None,
                 release_audit=release_audit,
@@ -1153,7 +1219,11 @@ def main():
                 **options,
             )
         result.update(
-            budget.metrics(), lower_chat_calls=lower.chat_calls, lower_chat_s=lower.chat_seconds
+            budget.metrics(),
+            lower_chat_calls=lower.chat_calls,
+            lower_chat_s=lower.chat_seconds,
+            lower_usage=_endpoint_usage(lower),
+            upper_usage=_endpoint_usage(upper),
         )
         (args.output / "rollout/RESULT.json").write_text(
             json.dumps(result, indent=2, ensure_ascii=False) + "\n"

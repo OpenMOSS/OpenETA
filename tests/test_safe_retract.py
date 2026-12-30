@@ -232,6 +232,21 @@ def test_jacobian_error_leaves_standard_audit_intact(monkeypatch):
     assert sim.steps == 750
 
 
+def test_retract_diagnostic_rejects_negative_gain_without_advancing_physics(monkeypatch):
+    adapter, sim = _retractable_adapter(monkeypatch)
+    audit = run_physical_release_audit(adapter)
+    assert audit["failure_reasons"] == [CONTACT_FAILURE]
+
+    diagnostic = run_post_release_retract_diagnostic(adapter, audit, kd=-30.0)
+
+    assert diagnostic["status"] == "error"
+    assert diagnostic["error_type"] == "ValueError"
+    assert "non-negative" in diagnostic["error"]
+    assert diagnostic["retract_substeps"] == 0
+    assert sim.steps == 750
+    assert sim.jacobian_calls == 0
+
+
 def test_retract_ramp_has_smooth_endpoints_and_constant_settle_target(monkeypatch):
     adapter, sim = _retractable_adapter(monkeypatch)
     initial = sim.data.qpos[:7].copy()

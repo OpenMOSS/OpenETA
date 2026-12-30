@@ -423,6 +423,8 @@ def run_post_release_retract_diagnostic(
             for v in (kp_f, kd_f, min_openness_f, max_lin_f, max_ang_f, open_target_f)
         ):
             raise ValueError("retract diagnostic parameters must be finite")
+        if kp_f < 0 or kd_f < 0:
+            raise ValueError("retract diagnostic gains must be non-negative")
         for key in ("max_lin_vel_mps", "max_ang_vel_radps"):
             if key in audit:
                 prior_v = audit.get(key)
@@ -637,8 +639,13 @@ def run_physical_release_audit(
             )
             or hold_s <= 0
             or open_target_f <= 0
+            or kp_f < 0
+            or kd_f < 0
         ):
-            raise ValueError("release audit parameters must be finite with positive hold/open")
+            raise ValueError(
+                "release audit parameters must be finite with positive hold/open and "
+                "non-negative gains"
+            )
         model, data = _raw_model_data(sim)
         robot = robots[0]
         arm_qpos_idx = [int(i) for i in robot._ref_joint_pos_indexes]

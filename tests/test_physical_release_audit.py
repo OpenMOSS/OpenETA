@@ -173,6 +173,19 @@ def test_release_audit_strict_pass_and_pd_gravity_compensation():
     assert np.allclose(sim.recorded_first_arm_ctrl, sim.data.qfrc_bias[:7])
 
 
+def test_release_audit_rejects_negative_damping_before_stepping():
+    adapter, sim = _make_fake_adapter()
+    sim.data.qvel[0] = 0.1
+
+    result = run_mujoco_release_audit(adapter, kd=-30.0)
+
+    assert result["status"] == "error"
+    assert result["error_type"] == "ValueError"
+    assert "non-negative gains" in result["error"]
+    assert sim.steps == 0
+    assert sim.recorded_first_arm_ctrl is None
+
+
 def test_release_audit_detects_all_four_failure_modes():
     # 1. Jammed gripper + persistent robot-target contact (geom 1 vs geom 2).
     a1, _ = _make_fake_adapter(jam_gripper_m=0.03, contacts_after=[(1, 2)])

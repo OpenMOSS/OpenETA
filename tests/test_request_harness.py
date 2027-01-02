@@ -91,6 +91,9 @@ def test_request_cli_preserves_round_boundary(tmp_path, monkeypatch, library, re
     upper = Upper()
 
     def lower(self, url, payload):
+        assert payload["chat_template_kwargs"]["reasoning_effort"] == "low"
+        if url.endswith("/tokenize"):
+            return {"count": 100}
         n = instances[0].actions
         calls.append(("lower", n))
         wire = json.dumps(payload["messages"])
@@ -115,11 +118,10 @@ def test_request_cli_preserves_round_boundary(tmp_path, monkeypatch, library, re
             else pytest.fail("baseline must not initialize an upper model")
         ),
     )
-    monkeypatch.setattr(eta0_run.ChatEndpoint, "count", lambda *a: 100)
     monkeypatch.setattr(eta0_run.ChatEndpoint, "post", lower)
     monkeypatch.delenv("ETA0_LIBERO_ROOT", raising=False)
     client = tmp_path / "client.json"
-    client.write_text('{"base_url":"unused","model":"27b","api_key":""}')
+    client.write_text('{"base_url":"unused","model":"27b","api_key":"","reasoning_effort":"low"}')
     out = tmp_path / "request"
     args = [
         "eta0-run",

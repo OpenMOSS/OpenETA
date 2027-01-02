@@ -71,6 +71,8 @@ python3 deploy/first_run.py --gate 8765
 
 若需要跨机器访问 27B 服务，启动时追加 `--host 0.0.0.0`，并将 `client.json` 复制到运行仿真的机器（或通过 SSH 端口转发访问 `127.0.0.1:18680`）。
 
+使用 ETA0-preview-27B 的 vLLM 服务时，可在 `client.json` 顶层添加 `"reasoning_effort": "low"` 或 `"reasoning_effort": "medium"`，调整 `base` 和 `request` 模式下执行模型的推理强度。省略该字段时沿用模型模板的默认值 `xhigh`。该设置不改变输出 token 上限或任务超时时间。
+
 ## 关键参数说明
 
 - `--python /path/to/vllm-venv/bin/python`：指定已安装 `vllm` 的解释器路径（默认使用当前 `python3`）。

@@ -408,16 +408,22 @@ def test_episode_entrypoint_with_real_pack_and_scripted_executor(tmp_path, monke
         "eta0.rollout_libero_minimal",
         SimpleNamespace(ACTION_PROMPT="Use fake_step.", LiberoAdapter=TestAdapter),
     )
-    monkeypatch.setattr(eta0_run.ChatEndpoint, "count", lambda *a: 100)
-    monkeypatch.setattr(
-        eta0_run.ChatEndpoint, "post", lambda self, url, payload: fake_policy(payload["messages"])
-    )
+
+    def lower(self, url, payload):
+        assert payload["chat_template_kwargs"]["reasoning_effort"] == "medium"
+        if url.endswith("/tokenize"):
+            return {"count": 100}
+        return fake_policy(payload["messages"])
+
+    monkeypatch.setattr(eta0_run.ChatEndpoint, "post", lower)
     monkeypatch.setattr(
         eta0_run, "upper_endpoint", lambda *a: pytest.fail("short planner used upper")
     )
     monkeypatch.delenv("ETA0_LIBERO_ROOT", raising=False)
     cfg = tmp_path / "client.json"
-    cfg.write_text(json.dumps({"base_url": "unused", "model": "27b", "api_key": ""}))
+    cfg.write_text(
+        json.dumps(dict(base_url="unused", model="27b", api_key="", reasoning_effort="medium"))
+    )
     out = tmp_path / "episode"
     args = [
         "eta0-run",

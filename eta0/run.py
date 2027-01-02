@@ -12,6 +12,7 @@ import time
 import urllib.error
 import urllib.request
 from email.utils import parsedate_to_datetime
+from functools import partial
 from pathlib import Path
 
 from eta0.executor_led import EpisodeBudget, ExecutorLed
@@ -319,16 +320,19 @@ class ChatEndpoint:
         self._record_usage(reply)
         return reply
 
-    def count(self, messages):
+    def count(self, messages, *, reasoning_effort=None):
         if not self.tokenize_supported:
             return estimate_tokens(messages)
+        ct_kwargs = {"enable_thinking": True, "preserve_thinking": True}
+        if reasoning_effort:
+            ct_kwargs["reasoning_effort"] = reasoning_effort
         try:
             info = self.post(
                 self.url.removesuffix("/v1") + "/tokenize",
                 dict(
                     model=self.model,
                     messages=messages,
-                    chat_template_kwargs={"enable_thinking": True, "preserve_thinking": True},
+                    chat_template_kwargs=ct_kwargs,
                 ),
             )
         except RuntimeError as exc:
@@ -904,9 +908,12 @@ def main():
                     opts["chat_template_kwargs"] = {"enable_thinking": False}
                 return lower.chat(messages, **opts)
 
+            count_tokens = lower.count
+            if api_style != "openai" and lower_reasoning_effort:
+                count_tokens = partial(lower.count, reasoning_effort=lower_reasoning_effort)
             compactor = HistoryCompactor(
                 task=task,
-                count_tokens=lower.count,
+                count_tokens=count_tokens,
                 record=record,
                 summarize=summarize,
                 threshold=serving_state["threshold"],
@@ -922,6 +929,7 @@ def main():
             args.recover_length,
             max_tokens=serving_state["max_output_tokens"],
             api_style=api_style,
+            reasoning_effort=lower_reasoning_effort,
         )
         serving_state["policy"] = execute
         prompt = ACTION_PROMPT.replace(
@@ -961,6 +969,7 @@ def main():
                     args.recover_length,
                     max_tokens=serving_state["max_output_tokens"],
                     api_style=api_style,
+                    reasoning_effort=lower_reasoning_effort,
                 )
                 serving_state["policy"] = policy
                 return run(
